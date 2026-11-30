@@ -7,14 +7,29 @@ Analytical spring motion · Tactile gestures · Semantic tokens · Composable 3-
 
 [![pub.dev](https://img.shields.io/pub/v/orion_ui?style=flat-square&color=171717&logo=dart&logoColor=white)](https://pub.dev/packages/orion_ui)
 [![Pub Points](https://img.shields.io/pub/points/orion_ui?style=flat-square&color=02569B)](https://pub.dev/packages/orion_ui/score)
+[![Live Playground](https://img.shields.io/badge/playground-orion.fikril.dev-171717?style=flat-square)](https://orion.fikril.dev)
 [![CI](https://img.shields.io/github/actions/workflow/status/fikrilal/orion-ui/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/fikrilal/orion-ui/actions/workflows/ci.yml)
 [![Flutter](https://img.shields.io/badge/Flutter-%3E%3D3.29.0-02569B?style=flat-square&logo=flutter&logoColor=white)](https://flutter.dev)
 [![Dependencies](https://img.shields.io/badge/dependencies-0-16A34A?style=flat-square)](pubspec.yaml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-525252?style=flat-square)](LICENSE)
 
-[pub.dev](https://pub.dev/packages/orion_ui) · [Installation](#installation) · [Quick Start](#quick-start) · [Styling](#3-layer-styling) · [Components](#components) · [Showcase App](#showcase-app)
+[Live Playground](https://orion.fikril.dev) · [pub.dev](https://pub.dev/packages/orion_ui) · [Installation](#installation) · [Quick Start](#quick-start) · [Styling](#3-layer-styling) · [Components](#components) · [Showcase App](#showcase-app)
 
 </div>
+
+---
+
+## Preview
+
+![Orion UI Component Gallery — Light and Dark Themes](doc/screenshots/gallery.webp)
+
+| Navigation & Tabs | Calendar & Date Picker |
+| :---: | :---: |
+| ![Navigation bar skins and badges](doc/screenshots/navigation.webp) | ![Calendar range picker and date sheet](doc/screenshots/calendar.webp) |
+
+| Overlays & Dialogs | 3D Cylindrical Wheel Picker |
+| :---: | :---: |
+| ![Dialogs, popovers, and menus](doc/screenshots/overlays.webp) | ![3D looping wheel picker](doc/screenshots/wheel.webp) |
 
 ---
 
@@ -169,7 +184,7 @@ OrionButton(
 
 ## Showcase App
 
-Explore every component interactively — with live controls, light/dark toggle, and copyable code snippets — using the bundled example app:
+Try every component interactively in the browser at **[orion.fikril.dev](https://orion.fikril.dev)** — with live controls, light/dark toggle, and copyable code snippets — or run the bundled example app locally:
 
 ```bash
 cd example
@@ -189,9 +204,12 @@ dart format --output=none --set-exit-if-changed lib test example/lib example/tes
 flutter analyze
 (cd example && flutter analyze)
 
-# Run full test suites
+# Run full test suites (includes Light/Dark goldens on Linux)
 flutter test
 (cd example && flutter test)
+
+# Regenerate golden baselines (Linux only)
+flutter test --update-goldens test/goldens/orion_goldens_test.dart
 ```
 
 ---

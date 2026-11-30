@@ -10,6 +10,18 @@ topics:
   - design-system
   - components
 
+screenshots:
+  - description: 'Component gallery in light and dark neutral themes'
+    path: doc/screenshots/gallery.webp
+  - description: 'OrionCalendar range selection, chips, and switches'
+    path: doc/screenshots/calendar.webp
+  - description: 'OrionNavigationBar expanding pill, inline badges, and frosted glass'
+    path: doc/screenshots/navigation.webp
+  - description: 'Frosted OrionDialog modal in light and dark modes'
+    path: doc/screenshots/overlays.webp
+  - description: 'OrionWheelPicker 3D cylinder drum with joined pill and hairline loupes'
+    path: doc/screenshots/wheel.webp
+
 environment:
   sdk: ^3.10.3
   flutter: ">=3.29.0"

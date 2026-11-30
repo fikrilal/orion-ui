@@ -576,5 +576,148 @@ void main() {
         );
       },
     );
+
+    testWidgets(
+      'primitives & brand accent: avatars, avatar groups, skeletons, and accented controls',
+      skip: skipNonLinux,
+      (WidgetTester tester) async {
+        await expectLightDarkGolden(
+          tester,
+          name: 'avatars_skeletons_accent_light_dark',
+          size: const Size(880, 430),
+          builder: (BuildContext context, bool isDark) {
+            final ThemeData brandTheme = isDark
+                ? OrionTheme.dark(accent: const Color(0xFF4F46E5))
+                : OrionTheme.light(accent: const Color(0xFF4F46E5));
+
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                const Wrap(
+                  spacing: 10,
+                  runSpacing: 10,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: <Widget>[
+                    OrionAvatar(
+                      name: 'Ada Lovelace',
+                      size: OrionAvatarSize.extraSmall,
+                    ),
+                    OrionAvatar(
+                      name: 'Grace Hopper',
+                      size: OrionAvatarSize.small,
+                      status: OrionAvatarStatus.online,
+                    ),
+                    OrionAvatar(
+                      name: 'Alan Turing',
+                      size: OrionAvatarSize.medium,
+                      status: OrionAvatarStatus.away,
+                    ),
+                    OrionAvatar(
+                      size: OrionAvatarSize.large,
+                      status: OrionAvatarStatus.busy,
+                    ),
+                    OrionAvatar(
+                      name: 'Orion UI',
+                      size: OrionAvatarSize.large,
+                      shape: OrionAvatarShape.rounded,
+                      status: OrionAvatarStatus.offline,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 18),
+                const Row(
+                  children: <Widget>[
+                    OrionAvatarGroup(
+                      maxVisible: 4,
+                      size: OrionAvatarSize.medium,
+                      avatars: <OrionAvatar>[
+                        OrionAvatar(name: 'Ada Lovelace'),
+                        OrionAvatar(name: 'Grace Hopper'),
+                        OrionAvatar(name: 'Alan Turing'),
+                        OrionAvatar(name: 'Margaret Hamilton'),
+                        OrionAvatar(name: 'Linus Torvalds'),
+                        OrionAvatar(name: 'Ken Thompson'),
+                      ],
+                    ),
+                    SizedBox(width: 20),
+                    OrionAvatarGroup(
+                      maxVisible: 2,
+                      size: OrionAvatarSize.small,
+                      shape: OrionAvatarShape.rounded,
+                      avatars: <OrionAvatar>[
+                        OrionAvatar(name: 'Design Ops'),
+                        OrionAvatar(name: 'Core Kit'),
+                        OrionAvatar(name: 'QA Squad'),
+                      ],
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 22),
+                OrionSkeletonScope(
+                  child: Row(
+                    children: <Widget>[
+                      OrionSkeleton.circle(size: 44),
+                      const SizedBox(width: 12),
+                      const Expanded(
+                        child: OrionSkeleton.text(
+                          lines: 2,
+                          lineHeight: 13,
+                          spacing: 7,
+                          lastLineWidthFactor: 0.6,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 12),
+                const OrionSkeleton(height: 44),
+                const SizedBox(height: 22),
+                Theme(
+                  data: brandTheme,
+                  child: Builder(
+                    builder: (BuildContext brandedContext) {
+                      final ColorScheme branded = Theme.of(
+                        brandedContext,
+                      ).colorScheme;
+                      return Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(14),
+                        decoration: BoxDecoration(
+                          color: branded.primaryContainer,
+                          borderRadius: BorderRadius.circular(
+                            OrionRadii.radius12,
+                          ),
+                        ),
+                        child: Wrap(
+                          spacing: 10,
+                          runSpacing: 10,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: <Widget>[
+                            OrionButton(label: 'Brand CTA', onPressed: () {}),
+                            OrionSwitch(value: true, onChanged: (_) {}),
+                            const OrionBadge(
+                              label: 'Indigo Accent',
+                              variant: OrionBadgeVariant.primary,
+                            ),
+                            Text(
+                              'AA Container Ink',
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                                color: branded.onPrimaryContainer,
+                              ),
+                            ),
+                          ],
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
   });
 }

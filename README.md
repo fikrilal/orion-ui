@@ -79,10 +79,15 @@ void main() {
 }
 ```
 
-Or keep your existing `ColorScheme` and typography:
+Or keep your existing `ColorScheme` and typography, or derive a WCAG AA brand-accented theme in one line:
 
 ```dart
+// Preserve your existing ThemeData
 theme: OrionTheme.apply(existingTheme),
+
+// Or keep shadcn neutral surfaces with a brand accent (WCAG AA guaranteed)
+theme: OrionTheme.light(accent: const Color(0xFF4F46E5)),
+darkTheme: OrionTheme.dark(accent: const Color(0xFF4F46E5)),
 ```
 
 ### 2. Use Components
@@ -167,7 +172,7 @@ OrionButton(
 
 ## Components
 
-25 component families, all zero-dependency and light/dark ready:
+27 component families, all zero-dependency and light/dark ready:
 
 | Category | Components | Highlights |
 | :--- | :--- | :--- |
@@ -177,8 +182,8 @@ OrionButton(
 | **Pickers & Ranges** | `OrionSlider`, `OrionRangeSlider`, `OrionDropdown`, `OrionCalendar`, `OrionDatePickerSheet`, `OrionWheelPicker` | Dual-thumb slider, searchable multi-select, range calendar, iOS 3D looping drum |
 | **Navigation** | `OrionNavigationBar`, `OrionSegmentedControl`, `OrionTabs` | Docked/frosted bar with badges, scrubbable pill segment, edge-faded tabs |
 | **Overlays & Surfaces** | `OrionBottomSheet`, `OrionDialog`, `OrionPopover`, `OrionMenu`, `OrionTooltip`, `OrionAccordion` | Keyboard-lifting sheets/dialogs, warm-window tooltips, seamless arrows |
-| **Feedback & Data** | `OrionToaster` / `OrionToast`, `OrionBadge`, `OrionCounter`, `OrionLinearProgress`, `OrionCircularProgress`, `OrionSegmentedProgress` | Perspective-stacked swipable toasts, rolling numeric counter, semantic progress |
-| **Foundations** | `OrionPressable`, `OrionSpringDriver`, `OrionSpringSpec`, `OrionHaptics`, `OrionTheme`, `OrionColors`, `OrionSpacing`, `OrionRadii`, `OrionSizing` | Retargetable physics core and semantic design tokens |
+| **Identity & Feedback** | `OrionAvatar`, `OrionAvatarGroup`, `OrionSkeleton`, `OrionSkeletonScope`, `OrionToaster` / `OrionToast`, `OrionBadge`, `OrionCounter`, `OrionLinearProgress`, `OrionCircularProgress`, `OrionSegmentedProgress` | Initials/status avatars & stacks, surface-token shimmer, swipable toasts, rolling counter |
+| **Foundations** | `OrionPressable`, `OrionSpringDriver`, `OrionSpringSpec`, `OrionHaptics`, `OrionTheme`, `OrionColors`, `OrionSpacing`, `OrionRadii`, `OrionSizing` | Retargetable physics core, one-line WCAG AA brand accents, semantic design tokens |
 
 ---
 

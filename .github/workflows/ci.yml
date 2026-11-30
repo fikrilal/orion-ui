@@ -8,7 +8,7 @@ on:
 
 jobs:
   verify:
-    name: Format, Analyze & Test
+    name: Format, Analyze, Docs, Test & Web Build
     runs-on: ubuntu-latest
 
     steps:
@@ -39,9 +39,19 @@ jobs:
         working-directory: example
         run: flutter analyze
 
-      - name: Test package
+      - name: Check dartdoc
+        run: dart doc --dry-run && rm -rf doc/api
+
+      - name: Test package (unit, widget & Light/Dark goldens)
         run: flutter test
 
       - name: Test example
         working-directory: example
         run: flutter test
+
+      - name: Verify pub package dry-run
+        run: dart pub publish --dry-run
+
+      - name: Build example web
+        working-directory: example
+        run: flutter build web --release --base-href "/"

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:orion_ui/orion_ui.dart';
 
 import 'package:orion_ui_example/showcase/orion_accordion_showcase_screen.dart';
+import 'package:orion_ui_example/showcase/orion_avatar_showcase_screen.dart';
 import 'package:orion_ui_example/showcase/orion_badge_showcase_screen.dart';
 import 'package:orion_ui_example/showcase/orion_bottom_sheet_showcase_screen.dart';
 import 'package:orion_ui_example/showcase/orion_button_showcase_screen.dart';
@@ -17,6 +18,7 @@ import 'package:orion_ui_example/showcase/orion_popover_showcase_screen.dart';
 import 'package:orion_ui_example/showcase/orion_progress_showcase_screen.dart';
 import 'package:orion_ui_example/showcase/orion_radio_showcase_screen.dart';
 import 'package:orion_ui_example/showcase/orion_segmented_showcase_screen.dart';
+import 'package:orion_ui_example/showcase/orion_skeleton_showcase_screen.dart';
 import 'package:orion_ui_example/showcase/orion_slider_showcase_screen.dart';
 import 'package:orion_ui_example/showcase/orion_swipe_showcase_screen.dart';
 import 'package:orion_ui_example/showcase/orion_switch_showcase_screen.dart';
@@ -26,7 +28,7 @@ import 'package:orion_ui_example/showcase/orion_toast_showcase_screen.dart';
 import 'package:orion_ui_example/showcase/orion_tooltip_showcase_screen.dart';
 import 'package:orion_ui_example/showcase/orion_wheel_showcase_screen.dart';
 
-/// Index of all 24 Orion UI component showcases.
+/// Index of all 26 Orion UI component showcases.
 class OrionShowcaseScreen extends StatelessWidget {
   const OrionShowcaseScreen({
     super.key,
@@ -43,6 +45,12 @@ class OrionShowcaseScreen extends StatelessWidget {
       subtitle: 'A panel that unfolds on the spring',
       icon: Icons.unfold_more_rounded,
       builder: (BuildContext context) => const OrionAccordionShowcaseScreen(),
+    ),
+    _OrionShowcaseEntry(
+      title: 'Avatar',
+      subtitle: 'Initials, image fallback, status dots, and stacked groups',
+      icon: Icons.account_circle_outlined,
+      builder: (BuildContext context) => const OrionAvatarShowcaseScreen(),
     ),
     _OrionShowcaseEntry(
       title: 'Badges',
@@ -135,6 +143,13 @@ class OrionShowcaseScreen extends StatelessWidget {
       subtitle: 'Single choice and a sliding pill',
       icon: Icons.view_week_outlined,
       builder: (BuildContext context) => const OrionSegmentedShowcaseScreen(),
+    ),
+    _OrionShowcaseEntry(
+      title: 'Skeleton',
+      subtitle:
+          'Surface-token shimmer placeholders with reduced-motion fallback',
+      icon: Icons.view_agenda_outlined,
+      builder: (BuildContext context) => const OrionSkeletonShowcaseScreen(),
     ),
     _OrionShowcaseEntry(
       title: 'Slider',

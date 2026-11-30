@@ -569,11 +569,10 @@ class _OrionPopoverShowcaseScreenState
                   content: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      CircleAvatar(
-                        radius: 28,
-                        backgroundColor: scheme.surfaceContainerHighest,
-                        foregroundColor: scheme.onSurface,
-                        child: const Icon(Icons.person, size: 32),
+                      const OrionAvatar(
+                        name: 'Ahmad Fikril',
+                        size: OrionAvatarSize.extraLarge,
+                        status: OrionAvatarStatus.online,
                       ),
                       const SizedBox(height: 12),
                       const Text(

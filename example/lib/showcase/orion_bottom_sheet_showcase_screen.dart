@@ -152,12 +152,9 @@ class _OrionBottomSheetShowcaseScreenState
                 itemBuilder: (BuildContext context, int index) {
                   return ListTile(
                     contentPadding: EdgeInsets.zero,
-                    leading: CircleAvatar(
-                      backgroundColor: Theme.of(
-                        context,
-                      ).colorScheme.surfaceContainerHighest,
-                      foregroundColor: Theme.of(context).colorScheme.onSurface,
-                      child: Text('${index + 1}'),
+                    leading: OrionAvatar(
+                      initials: '${index + 1}',
+                      size: OrionAvatarSize.medium,
                     ),
                     title: Text('Sheet Item ${index + 1}'),
                     subtitle: const Text(

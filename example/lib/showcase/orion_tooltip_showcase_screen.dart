@@ -402,7 +402,7 @@ OrionTooltip(
   richMessage: Row(
     mainAxisSize: MainAxisSize.min,
     children: [
-      CircleAvatar(child: Text('JD')),
+      OrionAvatar(name: 'Jane Doe', size: OrionAvatarSize.small),
       Text('Jane Doe — Lead Designer'),
     ],
   ),
@@ -428,16 +428,13 @@ OrionTooltip(
                       richMessage: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: <Widget>[
-                          CircleAvatar(
-                            radius: 16,
-                            backgroundColor: scheme.primary,
-                            child: Text(
-                              'JD',
-                              style: TextStyle(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w700,
-                                color: scheme.onPrimary,
-                              ),
+                          OrionAvatar(
+                            name: 'Jane Doe',
+                            size: OrionAvatarSize.small,
+                            style: OrionAvatarStyle.from(
+                              backgroundColor: scheme.primary,
+                              foregroundColor: scheme.onPrimary,
+                              border: BorderSide.none,
                             ),
                           ),
                           const SizedBox(width: OrionSpacing.space12),

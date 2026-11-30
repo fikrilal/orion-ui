@@ -75,4 +75,195 @@ abstract final class OrionColors {
     outline: Color(0x26FFFFFF),
     outlineVariant: Color(0x1AFFFFFF),
   );
+
+  /// Standard WCAG 2.1 contrast ratio between opaque [a] and [b] (1.0 to 21.0).
+  ///
+  /// Both colors must be fully opaque (`alpha == 1.0`); composite translucent
+  /// foreground colors over their backdrop before measuring contrast.
+  static double contrastRatio(Color a, Color b) {
+    assert(
+      a.a == 1.0 && b.a == 1.0,
+      'OrionColors.contrastRatio requires opaque colors. '
+      'Composite translucent colors over their backdrop first.',
+    );
+    final double lumA = a.computeLuminance();
+    final double lumB = b.computeLuminance();
+    final double lighter = lumA > lumB ? lumA : lumB;
+    final double darker = lumA > lumB ? lumB : lumA;
+    return (lighter + 0.05) / (darker + 0.05);
+  }
+
+  /// Derives a brand-accented [ColorScheme] that swaps primary,
+  /// primary-container, fixed-primary, inverse-primary, and surface-tint roles
+  /// while preserving the neutral shadcn surface, secondary, error, and
+  /// outline hierarchy.
+  ///
+  /// Guarantees WCAG AA text contrast (`>= 4.5:1`) for:
+  /// - `primary` on `surface` (covering bordered/flat buttons and underline tabs),
+  /// - `onPrimary` on `primary`, and
+  /// - `onPrimaryContainer` on `primaryContainer`,
+  /// as well as non-text UI contrast (`>= 3.0:1`) for `primary` on
+  /// `surfaceContainerHighest` — regardless of how light or dark [accent] is.
+  static ColorScheme fromAccent(
+    Color accent, {
+    Brightness brightness = Brightness.light,
+  }) {
+    final Color opaqueAccent = accent.withValues(alpha: 1.0);
+    final bool isDark = brightness == Brightness.dark;
+    final ColorScheme base = isDark ? darkScheme : lightScheme;
+    final ColorScheme oppositeBase = isDark ? lightScheme : darkScheme;
+
+    // Orion uses `scheme.primary` for both solid fills and foreground text on
+    // `surface` (bordered/flat buttons, underline tabs) as well as indicators
+    // over `surfaceContainerHighest`. Enforcing 4.5:1 against `surface` clears
+    // WCAG AA text contrast and >= 3:1 UI contrast on every surface container
+    // while keeping standard saturated light brand colors (e.g. Indigo 600,
+    // Blue 600, Rose 600) verbatim.
+    final Color primary = _ensureContrast(
+      opaqueAccent,
+      against: base.surface,
+      minRatio: 4.5,
+      darken: !isDark,
+    );
+    final Color onPrimary = _pickOnColor(primary);
+
+    final Color inversePrimary = _ensureContrast(
+      opaqueAccent,
+      against: oppositeBase.surface,
+      minRatio: 4.5,
+      darken: isDark,
+    );
+
+    // Derive container tints from the contrast-normalized `primary` so extreme
+    // inputs (pure white in light mode, pure black in dark mode) still produce
+    // visibly distinct containers rather than disappearing into the canvas.
+    final Color primaryContainer = isDark
+        ? Color.lerp(base.surfaceContainer, primary, 0.22)!
+        : Color.lerp(base.surface, primary, 0.12)!;
+    final Color onPrimaryContainer = _resolveContainerInk(
+      primary,
+      container: primaryContainer,
+      isDark: isDark,
+      fallbackInk: base.onSurface,
+    );
+
+    // Fixed primary tokens remain invariant across light/dark modes per M3.
+    final Color lightPrimary = isDark ? inversePrimary : primary;
+    final Color primaryFixed = Color.lerp(
+      lightScheme.surface,
+      lightPrimary,
+      0.16,
+    )!;
+    final Color primaryFixedDim = Color.lerp(
+      lightScheme.surface,
+      lightPrimary,
+      0.28,
+    )!;
+    final Color onPrimaryFixed = _resolveContainerInk(
+      lightPrimary,
+      container: primaryFixedDim,
+      isDark: false,
+      fallbackInk: lightScheme.onSurface,
+    );
+    final Color onPrimaryFixedVariant = _ensureContrast(
+      HSLColor.fromColor(lightPrimary).withLightness(0.30).toColor(),
+      against: primaryFixedDim,
+      minRatio: 4.5,
+      darken: true,
+    );
+
+    return base.copyWith(
+      primary: primary,
+      onPrimary: onPrimary,
+      primaryContainer: primaryContainer,
+      onPrimaryContainer: onPrimaryContainer,
+      primaryFixed: primaryFixed,
+      primaryFixedDim: primaryFixedDim,
+      onPrimaryFixed: onPrimaryFixed,
+      onPrimaryFixedVariant: onPrimaryFixedVariant,
+      inversePrimary: inversePrimary,
+      surfaceTint: primary,
+    );
+  }
+
+  static Color _pickOnColor(Color background) {
+    const Color lightInk = Color(0xFFFAFAFA);
+    const Color darkInk = Color(0xFF0A0A0A);
+    final double lightRatio = contrastRatio(lightInk, background);
+    final double darkRatio = contrastRatio(darkInk, background);
+    final Color preferred = lightRatio >= darkRatio ? lightInk : darkInk;
+    if (contrastRatio(preferred, background) >= 4.5) {
+      return preferred;
+    }
+    // Narrow mid-luminance band (L ~ 0.174..0.189) where off-white/off-black
+    // sit just below 4.5:1; pure white or black always clears >= 4.58:1.
+    const Color pureWhite = Color(0xFFFFFFFF);
+    const Color pureBlack = Color(0xFF000000);
+    return contrastRatio(pureWhite, background) >=
+            contrastRatio(pureBlack, background)
+        ? pureWhite
+        : pureBlack;
+  }
+
+  static Color _ensureContrast(
+    Color color, {
+    required Color against,
+    required double minRatio,
+    required bool darken,
+  }) {
+    if (contrastRatio(color, against) >= minRatio) {
+      return color;
+    }
+    final HSLColor hsl = HSLColor.fromColor(color);
+    double low = darken ? 0.0 : hsl.lightness;
+    double high = darken ? hsl.lightness : 1.0;
+
+    // Check if the extreme pole clears the ratio; if not, return the pole.
+    final Color extreme = hsl.withLightness(darken ? 0.0 : 1.0).toColor();
+    if (contrastRatio(extreme, against) < minRatio) {
+      return extreme;
+    }
+
+    // Binary search for the minimal lightness shift that meets minRatio.
+    Color best = extreme;
+    for (int i = 0; i < 16; i++) {
+      final double mid = (low + high) / 2;
+      final Color candidate = hsl.withLightness(mid).toColor();
+      if (contrastRatio(candidate, against) >= minRatio) {
+        best = candidate;
+        if (darken) {
+          low = mid;
+        } else {
+          high = mid;
+        }
+      } else {
+        if (darken) {
+          high = mid;
+        } else {
+          low = mid;
+        }
+      }
+    }
+    return best;
+  }
+
+  static Color _resolveContainerInk(
+    Color accent, {
+    required Color container,
+    required bool isDark,
+    required Color fallbackInk,
+  }) {
+    final HSLColor hsl = HSLColor.fromColor(accent);
+    final double seedLightness = isDark
+        ? hsl.lightness.clamp(0.82, 0.94)
+        : hsl.lightness.clamp(0.14, 0.28);
+    final Color seeded = hsl.withLightness(seedLightness).toColor();
+    final Color adjusted = _ensureContrast(
+      seeded,
+      against: container,
+      minRatio: 4.5,
+      darken: !isDark,
+    );
+    return contrastRatio(adjusted, container) >= 4.5 ? adjusted : fallbackInk;
+  }
 }

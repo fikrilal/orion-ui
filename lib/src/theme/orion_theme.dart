@@ -48,16 +48,31 @@ abstract final class OrionTheme {
   }
 
   /// Default light theme using the shadcn neutral light palette.
-  static ThemeData light() => apply(
+  ///
+  /// Pass [accent] to derive a brand-accented light [ColorScheme] via
+  /// [OrionColors.fromAccent] while keeping the neutral surface and outline
+  /// hierarchy intact.
+  static ThemeData light({Color? accent}) => apply(
     ThemeData(
       brightness: Brightness.light,
-      colorScheme: OrionColors.lightScheme,
+      colorScheme: accent == null
+          ? OrionColors.lightScheme
+          : OrionColors.fromAccent(accent, brightness: Brightness.light),
     ),
   );
 
   /// Default dark theme using the shadcn neutral dark palette.
-  static ThemeData dark() => apply(
-    ThemeData(brightness: Brightness.dark, colorScheme: OrionColors.darkScheme),
+  ///
+  /// Pass [accent] to derive a brand-accented dark [ColorScheme] via
+  /// [OrionColors.fromAccent] while keeping the neutral surface and outline
+  /// hierarchy intact.
+  static ThemeData dark({Color? accent}) => apply(
+    ThemeData(
+      brightness: Brightness.dark,
+      colorScheme: accent == null
+          ? OrionColors.darkScheme
+          : OrionColors.fromAccent(accent, brightness: Brightness.dark),
+    ),
   );
 }
 

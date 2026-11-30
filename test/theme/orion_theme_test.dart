@@ -147,5 +147,22 @@ void main() {
       expect(light.colorScheme.brightness, Brightness.light);
       expect(dark.colorScheme.brightness, Brightness.dark);
     });
+
+    test('light and dark accept an optional brand accent', () {
+      const Color accent = Color(0xFF4F46E5);
+      final ThemeData light = OrionTheme.light(accent: accent);
+      final ThemeData dark = OrionTheme.dark(accent: accent);
+
+      expect(
+        light.colorScheme,
+        OrionColors.fromAccent(accent, brightness: Brightness.light),
+      );
+      expect(
+        dark.colorScheme,
+        OrionColors.fromAccent(accent, brightness: Brightness.dark),
+      );
+      expect(light.extension<OrionThemeData>(), OrionThemeData.fallback);
+      expect(dark.extension<OrionThemeData>(), OrionThemeData.fallback);
+    });
   });
 }

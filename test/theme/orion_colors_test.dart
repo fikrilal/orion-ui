@@ -94,5 +94,146 @@ void main() {
         isNot(OrionColors.darkScheme.surface),
       );
     });
+
+    test(
+      'contrastRatio matches WCAG 2.1 endpoints and asserts opaque inputs',
+      () {
+        expect(
+          OrionColors.contrastRatio(Colors.black, Colors.white),
+          closeTo(21.0, 0.01),
+        );
+        expect(
+          OrionColors.contrastRatio(Colors.white, Colors.white),
+          closeTo(1.0, 0.001),
+        );
+        expect(
+          () => OrionColors.contrastRatio(Colors.transparent, Colors.white),
+          throwsAssertionError,
+        );
+      },
+    );
+
+    test(
+      'fromAccent guarantees WCAG AA text on surface and >= 3:1 on all containers',
+      () {
+        const List<Color> accents = <Color>[
+          Color(0xFF4F46E5), // Indigo 600
+          Color(0xFF2563EB), // Blue 600
+          Color(0xFFE11D48), // Rose 600
+          Color(0xFF16A34A), // Green 600
+          Color(0xFFFACC15), // Yellow 400 (very bright)
+          Color(0xFFFEF08A), // Pale yellow
+          Color(0xFF009688), // Teal 500 (mid-luminance dead zone)
+          Color(0xFFF97316), // Orange 500
+          Color(0xFF7C3AED), // Violet 600
+          Color(0xFF06B6D4), // Cyan 500
+          Color(0xFF64748B), // Slate 500
+          Color(0xFF0F172A), // Dark navy
+          Color(0xFF000000), // Pure black
+          Color(0xFFFFFFFF), // Pure white
+          Color(0x804F46E5), // Translucent input normalized opaque
+        ];
+
+        for (final Brightness brightness in Brightness.values) {
+          final ColorScheme base = brightness == Brightness.dark
+              ? OrionColors.darkScheme
+              : OrionColors.lightScheme;
+
+          for (final Color accent in accents) {
+            final ColorScheme derived = OrionColors.fromAccent(
+              accent,
+              brightness: brightness,
+            );
+
+            expect(derived.brightness, brightness);
+            expect(derived.primary.a, 1.0);
+            expect(derived.onPrimary.a, 1.0);
+            expect(derived.surfaceTint, derived.primary);
+
+            // Surface, secondary, error, and outline hierarchy stay neutral.
+            expect(derived.surface, base.surface);
+            expect(derived.onSurface, base.onSurface);
+            expect(derived.surfaceContainer, base.surfaceContainer);
+            expect(derived.outline, base.outline);
+            expect(derived.outlineVariant, base.outlineVariant);
+            expect(derived.secondary, base.secondary);
+            expect(derived.error, base.error);
+
+            // Primary clears WCAG AA 4.5:1 on surface (bordered/flat buttons,
+            // underline tabs) and >= 3.0:1 on surfaceContainerHighest
+            // (progress/slider/switch tracks).
+            expect(
+              OrionColors.contrastRatio(derived.primary, derived.surface),
+              greaterThanOrEqualTo(4.5),
+              reason:
+                  'primary must clear 4.5:1 against surface for $accent ($brightness)',
+            );
+            expect(
+              OrionColors.contrastRatio(
+                derived.primary,
+                derived.surfaceContainerHighest,
+              ),
+              greaterThanOrEqualTo(3.0),
+              reason:
+                  'primary must clear 3:1 against surfaceContainerHighest for $accent ($brightness)',
+            );
+
+            // primaryContainer remains distinct from the canvas even on
+            // extreme white/black accents.
+            expect(
+              derived.primaryContainer,
+              isNot(base.surface),
+              reason:
+                  'primaryContainer must not vanish into surface for $accent',
+            );
+
+            // Fixed primary roles stay WCAG AA readable.
+            expect(
+              OrionColors.contrastRatio(
+                derived.onPrimaryFixed,
+                derived.primaryFixed,
+              ),
+              greaterThanOrEqualTo(4.5),
+            );
+            expect(
+              OrionColors.contrastRatio(
+                derived.onPrimaryFixedVariant,
+                derived.primaryFixedDim,
+              ),
+              greaterThanOrEqualTo(4.5),
+            );
+
+            // All core text pairs meet WCAG AA >= 4.5:1.
+            _expectTextAa(derived);
+          }
+        }
+      },
+    );
+
+    test(
+      'fromAccent preserves exact hex when it already meets contrast floor and derives coherent fixed/inverse roles',
+      () {
+        const Color indigo = Color(0xFF4F46E5);
+        final ColorScheme light = OrionColors.fromAccent(
+          indigo,
+          brightness: Brightness.light,
+        );
+        final ColorScheme dark = OrionColors.fromAccent(
+          indigo,
+          brightness: Brightness.dark,
+        );
+        expect(light.primary, indigo);
+        expect(light.inversePrimary, dark.primary);
+        expect(dark.inversePrimary, light.primary);
+        expect(light.primaryFixed, dark.primaryFixed);
+
+        const Color sky = Color(0xFF38BDF8);
+        final ColorScheme darkSky = OrionColors.fromAccent(
+          sky,
+          brightness: Brightness.dark,
+        );
+        expect(darkSky.primary, sky);
+      },
+    );
   });
 }

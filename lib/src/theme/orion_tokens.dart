@@ -1,8 +1,7 @@
-/// Primitive design tokens for Orion UI.
+/// Primitive spacing, corner-radius, and sizing design tokens for Orion UI.
 ///
-/// Values intentionally mirror the host application's scales
-/// (`AppSpacing`/`AppRadii`/`AppSizing`) so an adoption adapter is a straight
-/// mapping rather than a redesign.
+/// Built on a 4 pt spatial grid with accessible touch-target floors so
+/// components share a predictable visual rhythm across light and dark themes.
 library;
 
 /// Fixed spacing scale on the 4 pt grid.

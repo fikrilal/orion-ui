@@ -160,6 +160,38 @@ void main() {
         ),
       );
 
+      final Size expandedFace = tester.getSize(
+        find.descendant(
+          of: find.byType(OrionButton),
+          matching: find.byType(DecoratedBox),
+        ),
+      );
+      expect(expandedFace.width, 320);
+      expect(expandedFace.height, OrionSizing.controlHeightMedium);
+      expect(
+        tester.getSize(find.byType(OrionButton)).height,
+        greaterThanOrEqualTo(OrionSizing.minHitTarget),
+      );
+
+      // Small expanded buttons also keep exact small painted height (32pt),
+      // matching sibling non-expanded small buttons in the same row.
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: Center(
+              child: SizedBox(
+                width: 240,
+                child: OrionButton(
+                  size: OrionButtonSize.small,
+                  isExpanded: true,
+                  onPressed: () {},
+                  label: 'Verify',
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
       expect(
         tester
             .getSize(
@@ -168,8 +200,12 @@ void main() {
                 matching: find.byType(DecoratedBox),
               ),
             )
-            .width,
-        320,
+            .height,
+        OrionSizing.controlHeightSmall,
+      );
+      expect(
+        tester.getSize(find.byType(OrionButton)).height,
+        greaterThanOrEqualTo(OrionSizing.minHitTarget),
       );
 
       await tester.pumpWidget(

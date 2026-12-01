@@ -295,13 +295,11 @@ class _OrionButtonState extends State<OrionButton> {
                   ),
                   minHeight: OrionSizing.minHitTarget,
                 ),
-                child: expand
-                    ? visual
-                    : Center(
-                        widthFactor: 1.0,
-                        heightFactor: 1.0,
-                        child: visual,
-                      ),
+                child: Center(
+                  widthFactor: expand ? null : 1.0,
+                  heightFactor: 1.0,
+                  child: visual,
+                ),
               );
             },
           ),

@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:orion_ui/orion_ui.dart';
 
+import 'package:orion_ui_example/showcase/orion_showcase_screen.dart';
+import 'package:orion_ui_example/site/orion_docs_pages.dart';
+import 'package:orion_ui_example/site/orion_site_route.dart';
+
 /// Viewport width threshold at which the showcase switches from mobile push
 /// navigation to a persistent desktop sidebar + detail split.
 const double kOrionShowcaseDesktopBreakpoint = 900.0;
@@ -73,27 +77,41 @@ class OrionShowcaseThemeScope
     super.key,
     required OrionShowcaseThemeController controller,
     this.embeddedInDesktopSplit = false,
+    this.activeRoute,
+    this.activeEntry,
+    this.onNavigate,
     required super.child,
   }) : super(notifier: controller);
 
-  /// True when a showcase page renders inside the desktop split detail pane
-  /// (so `OrionThemedScaffold` omits a redundant back button).
+  /// True when a showcase page renders inside the unified site shell (so
+  /// `OrionThemedScaffold` renders the shadcn document header + Prev/Next
+  /// footer instead of a nested Material `AppBar`).
   final bool embeddedInDesktopSplit;
 
-  static OrionShowcaseThemeController? maybeOf(BuildContext context) => context
-      .dependOnInheritedWidgetOfExactType<OrionShowcaseThemeScope>()
-      ?.notifier;
+  /// Active site route when hosted inside the unified site shell.
+  final OrionSiteRoute? activeRoute;
+
+  /// Active showcase entry metadata when hosted inside the unified site shell.
+  final OrionShowcaseEntry? activeEntry;
+
+  /// Route navigation callback when hosted inside the unified site shell.
+  final ValueChanged<OrionSiteRoute>? onNavigate;
+
+  static OrionShowcaseThemeScope? scopeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<OrionShowcaseThemeScope>();
+
+  static OrionShowcaseThemeController? maybeOf(BuildContext context) =>
+      scopeOf(context)?.notifier;
 
   static bool isEmbeddedDesktop(BuildContext context) =>
-      context
-          .dependOnInheritedWidgetOfExactType<OrionShowcaseThemeScope>()
-          ?.embeddedInDesktopSplit ??
-      false;
+      scopeOf(context)?.embeddedInDesktopSplit ?? false;
 
   @override
   bool updateShouldNotify(OrionShowcaseThemeScope oldWidget) =>
       super.updateShouldNotify(oldWidget) ||
-      oldWidget.embeddedInDesktopSplit != embeddedInDesktopSplit;
+      oldWidget.embeddedInDesktopSplit != embeddedInDesktopSplit ||
+      oldWidget.activeRoute != activeRoute ||
+      oldWidget.activeEntry != activeEntry;
 }
 
 /// Horizontal row of circular brand-accent swatches wired to
@@ -398,22 +416,72 @@ class _OrionThemedScaffoldState extends State<OrionThemedScaffold> {
 
   @override
   Widget build(BuildContext context) {
-    final OrionShowcaseThemeController? shared =
-        OrionShowcaseThemeScope.maybeOf(context);
-    final bool embeddedDesktop = OrionShowcaseThemeScope.isEmbeddedDesktop(
+    final OrionShowcaseThemeScope? scope = OrionShowcaseThemeScope.scopeOf(
       context,
     );
+    final OrionShowcaseThemeController? shared = scope?.notifier;
+    final bool embeddedInSite = scope?.embeddedInDesktopSplit ?? false;
     final bool isDark = shared?.isDark ?? _localDark;
 
     Widget buildScaffold(BuildContext innerContext) {
       final double width = MediaQuery.sizeOf(innerContext).width;
       final bool roomy = width >= 700.0;
+
+      if (embeddedInSite) {
+        final OrionShowcaseEntry? activeEntry = scope?.activeEntry;
+        final OrionSiteRoute? activeRoute = scope?.activeRoute;
+        final ValueChanged<OrionSiteRoute>? onNavigate = scope?.onNavigate;
+        final String cleanTitle =
+            activeEntry?.title ??
+            widget.title.replaceFirst(RegExp(r'^Orion\s+'), '');
+
+        return SingleChildScrollView(
+          padding: EdgeInsets.symmetric(
+            horizontal: roomy ? OrionSpacing.space32 : OrionSpacing.space16,
+            vertical: roomy ? OrionSpacing.space32 : OrionSpacing.space20,
+          ),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(
+                maxWidth: kOrionShowcaseMaxContentWidth,
+              ),
+              child: SizedBox(
+                width: double.infinity,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    if (activeRoute != null && onNavigate != null) ...<Widget>[
+                      OrionDocPageHeader(
+                        sectionLabel: 'Components',
+                        onSectionTap: () =>
+                            onNavigate(const OrionSiteRoute.componentsIndex()),
+                        categoryLabel: activeEntry?.category.label,
+                        title: cleanTitle,
+                        currentRoute: activeRoute,
+                        onNavigate: onNavigate,
+                      ),
+                      const SizedBox(height: OrionSpacing.space20),
+                    ],
+                    widget.builder(innerContext),
+                    if (activeRoute != null && onNavigate != null)
+                      OrionDocPrevNextFooter(
+                        currentRoute: activeRoute,
+                        onNavigate: onNavigate,
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+      }
+
       return Scaffold(
         appBar: AppBar(
-          automaticallyImplyLeading: !embeddedDesktop,
+          automaticallyImplyLeading: true,
           title: Text(widget.title),
           actions: <Widget>[
-            if (shared != null && !embeddedDesktop) ...<Widget>[
+            if (shared != null) ...<Widget>[
               OrionShowcaseAccentButton(controller: shared),
               const SizedBox(width: OrionSpacing.space8),
             ],
@@ -494,54 +562,46 @@ class OrionShowcaseSection extends StatelessWidget {
       children: <Widget>[
         Text(
           title,
-          style: theme.textTheme.titleMedium?.copyWith(
+          style: TextStyle(
+            fontSize: 18,
             fontWeight: FontWeight.w600,
-            letterSpacing: -0.2,
+            letterSpacing: -0.35,
+            color: scheme.onSurface,
           ),
         ),
         if (subtitle != null) ...<Widget>[
-          const SizedBox(height: 3),
+          const SizedBox(height: 4),
           Text(
             subtitle!,
             style: TextStyle(
-              fontSize: 12.5,
+              fontSize: 13.5,
               color: scheme.onSurfaceVariant,
-              height: 1.3,
+              height: 1.4,
             ),
           ),
         ],
       ],
     );
 
-    if (!card) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Padding(
-            padding: const EdgeInsets.only(bottom: OrionSpacing.space12),
-            child: header,
-          ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        header,
+        const SizedBox(height: OrionSpacing.space12),
+        if (card)
+          Container(
+            width: double.infinity,
+            decoration: BoxDecoration(
+              color: scheme.surfaceContainer,
+              borderRadius: BorderRadius.circular(OrionRadii.radius12),
+              border: Border.all(color: scheme.outlineVariant, width: 1),
+            ),
+            padding: const EdgeInsets.all(OrionSpacing.space20),
+            child: child,
+          )
+        else
           child,
-        ],
-      );
-    }
-
-    return Container(
-      width: double.infinity,
-      decoration: BoxDecoration(
-        color: scheme.surfaceContainer,
-        borderRadius: BorderRadius.circular(OrionRadii.radius12),
-        border: Border.all(color: scheme.outlineVariant, width: 1),
-      ),
-      padding: const EdgeInsets.all(OrionSpacing.space16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          header,
-          const SizedBox(height: OrionSpacing.space16),
-          child,
-        ],
-      ),
+      ],
     );
   }
 }

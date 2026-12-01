@@ -33,52 +33,42 @@ class _OrionShowcasePanelState extends State<OrionShowcasePanel> {
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
     final ColorScheme scheme = theme.colorScheme;
-    return Container(
-      width: double.infinity,
-      decoration: BoxDecoration(
-        color: scheme.surfaceContainer,
-        borderRadius: BorderRadius.circular(OrionRadii.radius12),
-        border: Border.all(color: scheme.outlineVariant),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: OrionSpacing.space16,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        // Tabs sit cleanly above the preview frame (shadcn ComponentPreview).
+        Row(
+          children: <Widget>[
+            _tab(
+              theme,
+              label: 'Preview',
+              active: !_showCode,
+              onTap: () => setState(() => _showCode = false),
             ),
-            // The panel's painted surface would sit over the tab ink; a
-            // transparent Material above the InkWells keeps the ripple visible.
-            child: Material(
-              type: MaterialType.transparency,
-              child: Row(
-                children: [
-                  _tab(
-                    theme,
-                    label: 'Preview',
-                    active: !_showCode,
-                    onTap: () => setState(() => _showCode = false),
-                  ),
-                  const SizedBox(width: OrionSpacing.space16),
-                  _tab(
-                    theme,
-                    label: 'Code',
-                    active: _showCode,
-                    onTap: () => setState(() => _showCode = true),
-                  ),
-                ],
-              ),
+            const SizedBox(width: OrionSpacing.space16),
+            _tab(
+              theme,
+              label: 'Code',
+              active: _showCode,
+              onTap: () => setState(() => _showCode = true),
             ),
+          ],
+        ),
+        const SizedBox(height: OrionSpacing.space12),
+        if (_showCode)
+          OrionShowcaseCode(code: widget.code)
+        else
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(OrionSpacing.space20),
+            decoration: BoxDecoration(
+              color: scheme.surfaceContainer,
+              borderRadius: BorderRadius.circular(OrionRadii.radius12),
+              border: Border.all(color: scheme.outlineVariant),
+            ),
+            child: widget.preview,
           ),
-          Divider(height: 1, thickness: 1, color: scheme.outlineVariant),
-          Padding(
-            padding: const EdgeInsets.all(OrionSpacing.space16),
-            child: _showCode
-                ? OrionShowcaseCode(code: widget.code)
-                : widget.preview,
-          ),
-        ],
-      ),
+      ],
     );
   }
 
@@ -88,24 +78,30 @@ class _OrionShowcasePanelState extends State<OrionShowcasePanel> {
     required bool active,
     required VoidCallback onTap,
   }) {
-    return InkWell(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: OrionSpacing.space12),
-        decoration: BoxDecoration(
-          border: Border(
-            bottom: BorderSide(
-              color: active ? theme.colorScheme.primary : Colors.transparent,
-              width: 2,
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      child: OrionPressable(
+        onTap: onTap,
+        pressedScale: 0.98,
+        child: Container(
+          padding: const EdgeInsets.only(bottom: 8),
+          decoration: BoxDecoration(
+            border: Border(
+              bottom: BorderSide(
+                color: active ? theme.colorScheme.primary : Colors.transparent,
+                width: 2,
+              ),
             ),
           ),
-        ),
-        child: Text(
-          label,
-          style: theme.textTheme.labelMedium?.copyWith(
-            color: active
-                ? theme.colorScheme.onSurface
-                : theme.colorScheme.onSurfaceVariant,
+          child: Text(
+            label,
+            style: TextStyle(
+              fontSize: 13.5,
+              fontWeight: active ? FontWeight.w600 : FontWeight.w500,
+              color: active
+                  ? theme.colorScheme.onSurface
+                  : theme.colorScheme.onSurfaceVariant,
+            ),
           ),
         ),
       ),

@@ -1,21 +1,30 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import 'package:orion_ui_example/showcase/orion_showcase_scaffold.dart';
-import 'package:orion_ui_example/showcase/orion_showcase_screen.dart';
+import 'package:orion_ui_example/site/orion_docs_shell.dart';
+import 'package:orion_ui_example/site/orion_landing_page.dart';
+import 'package:orion_ui_example/site/orion_site_header.dart';
+import 'package:orion_ui_example/site/orion_site_route.dart';
 
 void main() {
   runApp(const OrionShowcaseApp());
 }
 
-/// Interactive Orion UI playground with responsive desktop split navigation,
-/// live light/dark + brand-accent theming, and hash URL deep linking.
+/// Interactive Orion UI documentation & component site modeled on shadcn/ui v4:
+/// Landing hero + live bento grid, Docs, grouped 26-component playground,
+/// Quick Search (`Ctrl+K` / `Cmd+K`), live light/dark + brand-accent theming,
+/// and URL deep linking.
 class OrionShowcaseApp extends StatefulWidget {
-  const OrionShowcaseApp({super.key, this.initialSlug});
+  const OrionShowcaseApp({super.key, this.initialSlug, this.initialRoute});
 
-  /// Optional initial component slug (e.g. `'avatar'`, `'buttons'`) used by
-  /// tests or deep-link bootstrapping.
+  /// Optional legacy component slug (e.g. `'avatar'`, `'buttons'`) that boots
+  /// directly onto `/components/<slug>`.
   final String? initialSlug;
+
+  /// Optional initial [OrionSiteRoute] used by tests or deep-link bootstrapping.
+  final OrionSiteRoute? initialRoute;
 
   @override
   State<OrionShowcaseApp> createState() => _OrionShowcaseAppState();
@@ -24,22 +33,25 @@ class OrionShowcaseApp extends StatefulWidget {
 class _OrionShowcaseAppState extends State<OrionShowcaseApp> {
   final OrionShowcaseThemeController _themeController =
       OrionShowcaseThemeController();
-  late final _OrionShowcaseRouterDelegate _routerDelegate;
-  final _OrionShowcaseRouteInformationParser _routeParser =
-      const _OrionShowcaseRouteInformationParser();
+  late final _OrionSiteRouterDelegate _routerDelegate;
+  final _OrionSiteRouteInformationParser _routeParser =
+      const _OrionSiteRouteInformationParser();
   PlatformRouteInformationProvider? _routeInformationProvider;
 
   @override
   void initState() {
     super.initState();
-    _routerDelegate = _OrionShowcaseRouterDelegate(
+    _routerDelegate = _OrionSiteRouterDelegate(
       themeController: _themeController,
     );
-    if (widget.initialSlug != null) {
+    final OrionSiteRoute? initial =
+        widget.initialRoute ??
+        (widget.initialSlug != null
+            ? OrionSiteRoute.parse(Uri(path: '/${widget.initialSlug}'))
+            : null);
+    if (initial != null) {
       _routeInformationProvider = PlatformRouteInformationProvider(
-        initialRouteInformation: RouteInformation(
-          uri: Uri(path: '/${widget.initialSlug}'),
-        ),
+        initialRouteInformation: RouteInformation(uri: initial.toUri()),
       );
     }
   }
@@ -60,7 +72,7 @@ class _OrionShowcaseAppState extends State<OrionShowcaseApp> {
         return OrionShowcaseThemeScope(
           controller: _themeController,
           child: MaterialApp.router(
-            title: 'Orion UI Showcase',
+            title: 'Orion UI — Spring-driven Flutter Components',
             debugShowCheckedModeBanner: false,
             themeMode: _themeController.themeMode,
             theme: _themeController.lightTheme,
@@ -75,123 +87,152 @@ class _OrionShowcaseAppState extends State<OrionShowcaseApp> {
   }
 }
 
-@immutable
-class _ShowcaseRoute {
-  const _ShowcaseRoute(this.slug);
-
-  final String? slug;
+class _OrionSiteRouteInformationParser
+    extends RouteInformationParser<OrionSiteRoute> {
+  const _OrionSiteRouteInformationParser();
 
   @override
-  bool operator ==(Object other) =>
-      other is _ShowcaseRoute && other.slug == slug;
-
-  @override
-  int get hashCode => slug.hashCode;
-}
-
-class _OrionShowcaseRouteInformationParser
-    extends RouteInformationParser<_ShowcaseRoute> {
-  const _OrionShowcaseRouteInformationParser();
-
-  @override
-  Future<_ShowcaseRoute> parseRouteInformation(
+  Future<OrionSiteRoute> parseRouteInformation(
     RouteInformation routeInformation,
   ) {
-    final Uri uri = routeInformation.uri;
-    String? candidate;
-    if (uri.pathSegments.isNotEmpty) {
-      candidate = uri.pathSegments.first;
-    } else if (uri.fragment.isNotEmpty) {
-      final List<String> fragmentSegments = Uri.parse(
-        uri.fragment,
-      ).pathSegments;
-      if (fragmentSegments.isNotEmpty) {
-        candidate = fragmentSegments.first;
-      }
-    }
-    final OrionShowcaseEntry? match = OrionShowcaseEntry.findBySlug(candidate);
-    return SynchronousFuture<_ShowcaseRoute>(_ShowcaseRoute(match?.slug));
+    return SynchronousFuture<OrionSiteRoute>(
+      OrionSiteRoute.parse(routeInformation.uri),
+    );
   }
 
   @override
-  RouteInformation restoreRouteInformation(_ShowcaseRoute configuration) {
-    final String? slug = configuration.slug;
-    return RouteInformation(uri: Uri(path: slug == null ? '/' : '/$slug'));
+  RouteInformation restoreRouteInformation(OrionSiteRoute configuration) {
+    return RouteInformation(uri: configuration.toUri());
   }
 }
 
-class _OrionShowcaseRouterDelegate extends RouterDelegate<_ShowcaseRoute>
-    with ChangeNotifier, PopNavigatorRouterDelegateMixin<_ShowcaseRoute> {
-  _OrionShowcaseRouterDelegate({required this.themeController});
+class _OrionSiteRouterDelegate extends RouterDelegate<OrionSiteRoute>
+    with ChangeNotifier, PopNavigatorRouterDelegateMixin<OrionSiteRoute> {
+  _OrionSiteRouterDelegate({required this.themeController});
 
   final OrionShowcaseThemeController themeController;
 
   @override
   final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
-  String? _selectedSlug;
+  OrionSiteRoute _route = const OrionSiteRoute.home();
 
   @override
-  _ShowcaseRoute get currentConfiguration => _ShowcaseRoute(_selectedSlug);
+  OrionSiteRoute get currentConfiguration => _route;
 
-  void _selectSlug(String? slug) {
-    if (_selectedSlug == slug) {
+  void _navigate(OrionSiteRoute next) {
+    if (_route == next) {
       return;
     }
-    _selectedSlug = slug;
+    _route = next;
     notifyListeners();
   }
 
   @override
-  Future<void> setNewRoutePath(_ShowcaseRoute configuration) {
-    _selectedSlug = OrionShowcaseEntry.findBySlug(configuration.slug)?.slug;
+  Future<void> setNewRoutePath(OrionSiteRoute configuration) {
+    _route = configuration;
     return SynchronousFuture<void>(null);
   }
 
   @override
+  Future<bool> popRoute() async {
+    final NavigatorState? nav = navigatorKey.currentState;
+    if (nav != null && nav.canPop()) {
+      nav.pop();
+      return true;
+    }
+    if (_route.isComponentDetail) {
+      _navigate(const OrionSiteRoute.componentsIndex());
+      return true;
+    }
+    if (!_route.isHome) {
+      _navigate(const OrionSiteRoute.home());
+      return true;
+    }
+    return false;
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final bool isDesktop =
-        MediaQuery.sizeOf(context).width >= kOrionShowcaseDesktopBreakpoint;
-    final OrionShowcaseEntry? selectedEntry = OrionShowcaseEntry.findBySlug(
-      _selectedSlug,
-    );
-
-    // Keep one persistent root MaterialPage whose body adapts immediately to
-    // the viewport width so resizing across the desktop breakpoint never lays
-    // out an exiting desktop sidebar inside a narrow mobile viewport.
-    final Widget rootChild = isDesktop
-        ? OrionShowcaseSplitShell(
-            selectedEntry: selectedEntry ?? OrionShowcaseEntry.entries.first,
-            themeController: themeController,
-            onSelectEntry: (OrionShowcaseEntry entry) =>
-                _selectSlug(entry.slug),
-          )
-        : OrionShowcaseScreen(
-            themeController: themeController,
-            onSelectEntry: (OrionShowcaseEntry entry) =>
-                _selectSlug(entry.slug),
-          );
-
     return Navigator(
       key: navigatorKey,
       pages: <Page<Object?>>[
         MaterialPage<void>(
-          key: const ValueKey<String>('showcase-root'),
-          child: rootChild,
-        ),
-        if (!isDesktop && selectedEntry != null)
-          MaterialPage<void>(
-            key: ValueKey<String>('showcase-page-${selectedEntry.slug}'),
-            child: selectedEntry.builder(context),
+          key: const ValueKey<String>('orion-site-root'),
+          child: _OrionSiteRootShell(
+            route: _route,
+            themeController: themeController,
+            onNavigate: _navigate,
           ),
+        ),
       ],
-      onDidRemovePage: (Page<Object?> page) {
-        if (!isDesktop &&
-            _selectedSlug != null &&
-            page.key == ValueKey<String>('showcase-page-$_selectedSlug')) {
-          _selectSlug(null);
-        }
+      onDidRemovePage: (Page<Object?> page) {},
+    );
+  }
+}
+
+class _OrionSiteRootShell extends StatelessWidget {
+  const _OrionSiteRootShell({
+    required this.route,
+    required this.themeController,
+    required this.onNavigate,
+  });
+
+  final OrionSiteRoute route;
+  final OrionShowcaseThemeController themeController;
+  final ValueChanged<OrionSiteRoute> onNavigate;
+
+  @override
+  Widget build(BuildContext context) {
+    void openSearch() {
+      showOrionSiteSearchDialog(context, onNavigate: onNavigate);
+    }
+
+    void openMobileNav() {
+      showOrionMobileNavSheet(
+        context,
+        currentRoute: route,
+        onNavigate: onNavigate,
+      );
+    }
+
+    return CallbackShortcuts(
+      bindings: <ShortcutActivator, VoidCallback>{
+        const SingleActivator(LogicalKeyboardKey.keyK, meta: true): openSearch,
+        const SingleActivator(LogicalKeyboardKey.keyK, control: true):
+            openSearch,
       },
+      child: Focus(
+        autofocus: true,
+        child: Scaffold(
+          body: SafeArea(
+            bottom: false,
+            child: Column(
+              children: <Widget>[
+                OrionSiteHeader(
+                  route: route,
+                  themeController: themeController,
+                  onNavigate: onNavigate,
+                  onOpenSearch: openSearch,
+                  onOpenMobileNav: openMobileNav,
+                ),
+                Expanded(
+                  child: route.isHome
+                      ? OrionLandingPage(
+                          themeController: themeController,
+                          onNavigate: onNavigate,
+                        )
+                      : OrionDocsShell(
+                          route: route,
+                          themeController: themeController,
+                          onNavigate: onNavigate,
+                        ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

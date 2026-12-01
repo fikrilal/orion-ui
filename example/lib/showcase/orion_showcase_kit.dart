@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:orion_ui/orion_ui.dart';
 
 /// Shared chrome for the Orion showcases: a tabbed demo panel, live controls
@@ -335,11 +338,40 @@ class OrionShowcaseLabeledRow extends StatelessWidget {
   }
 }
 
-/// A selectable monospace peek at the code a demo stands for.
-class OrionShowcaseCode extends StatelessWidget {
+/// A selectable monospace peek at the code a demo stands for, with a one-click
+/// clipboard copy button.
+class OrionShowcaseCode extends StatefulWidget {
   const OrionShowcaseCode({super.key, required this.code});
 
   final String code;
+
+  @override
+  State<OrionShowcaseCode> createState() => _OrionShowcaseCodeState();
+}
+
+class _OrionShowcaseCodeState extends State<OrionShowcaseCode> {
+  bool _copied = false;
+  Timer? _resetTimer;
+
+  Future<void> _copy() async {
+    await Clipboard.setData(ClipboardData(text: widget.code));
+    if (!mounted) {
+      return;
+    }
+    _resetTimer?.cancel();
+    setState(() => _copied = true);
+    _resetTimer = Timer(const Duration(milliseconds: 1800), () {
+      if (mounted) {
+        setState(() => _copied = false);
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _resetTimer?.cancel();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -348,9 +380,8 @@ class OrionShowcaseCode extends StatelessWidget {
     final bool isDark = theme.brightness == Brightness.dark;
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(OrionSpacing.space16),
       decoration: BoxDecoration(
-        color: theme.colorScheme.surfaceContainerHighest,
+        color: scheme.surfaceContainerHighest,
         borderRadius: BorderRadius.circular(OrionRadii.radius8),
         border: Border.all(
           color: isDark
@@ -358,12 +389,78 @@ class OrionShowcaseCode extends StatelessWidget {
               : scheme.outlineVariant.withValues(alpha: 0.30),
         ),
       ),
-      child: SelectableText(
-        code,
-        style: (theme.textTheme.bodySmall ?? const TextStyle()).copyWith(
-          fontFamily: 'monospace',
-          height: 1.5,
-        ),
+      child: Stack(
+        children: <Widget>[
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              OrionSpacing.space16,
+              OrionSpacing.space16,
+              88.0,
+              OrionSpacing.space16,
+            ),
+            child: SelectableText(
+              widget.code,
+              style: (theme.textTheme.bodySmall ?? const TextStyle()).copyWith(
+                fontFamily: 'monospace',
+                height: 1.5,
+              ),
+            ),
+          ),
+          PositionedDirectional(
+            top: OrionSpacing.space8,
+            end: OrionSpacing.space8,
+            child: Semantics(
+              button: true,
+              label: _copied ? 'Copied code snippet' : 'Copy code snippet',
+              child: OrionPressable(
+                key: const ValueKey<String>('showcase-copy-code'),
+                onTap: _copy,
+                pressedScale: 0.95,
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 150),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: OrionSpacing.space8,
+                    vertical: 5.0,
+                  ),
+                  decoration: BoxDecoration(
+                    color: _copied
+                        ? scheme.primaryContainer
+                        : scheme.surface.withValues(alpha: isDark ? 0.65 : 0.9),
+                    borderRadius: BorderRadius.circular(OrionRadii.radius6),
+                    border: Border.all(
+                      color: isDark
+                          ? scheme.outlineVariant.withValues(alpha: 0.25)
+                          : scheme.outlineVariant.withValues(alpha: 0.6),
+                    ),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      Icon(
+                        _copied ? Icons.check_rounded : Icons.copy_rounded,
+                        size: 13.0,
+                        color: _copied
+                            ? scheme.onPrimaryContainer
+                            : scheme.onSurfaceVariant,
+                      ),
+                      const SizedBox(width: 4.0),
+                      Text(
+                        _copied ? 'Copied' : 'Copy',
+                        style: TextStyle(
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w600,
+                          color: _copied
+                              ? scheme.onPrimaryContainer
+                              : scheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:orion_ui/orion_ui.dart';
 
@@ -12,6 +13,7 @@ void main() {
     WidgetTester tester,
   ) async {
     await tester.pumpWidget(const OrionShowcaseApp());
+    await tester.pumpAndSettle();
 
     expect(find.text('Orion Showcase'), findsOneWidget);
     expect(find.text('26 COMPONENTS'), findsOneWidget);
@@ -24,6 +26,151 @@ void main() {
     expect(find.text('Orion Buttons'), findsOneWidget);
     expect(find.text('Playground'), findsOneWidget);
   });
+
+  testWidgets(
+    'Desktop split shell renders sidebar + detail pane, filters search, switches brand accent, and copies code',
+    (WidgetTester tester) async {
+      tester.view.physicalSize = const Size(1280, 800);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+      });
+
+      String? copiedText;
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (MethodCall call) async {
+          if (call.method == 'Clipboard.setData') {
+            copiedText =
+                (call.arguments as Map<dynamic, dynamic>)['text'] as String?;
+          }
+          return null;
+        },
+      );
+      addTearDown(() {
+        tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform,
+          null,
+        );
+      });
+
+      await tester.pumpWidget(const OrionShowcaseApp());
+      await tester.pumpAndSettle();
+
+      // Desktop split mounts sidebar and default first component without back button.
+      expect(
+        find.byKey(const ValueKey<String>('showcase-desktop-sidebar')),
+        findsOneWidget,
+      );
+      expect(find.text('Orion Accordion'), findsOneWidget);
+      expect(find.byType(BackButton), findsNothing);
+
+      // Search filters the sidebar and selects Buttons.
+      await tester.enterText(
+        find.byKey(const ValueKey<String>('showcase-search-field')),
+        'button',
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const ValueKey<String>('showcase-sidebar-buttons')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const ValueKey<String>('showcase-sidebar-calendar')),
+        findsNothing,
+      );
+
+      await tester.tap(
+        find.byKey(const ValueKey<String>('showcase-sidebar-buttons')),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Orion Buttons'), findsOneWidget);
+
+      // Live brand accent switcher updates the Theme ColorScheme across the app.
+      await tester.tap(
+        find.byKey(const ValueKey<String>('showcase-accent-indigo')),
+      );
+      await tester.pumpAndSettle();
+      final ThemeData accentedTheme = Theme.of(
+        tester.element(find.text('Orion Buttons')),
+      );
+      expect(accentedTheme.colorScheme.primary, const Color(0xFF4F46E5));
+
+      // Switch to Code tab and verify one-click clipboard copy.
+      await tester.tap(find.text('Code').first);
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.byKey(const ValueKey<String>('showcase-copy-code')).first,
+      );
+      await tester.pump();
+      expect(copiedText, contains('OrionButton('));
+      expect(find.text('Copied'), findsOneWidget);
+
+      // Advance past the 1800ms reset timer so no pending timers remain.
+      await tester.pump(const Duration(seconds: 2));
+      expect(find.text('Copy'), findsWidgets);
+    },
+  );
+
+  testWidgets(
+    'Deep link initialSlug opens target showcase, mobile accent popover works, and resize preserves route',
+    (WidgetTester tester) async {
+      tester.view.physicalSize = const Size(500, 800);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+      });
+
+      await tester.pumpWidget(const OrionShowcaseApp(initialSlug: 'avatar'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Orion Avatar'), findsOneWidget);
+
+      // Mobile AppBar accent popover opens, applies Emerald accent, and closes.
+      await tester.tap(
+        find.byKey(const ValueKey<String>('showcase-accent-button')),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('BRAND ACCENT'), findsOneWidget);
+
+      await tester.tap(
+        find.byKey(const ValueKey<String>('showcase-accent-opt-emerald')),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('BRAND ACCENT'), findsNothing);
+      final ColorScheme scheme = Theme.of(
+        tester.element(find.text('Orion Avatar')),
+      ).colorScheme;
+      expect(
+        scheme.primary,
+        OrionColors.fromAccent(
+          const Color(0xFF059669),
+          brightness: Brightness.light,
+        ).primary,
+      );
+
+      // Widening across the 900 pt desktop breakpoint preserves the active Avatar screen.
+      tester.view.physicalSize = const Size(1280, 800);
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const ValueKey<String>('showcase-desktop-sidebar')),
+        findsOneWidget,
+      );
+      expect(find.text('Orion Avatar'), findsOneWidget);
+
+      // Shrinking back to mobile preserves Avatar with a working back button.
+      tester.view.physicalSize = const Size(500, 800);
+      await tester.pumpAndSettle();
+      expect(find.text('Orion Avatar'), findsOneWidget);
+
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      expect(find.text('Orion Showcase'), findsOneWidget);
+      expect(find.text('26 COMPONENTS'), findsOneWidget);
+    },
+  );
 
   testWidgets(
     'OrionThemedScaffold inherits dark parent theme and toggles via OrionSwitch',

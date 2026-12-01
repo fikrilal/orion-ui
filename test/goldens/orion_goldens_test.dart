@@ -127,13 +127,19 @@ void main() {
                       label: 'Checked',
                       onChanged: (_) {},
                     ),
-                    const SizedBox(width: 16),
+                    const SizedBox(width: 12),
+                    OrionCheckbox(
+                      value: false,
+                      label: 'Idle',
+                      onChanged: (_) {},
+                    ),
+                    const SizedBox(width: 12),
                     OrionCheckbox(
                       value: null,
                       label: 'Mixed',
                       onChanged: (_) {},
                     ),
-                    const SizedBox(width: 16),
+                    const SizedBox(width: 12),
                     OrionCheckbox(
                       value: true,
                       error: true,

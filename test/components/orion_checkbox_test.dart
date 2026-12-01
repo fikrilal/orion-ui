@@ -821,6 +821,45 @@ void main() {
         style.borderColor?.resolve(const <WidgetState>{WidgetState.error}),
         OrionColors.lightScheme.error,
       );
+
+      final ColorScheme darkScheme = OrionColors.darkScheme;
+      final OrionCheckboxStyle darkStyle = OrionCheckboxPresets.resolve(
+        size: OrionCheckboxSize.medium,
+        scheme: darkScheme,
+      );
+      expect(
+        darkStyle.fillColor?.resolve(const <WidgetState>{}),
+        OrionColors.darkInputFill(darkScheme),
+      );
+      expect(
+        darkStyle.fillColor?.resolve(const <WidgetState>{WidgetState.disabled}),
+        Colors.transparent,
+      );
+      expect(
+        darkStyle.fillColor?.resolve(const <WidgetState>{
+          WidgetState.selected,
+          WidgetState.error,
+        }),
+        OrionColors.destructiveFill(darkScheme),
+      );
+      expect(
+        darkStyle.markColor?.resolve(const <WidgetState>{
+          WidgetState.selected,
+          WidgetState.error,
+        }),
+        OrionColors.onDestructiveFill(darkScheme),
+      );
+      expect(
+        darkStyle.borderColor?.resolve(const <WidgetState>{
+          WidgetState.selected,
+          WidgetState.error,
+        }),
+        OrionColors.destructiveFill(darkScheme),
+      );
+      expect(
+        darkStyle.borderColor?.resolve(const <WidgetState>{WidgetState.error}),
+        darkScheme.error,
+      );
     });
 
     test('from fills only the selected state', () {

@@ -1110,5 +1110,43 @@ void main() {
         ),
       );
     });
+
+    testWidgets(
+      'dark framed accordion falls back to translucent scheme.outlineVariant',
+      (WidgetTester tester) async {
+        final ThemeData darkTheme = OrionTheme.dark();
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: darkTheme,
+            home: Scaffold(
+              body: OrionAccordion(
+                header: const Text('Dark Section'),
+                expanded: true,
+                onExpandedChanged: (_) {},
+                style: OrionAccordionStyle.from(
+                  backgroundColor: darkTheme.colorScheme.surfaceContainer,
+                ),
+                child: const Text('Body'),
+              ),
+            ),
+          ),
+        );
+
+        final Container framed = tester.widget<Container>(
+          find.descendant(
+            of: find.byType(OrionAccordion),
+            matching: find.byWidgetPredicate(
+              (Widget w) =>
+                  w is Container &&
+                  w.decoration is BoxDecoration &&
+                  (w.decoration! as BoxDecoration).border != null,
+            ),
+          ),
+        );
+        final Border border =
+            (framed.decoration! as BoxDecoration).border! as Border;
+        expect(border.top.color, darkTheme.colorScheme.outlineVariant);
+      },
+    );
   });
 }

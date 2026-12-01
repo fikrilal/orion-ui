@@ -769,6 +769,23 @@ void main() {
         style.hoverOverlayColor,
         OrionColors.lightScheme.onSurface.withValues(alpha: 0.05),
       );
+
+      final OrionRadioStyle darkStyle = OrionRadioPresets.resolve(
+        size: OrionRadioSize.medium,
+        scheme: OrionColors.darkScheme,
+      );
+      expect(
+        darkStyle.fillColor?.resolve(const <WidgetState>{}),
+        OrionColors.darkInputFill(OrionColors.darkScheme),
+      );
+      expect(
+        darkStyle.fillColor?.resolve(const <WidgetState>{WidgetState.selected}),
+        Colors.transparent,
+      );
+      expect(
+        darkStyle.fillColor?.resolve(const <WidgetState>{WidgetState.disabled}),
+        Colors.transparent,
+      );
     });
 
     test('from fills only the selected state', () {

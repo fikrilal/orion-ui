@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:orion_ui/src/components/radio/orion_radio.dart';
 import 'package:orion_ui/src/components/radio/orion_radio_style.dart';
 import 'package:orion_ui/src/motion/orion_spring_spec.dart';
+import 'package:orion_ui/src/theme/orion_colors.dart';
 import 'package:orion_ui/src/theme/orion_tokens.dart';
 
 /// The built-in look for every [OrionRadioSize].
@@ -33,6 +34,7 @@ abstract final class OrionRadioPresets {
       OrionRadioSize.large => (28, 10),
     };
 
+    final bool isDark = scheme.brightness == Brightness.dark;
     final Color muted = scheme.onSurface.withValues(alpha: 0.12);
     final Color mutedDot = scheme.onSurface.withValues(alpha: 0.38);
 
@@ -64,7 +66,16 @@ abstract final class OrionRadioPresets {
             ? scheme.error
             : scheme.primary;
       }),
-      fillColor: const WidgetStatePropertyAll<Color?>(Colors.transparent),
+      fillColor: WidgetStateProperty.resolveWith<Color?>((
+        Set<WidgetState> states,
+      ) {
+        if (!isDark ||
+            states.contains(WidgetState.selected) ||
+            states.contains(WidgetState.disabled)) {
+          return Colors.transparent;
+        }
+        return OrionColors.darkInputFill(scheme);
+      }),
       size: circle,
       dotSize: dot,
       borderWidth: 2,

@@ -31,8 +31,8 @@ class OrionCheckboxStyle {
   });
 
   /// Box fill, resolved with [WidgetState.disabled], [WidgetState.selected]
-  /// and [WidgetState.error]. An unchecked box is transparent whatever the
-  /// state, so the border carries it.
+  /// and [WidgetState.error]. Unchecked boxes stay transparent in light mode
+  /// and use a subtle translucent input fill in dark mode.
   final WidgetStateProperty<Color?>? fillColor;
 
   /// Border colour, resolved with the same states.

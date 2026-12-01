@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:orion_ui/src/components/button/orion_button_style.dart';
+import 'package:orion_ui/src/theme/orion_colors.dart';
 import 'package:orion_ui/src/theme/orion_theme_data.dart';
 import 'package:orion_ui/src/theme/orion_tokens.dart';
 
@@ -44,6 +45,7 @@ abstract final class OrionButtonPresets {
       ),
     };
 
+    final bool isDark = scheme.brightness == Brightness.dark;
     final Color disabledContainer = scheme.onSurface.withValues(alpha: 0.12);
     final Color disabledForeground = scheme.onSurface.withValues(alpha: 0.38);
     final Color pressedFilledBackground = Color.alphaBlend(
@@ -78,6 +80,20 @@ abstract final class OrionButtonPresets {
           return null;
         });
 
+    WidgetStateProperty<Color?> darkBorderedBackground() =>
+        WidgetStateProperty.resolveWith<Color?>((Set<WidgetState> states) {
+          if (states.contains(WidgetState.disabled)) {
+            return null;
+          }
+          if (states.contains(WidgetState.pressed)) {
+            return OrionColors.darkInputFill(scheme, factor: 0.65);
+          }
+          if (states.contains(WidgetState.hovered)) {
+            return OrionColors.darkInputFill(scheme, factor: 0.50);
+          }
+          return OrionColors.darkInputFill(scheme, factor: 0.30);
+        });
+
     WidgetStateProperty<Color?> filledForeground() =>
         WidgetStateProperty.resolveWith<Color?>(
           (Set<WidgetState> states) => states.contains(WidgetState.disabled)
@@ -105,7 +121,7 @@ abstract final class OrionButtonPresets {
         foreground = filledForeground();
         border = focusRing(scheme.onSurface);
       case OrionButtonVariant.bordered:
-        background = quietBackground();
+        background = isDark ? darkBorderedBackground() : quietBackground();
         foreground = WidgetStateProperty.resolveWith<Color?>(
           (Set<WidgetState> states) => states.contains(WidgetState.disabled)
               ? disabledForeground

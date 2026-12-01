@@ -946,32 +946,56 @@ class OrionBottomSheetState extends State<OrionBottomSheet>
 
         Widget buildSurfaceShell(Widget bodyChild) {
           final double effectiveBorderWidth = _resolvedStyle.borderWidth ?? 0.0;
-          final Border? border =
-              (_resolvedStyle.borderColor != null && effectiveBorderWidth > 0)
-              ? Border.all(
-                  color: _resolvedStyle.borderColor!,
-                  width: effectiveBorderWidth,
-                )
-              : null;
+          final Color? borderColor = _resolvedStyle.borderColor;
+          final bool hasBorder =
+              borderColor != null && effectiveBorderWidth > 0;
 
-          return Container(
-            decoration: BoxDecoration(
-              borderRadius: radius,
-              border: border,
-              boxShadow: _resolvedStyle.shadow ?? OrionThemeData.defaultShadow,
+          Widget surfaceContent = Material(
+            type: MaterialType.transparency,
+            child: Stack(
+              children: <Widget>[
+                Positioned.fill(child: sheetBackdrop),
+                bodyChild,
+              ],
             ),
-            child: ClipRRect(
-              borderRadius: radius,
-              child: Material(
-                type: MaterialType.transparency,
-                child: Stack(
-                  children: <Widget>[
-                    Positioned.fill(child: sheetBackdrop),
-                    bodyChild,
-                  ],
+          );
+
+          if (hasBorder && !isFloating) {
+            surfaceContent = CustomPaint(
+              foregroundPainter: _OrionTopSheetBorderPainter(
+                color: borderColor,
+                strokeWidth: effectiveBorderWidth,
+                borderRadius: radius,
+              ),
+              child: surfaceContent,
+            );
+          }
+
+          Widget surface = ClipRRect(
+            borderRadius: radius,
+            child: surfaceContent,
+          );
+
+          if (hasBorder && isFloating) {
+            surface = DecoratedBox(
+              position: DecorationPosition.foreground,
+              decoration: BoxDecoration(
+                borderRadius: radius,
+                border: Border.all(
+                  color: borderColor,
+                  width: effectiveBorderWidth,
                 ),
               ),
+              child: surface,
+            );
+          }
+
+          return DecoratedBox(
+            decoration: BoxDecoration(
+              borderRadius: radius,
+              boxShadow: _resolvedStyle.shadow ?? OrionThemeData.defaultShadow,
             ),
+            child: surface,
           );
         }
 
@@ -1350,4 +1374,74 @@ class _RenderMeasureSize extends RenderProxyBox {
       onChange(newSize);
     }
   }
+}
+
+/// Paints an inside-aligned top contour hairline (top-left arc, top edge, and
+/// top-right arc) for edge-to-edge sheets so left, right, and bottom viewport
+/// edges stay seam-free.
+class _OrionTopSheetBorderPainter extends CustomPainter {
+  const _OrionTopSheetBorderPainter({
+    required this.color,
+    required this.strokeWidth,
+    required this.borderRadius,
+  });
+
+  final Color color;
+  final double strokeWidth;
+  final BorderRadius borderRadius;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (strokeWidth <= 0 || size.isEmpty) {
+      return;
+    }
+    final double half = strokeWidth / 2.0;
+    final double tlX = borderRadius.topLeft.x.clamp(0.0, size.width / 2.0);
+    final double tlY = borderRadius.topLeft.y.clamp(0.0, size.height);
+    final double trX = borderRadius.topRight.x.clamp(0.0, size.width / 2.0);
+    final double trY = borderRadius.topRight.y.clamp(0.0, size.height);
+
+    final Path path = Path();
+    if (tlX > half && tlY > half) {
+      path.moveTo(half, tlY);
+      path.arcTo(
+        Rect.fromLTWH(half, half, (tlX - half) * 2.0, (tlY - half) * 2.0),
+        math.pi,
+        math.pi / 2.0,
+        false,
+      );
+    } else {
+      path.moveTo(0.0, half);
+    }
+
+    if (trX > half && trY > half) {
+      path.lineTo(size.width - trX, half);
+      path.arcTo(
+        Rect.fromLTWH(
+          size.width - trX * 2.0 + half,
+          half,
+          (trX - half) * 2.0,
+          (trY - half) * 2.0,
+        ),
+        -math.pi / 2.0,
+        math.pi / 2.0,
+        false,
+      );
+    } else {
+      path.lineTo(size.width, half);
+    }
+
+    final Paint paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = strokeWidth
+      ..strokeCap = StrokeCap.butt;
+    canvas.drawPath(path, paint);
+  }
+
+  @override
+  bool shouldRepaint(_OrionTopSheetBorderPainter oldDelegate) =>
+      color != oldDelegate.color ||
+      strokeWidth != oldDelegate.strokeWidth ||
+      borderRadius != oldDelegate.borderRadius;
 }

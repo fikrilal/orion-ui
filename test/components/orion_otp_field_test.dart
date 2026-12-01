@@ -945,7 +945,19 @@ void main() {
         );
         expect(
           darkStyle.backgroundColor,
-          OrionColors.darkScheme.surfaceContainer,
+          OrionColors.darkInputFill(OrionColors.darkScheme),
+        );
+        expect(
+          darkStyle.disabledBackgroundColor,
+          OrionColors.darkInputFill(OrionColors.darkScheme, factor: 0.15),
+        );
+        final Color compositedDarkHover = Color.alphaBlend(
+          darkStyle.hoverBackgroundColor!,
+          darkStyle.backgroundColor!,
+        );
+        expect(
+          compositedDarkHover.a,
+          closeTo(OrionColors.darkScheme.outline.a * 0.45, 0.005),
         );
         expect(darkStyle.borderColor, OrionColors.darkScheme.outline);
         expect(

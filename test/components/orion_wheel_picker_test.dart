@@ -1418,6 +1418,38 @@ void main() {
         expect(finalCommitted, equals(current));
       },
     );
+
+    testWidgets(
+      'disabled hairlines wheel scales dark selectionBorderColor alpha cleanly',
+      (WidgetTester tester) async {
+        final ThemeData darkTheme = OrionTheme.dark();
+        await _pumpWheel(
+          tester,
+          theme: darkTheme,
+          items: _items(5),
+          onChanged: null,
+          style: const OrionWheelPickerStyle(
+            selectionStyle: OrionWheelSelectionStyle.hairlines,
+          ),
+        );
+
+        final CustomPaint selectionPaint = tester.widget<CustomPaint>(
+          find.descendant(
+            of: find.byType(OrionWheelPicker<int>),
+            matching: find.byWidgetPredicate(
+              (Widget w) => w is CustomPaint && w.painter != null,
+            ),
+          ),
+        );
+        final dynamic painter = selectionPaint.painter;
+        final Color borderColor = painter.borderColor as Color;
+        final Color enabledBorder = OrionWheelPickerPresets.resolve(
+          scheme: darkTheme.colorScheme,
+          textTheme: darkTheme.textTheme,
+        ).selectionBorderColor!;
+        expect(borderColor.a, closeTo(enabledBorder.a * 0.45, 0.005));
+      },
+    );
   });
 }
 

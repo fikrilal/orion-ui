@@ -402,6 +402,54 @@ void main() {
       expect(border(style, const <WidgetState>{})?.color, scheme.outline);
     });
 
+    test(
+      'dark bordered uses translucent input/30 resting and input/50 hover fills',
+      () {
+        final ColorScheme darkScheme = OrionColors.darkScheme;
+        final OrionButtonStyle style = OrionButtonPresets.resolve(
+          variant: OrionButtonVariant.bordered,
+          size: OrionButtonSize.medium,
+          scheme: darkScheme,
+          theme: orion,
+          textTheme: textTheme,
+        );
+        expect(
+          background(style, const <WidgetState>{}),
+          OrionColors.darkInputFill(darkScheme, factor: 0.30),
+        );
+        expect(
+          background(style, const <WidgetState>{WidgetState.hovered}),
+          OrionColors.darkInputFill(darkScheme, factor: 0.50),
+        );
+        expect(
+          background(style, const <WidgetState>{WidgetState.pressed}),
+          OrionColors.darkInputFill(darkScheme, factor: 0.65),
+        );
+        expect(
+          background(style, const <WidgetState>{WidgetState.disabled}),
+          isNull,
+        );
+
+        // Opaque M3 host dark schemes stay capped and WCAG AA readable.
+        const ColorScheme m3Dark = ColorScheme.dark();
+        final OrionButtonStyle hostStyle = OrionButtonPresets.resolve(
+          variant: OrionButtonVariant.bordered,
+          size: OrionButtonSize.medium,
+          scheme: m3Dark,
+          theme: orion,
+          textTheme: textTheme,
+        );
+        final Color hostPressed = Color.alphaBlend(
+          background(hostStyle, const <WidgetState>{WidgetState.pressed})!,
+          m3Dark.surface,
+        );
+        expect(
+          OrionColors.contrastRatio(m3Dark.primary, hostPressed),
+          greaterThanOrEqualTo(4.5),
+        );
+      },
+    );
+
     test('glow adds a primary-tinted shadow', () {
       final OrionButtonStyle style = preset(OrionButtonVariant.glow);
       expect(background(style, const <WidgetState>{}), scheme.primary);

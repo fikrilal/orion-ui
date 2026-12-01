@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:orion_ui/src/components/badge/orion_badge.dart';
 import 'package:orion_ui/src/components/badge/orion_badge_style.dart';
+import 'package:orion_ui/src/theme/orion_colors.dart';
 import 'package:orion_ui/src/theme/orion_tokens.dart';
 
 /// The built-in look for every [OrionBadgeVariant] and [OrionBadgeSize].
@@ -56,7 +57,11 @@ abstract final class OrionBadgePresets {
         scheme.onSecondary,
         null,
       ),
-      OrionBadgeVariant.error => (scheme.error, scheme.onError, null),
+      OrionBadgeVariant.error => (
+        OrionColors.destructiveFill(scheme),
+        OrionColors.onDestructiveFill(scheme),
+        null,
+      ),
       OrionBadgeVariant.outline => (
         scheme.surface,
         scheme.onSurface,

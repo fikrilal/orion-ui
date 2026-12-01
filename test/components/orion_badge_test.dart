@@ -114,6 +114,25 @@ void main() {
       );
     });
 
+    testWidgets('dark error badge uses matte crimson destructiveFill', (
+      tester,
+    ) async {
+      final ThemeData darkTheme = OrionTheme.dark();
+      await _pumpBadge(
+        tester,
+        const OrionBadge(variant: OrionBadgeVariant.error, child: Text('Err')),
+        theme: darkTheme,
+      );
+      expect(
+        (_badgeDecoration(tester).decoration as BoxDecoration).color,
+        OrionColors.destructiveFill(darkTheme.colorScheme),
+      );
+      expect(
+        _badgeTextStyle(tester).style.color,
+        OrionColors.onDestructiveFill(darkTheme.colorScheme),
+      );
+    });
+
     testWidgets('the theme extension layers under the instance style', (
       tester,
     ) async {

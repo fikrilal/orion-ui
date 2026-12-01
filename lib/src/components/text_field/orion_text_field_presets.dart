@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:orion_ui/src/components/text_field/orion_text_field.dart';
 import 'package:orion_ui/src/components/text_field/orion_text_field_style.dart';
 import 'package:orion_ui/src/motion/orion_spring_spec.dart';
+import 'package:orion_ui/src/theme/orion_colors.dart';
 import 'package:orion_ui/src/theme/orion_tokens.dart';
 
 /// The built-in look for every [OrionTextFieldVariant] and
@@ -68,9 +69,9 @@ abstract final class OrionTextFieldPresets {
 
     final Color disabledBorder = scheme.onSurface.withValues(alpha: 0.12);
     final Color disabledContent = scheme.onSurface.withValues(alpha: 0.38);
-    final Color disabledOutlineFill = scheme.onSurface.withValues(
-      alpha: isDark ? 0.05 : 0.04,
-    );
+    final Color disabledOutlineFill = isDark
+        ? OrionColors.darkInputFill(scheme, factor: 0.15)
+        : scheme.onSurface.withValues(alpha: 0.04);
     final Color disabledFilledBg = scheme.onSurface.withValues(
       alpha: isDark ? 0.08 : 0.07,
     );
@@ -83,20 +84,26 @@ abstract final class OrionTextFieldPresets {
     final Color hoveredBorder = switch (variant) {
       OrionTextFieldVariant.outline || OrionTextFieldVariant.underline =>
         Color.lerp(scheme.outline, scheme.onSurface, isDark ? 0.22 : 0.28)!,
-      OrionTextFieldVariant.filled => scheme.outline.withValues(alpha: 0.65),
+      OrionTextFieldVariant.filled => scheme.outline.withValues(
+        alpha: scheme.outline.a * 0.65,
+      ),
     };
 
+    final Color darkInputFill = OrionColors.darkInputFill(scheme, factor: 0.30);
+    final Color darkInputHoverFill = OrionColors.darkInputFill(
+      scheme,
+      factor: 0.45,
+    );
     final Color restingFill = switch (variant) {
-      OrionTextFieldVariant.outline => scheme.surface,
+      OrionTextFieldVariant.outline => isDark ? darkInputFill : scheme.surface,
       OrionTextFieldVariant.filled => scheme.surfaceContainerHighest,
       OrionTextFieldVariant.underline => Colors.transparent,
     };
     final Color hoveredFill = switch (variant) {
-      OrionTextFieldVariant.outline => Color.lerp(
-        scheme.surface,
-        scheme.onSurface,
-        isDark ? 0.02 : 0.015,
-      )!,
+      OrionTextFieldVariant.outline =>
+        isDark
+            ? darkInputHoverFill
+            : Color.lerp(scheme.surface, scheme.onSurface, 0.015)!,
       OrionTextFieldVariant.filled => Color.lerp(
         scheme.surfaceContainerHighest,
         scheme.onSurface,
@@ -105,7 +112,7 @@ abstract final class OrionTextFieldPresets {
       OrionTextFieldVariant.underline => Colors.transparent,
     };
     final Color focusedFill = switch (variant) {
-      OrionTextFieldVariant.outline => scheme.surface,
+      OrionTextFieldVariant.outline => isDark ? darkInputFill : scheme.surface,
       OrionTextFieldVariant.filled => Color.lerp(
         scheme.surfaceContainerHighest,
         scheme.surface,

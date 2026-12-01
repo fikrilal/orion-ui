@@ -8,7 +8,8 @@ enum OrionButtonVariant {
   /// Filled with [ColorScheme.primary].
   solid,
 
-  /// Transparent with an outline border and primary label.
+  /// Outlined button with a primary label (transparent at rest in light mode,
+  /// subtle translucent input fill in dark mode).
   bordered,
 
   /// Filled with a soft primary glow shadow.

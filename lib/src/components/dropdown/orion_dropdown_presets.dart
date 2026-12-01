@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:orion_ui/src/components/dropdown/orion_dropdown_style.dart';
 import 'package:orion_ui/src/motion/orion_spring_spec.dart';
+import 'package:orion_ui/src/theme/orion_colors.dart';
 import 'package:orion_ui/src/theme/orion_theme_data.dart';
 import 'package:orion_ui/src/theme/orion_tokens.dart';
 
@@ -76,6 +77,7 @@ abstract final class OrionDropdownPresets {
       ),
     };
 
+    final bool isDark = scheme.brightness == Brightness.dark;
     final Color disabledContainer = scheme.onSurface.withValues(alpha: 0.12);
     final Color disabledContent = scheme.onSurface.withValues(alpha: 0.38);
     final Color restingBorder = switch (variant) {
@@ -84,18 +86,24 @@ abstract final class OrionDropdownPresets {
       OrionDropdownVariant.underline => scheme.outline,
     };
     final Color fill = switch (variant) {
-      OrionDropdownVariant.outline => scheme.surface,
+      OrionDropdownVariant.outline =>
+        isDark ? OrionColors.darkInputFill(scheme) : scheme.surface,
       OrionDropdownVariant.filled => scheme.surfaceContainerHighest,
+      OrionDropdownVariant.underline => Colors.transparent,
+    };
+    final Color disabledFill = switch (variant) {
+      OrionDropdownVariant.outline =>
+        isDark
+            ? OrionColors.darkInputFill(scheme, factor: 0.15)
+            : scheme.onSurface.withValues(alpha: 0.04),
+      OrionDropdownVariant.filled => disabledContainer,
       OrionDropdownVariant.underline => Colors.transparent,
     };
 
     return OrionDropdownStyle(
       fillColor: WidgetStateProperty.resolveWith<Color?>(
-        (Set<WidgetState> states) => states.contains(WidgetState.disabled)
-            ? (variant == OrionDropdownVariant.filled
-                  ? disabledContainer
-                  : fill)
-            : fill,
+        (Set<WidgetState> states) =>
+            states.contains(WidgetState.disabled) ? disabledFill : fill,
       ),
       hoverFillColor: scheme.onSurface.withValues(alpha: 0.03),
       borderColor: WidgetStateProperty.resolveWith<Color?>((

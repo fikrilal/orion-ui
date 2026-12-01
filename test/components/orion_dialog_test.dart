@@ -996,5 +996,106 @@ void main() {
       expect(capturedBrightness, Brightness.dark);
       expect(capturedSurface, OrionColors.darkScheme.surface);
     });
+
+    testWidgets(
+      'dark destructive dialog action uses matte crimson destructiveFill',
+      (WidgetTester tester) async {
+        final ThemeData darkTheme = OrionTheme.dark();
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: darkTheme,
+            home: Scaffold(
+              body: OrionDialog(
+                title: 'Delete project?',
+                actions: <OrionDialogAction>[
+                  OrionDialogAction.destructive(
+                    label: 'Delete',
+                    onPressed: () {},
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+
+        final OrionButton button = tester.widget<OrionButton>(
+          find.byType(OrionButton),
+        );
+        final Color restBg = button.style!.background!.resolve(
+          const <WidgetState>{},
+        )!;
+        final Color hoverBg = button.style!.background!.resolve(
+          const <WidgetState>{WidgetState.hovered},
+        )!;
+        final Color pressedBg = button.style!.background!.resolve(
+          const <WidgetState>{WidgetState.pressed},
+        )!;
+        final Color fg = button.style!.foreground!.resolve(
+          const <WidgetState>{},
+        )!;
+        expect(restBg, OrionColors.destructiveFill(darkTheme.colorScheme));
+        expect(fg, OrionColors.onDestructiveFill(darkTheme.colorScheme));
+        expect(hoverBg, isNot(restBg));
+        expect(pressedBg, isNot(hoverBg));
+        expect(
+          OrionColors.contrastRatio(fg, hoverBg),
+          greaterThanOrEqualTo(4.5),
+        );
+        expect(
+          OrionColors.contrastRatio(fg, pressedBg),
+          greaterThanOrEqualTo(4.5),
+        );
+        expect(
+          button.style?.background?.resolve(const <WidgetState>{
+            WidgetState.disabled,
+          }),
+          darkTheme.colorScheme.onSurface.withValues(alpha: 0.12),
+        );
+
+        // Light destructive hover/pressed also keep WCAG AA >= 4.5:1.
+        final ThemeData lightTheme = OrionTheme.light();
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: lightTheme,
+            home: Scaffold(
+              body: OrionDialog(
+                title: 'Delete project?',
+                actions: <OrionDialogAction>[
+                  OrionDialogAction.destructive(
+                    label: 'Delete',
+                    onPressed: () {},
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        final OrionButton lightButton = tester.widget<OrionButton>(
+          find.byType(OrionButton),
+        );
+        final Color lightFg = lightButton.style!.foreground!.resolve(
+          const <WidgetState>{},
+        )!;
+        expect(
+          OrionColors.contrastRatio(
+            lightFg,
+            lightButton.style!.background!.resolve(const <WidgetState>{
+              WidgetState.hovered,
+            })!,
+          ),
+          greaterThanOrEqualTo(4.5),
+        );
+        expect(
+          OrionColors.contrastRatio(
+            lightFg,
+            lightButton.style!.background!.resolve(const <WidgetState>{
+              WidgetState.pressed,
+            })!,
+          ),
+          greaterThanOrEqualTo(4.5),
+        );
+      },
+    );
   });
 }

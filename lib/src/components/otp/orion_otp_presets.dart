@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:orion_ui/src/components/otp/orion_otp_field.dart';
 import 'package:orion_ui/src/components/otp/orion_otp_style.dart';
 import 'package:orion_ui/src/motion/orion_spring_spec.dart';
+import 'package:orion_ui/src/theme/orion_colors.dart';
 import 'package:orion_ui/src/theme/orion_tokens.dart';
 
 /// The built-in defaults for [OrionOtpStyle].
@@ -25,14 +26,26 @@ abstract final class OrionOtpPresets {
       alpha: isDark ? 0.12 : 0.06,
     );
     final Color disabledFill = scheme.onSurface.withValues(alpha: 0.06);
+    final Color disabledOutlineFill = isDark
+        ? OrionColors.darkInputFill(scheme, factor: 0.15)
+        : scheme.onSurface.withValues(alpha: 0.04);
     final Color disabledBorder = scheme.onSurface.withValues(alpha: 0.12);
     final Color disabledText = scheme.onSurface.withValues(alpha: 0.38);
-    final Color filledBorder = scheme.onSurface.withValues(
-      alpha: isDark ? 0.32 : 0.28,
-    );
-    final Color hoverBorder = scheme.onSurface.withValues(
-      alpha: isDark ? 0.42 : 0.38,
-    );
+    final Color filledBorder = isDark
+        ? Color.lerp(scheme.outline, scheme.onSurface, 0.12)!
+        : scheme.onSurface.withValues(alpha: 0.28);
+    final Color hoverBorder = isDark
+        ? Color.lerp(scheme.outline, scheme.onSurface, 0.22)!
+        : scheme.onSurface.withValues(alpha: 0.38);
+    final Color outlineBg = isDark
+        ? OrionColors.darkInputFill(scheme)
+        : scheme.surface;
+    // OrionOtpField composites hoverBackgroundColor over backgroundColor via
+    // Color.alphaBlend, so dark hover uses a delta overlay (0.16) that blends
+    // over resting input/30 (0.30) to land right at ~input/45 (~6.75% white).
+    final Color outlineHoverBg = isDark
+        ? OrionColors.darkInputFill(scheme, factor: 0.16)
+        : scheme.onSurface.withValues(alpha: 0.03);
 
     final (
       double borderWidth,
@@ -50,13 +63,13 @@ abstract final class OrionOtpPresets {
       OrionOtpVariant.outline => (
         1.0,
         BorderRadius.circular(OrionRadii.radius12),
-        scheme.surfaceContainer,
-        scheme.surfaceContainer,
-        scheme.surfaceContainer,
+        outlineBg,
+        outlineBg,
+        outlineBg,
         errorTint,
         successTint,
-        disabledFill,
-        scheme.onSurface.withValues(alpha: 0.03),
+        disabledOutlineFill,
+        outlineHoverBg,
         scheme.outline,
         filledBorder,
       ),

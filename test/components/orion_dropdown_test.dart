@@ -1396,6 +1396,14 @@ void main() {
         );
         expect(dark.panelColor, OrionColors.darkScheme.surfaceContainer);
         expect(dark.panelBorderColor, OrionColors.darkScheme.outlineVariant);
+        expect(
+          dark.fillColor?.resolve(const <WidgetState>{}),
+          OrionColors.darkInputFill(OrionColors.darkScheme),
+        );
+        expect(
+          dark.fillColor?.resolve(const <WidgetState>{WidgetState.disabled}),
+          OrionColors.darkInputFill(OrionColors.darkScheme, factor: 0.15),
+        );
         expect(dark.labelColor, OrionColors.darkScheme.onSurface);
         expect(dark.panelMaxWidth, isNull);
       },

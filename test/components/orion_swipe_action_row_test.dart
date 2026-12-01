@@ -713,5 +713,116 @@ void main() {
       expect(mid.borderRadius, BorderRadius.circular(8));
       expect(mid.actionRadius, BorderRadius.circular(6));
     });
+
+    testWidgets(
+      'dark default destructive swipe action uses OrionColors.destructiveFill',
+      (WidgetTester tester) async {
+        final ThemeData darkTheme = OrionTheme.dark();
+        final OrionSwipeController controller = OrionSwipeController();
+        addTearDown(controller.dispose);
+
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: darkTheme,
+            home: Scaffold(
+              body: OrionSwipeActionRow(
+                controller: controller,
+                trailing: <OrionSwipeAction>[
+                  OrionSwipeAction(
+                    icon: const Icon(Icons.delete_outline_rounded),
+                    label: 'Delete',
+                    onPressed: () {},
+                  ),
+                ],
+                child: const SizedBox(
+                  height: 64,
+                  child: Center(child: Text('Swipe item')),
+                ),
+              ),
+            ),
+          ),
+        );
+
+        controller.openTrailing();
+        await tester.pumpAndSettle();
+
+        final DecoratedBox actionBox = tester.widget<DecoratedBox>(
+          find
+              .ancestor(
+                of: find.text('Delete'),
+                matching: find.byType(DecoratedBox),
+              )
+              .first,
+        );
+        expect(
+          (actionBox.decoration as BoxDecoration).color,
+          OrionColors.destructiveFill(darkTheme.colorScheme),
+        );
+        final Text label = tester.widget<Text>(find.text('Delete'));
+        expect(
+          label.style?.color,
+          OrionColors.onDestructiveFill(darkTheme.colorScheme),
+        );
+
+        // Hovering a dark-ink M3 dark destructive swipe action keeps WCAG AA >= 4.5:1.
+        final ThemeData m3Dark = ThemeData.from(
+          colorScheme: ColorScheme.fromSeed(
+            seedColor: Colors.blue,
+            brightness: Brightness.dark,
+          ),
+        );
+        final OrionSwipeController m3Controller = OrionSwipeController();
+        addTearDown(m3Controller.dispose);
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: m3Dark,
+            home: Scaffold(
+              body: OrionSwipeActionRow(
+                controller: m3Controller,
+                trailing: <OrionSwipeAction>[
+                  OrionSwipeAction(
+                    icon: const Icon(Icons.delete_outline_rounded),
+                    label: 'Remove',
+                    onPressed: () {},
+                  ),
+                ],
+                child: const SizedBox(
+                  height: 64,
+                  child: Center(child: Text('M3 item')),
+                ),
+              ),
+            ),
+          ),
+        );
+        m3Controller.openTrailing();
+        await tester.pumpAndSettle();
+        final TestGesture mouse = await tester.createGesture(
+          kind: PointerDeviceKind.mouse,
+        );
+        addTearDown(mouse.removePointer);
+        await mouse.addPointer(location: Offset.zero);
+        await mouse.moveTo(tester.getCenter(find.text('Remove')));
+        await tester.pumpAndSettle();
+
+        final DecoratedBox hoveredBox = tester.widget<DecoratedBox>(
+          find
+              .ancestor(
+                of: find.text('Remove'),
+                matching: find.byType(DecoratedBox),
+              )
+              .first,
+        );
+        final Color hoveredBg = (hoveredBox.decoration as BoxDecoration).color!;
+        final Color hoveredFg = tester
+            .widget<Text>(find.text('Remove'))
+            .style!
+            .color!;
+        expect(hoveredFg.computeLuminance(), lessThan(0.5));
+        expect(
+          OrionColors.contrastRatio(hoveredFg, hoveredBg),
+          greaterThanOrEqualTo(4.5),
+        );
+      },
+    );
   });
 }

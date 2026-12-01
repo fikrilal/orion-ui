@@ -1133,9 +1133,7 @@ class _OrionCalendarState extends State<OrionCalendar>
                         borderRadius: BorderRadius.circular(
                           OrionRadii.radiusPill,
                         ),
-                        border: Border.all(
-                          color: scheme.outlineVariant.withValues(alpha: 0.7),
-                        ),
+                        border: Border.all(color: scheme.outlineVariant),
                       ),
                       child: Text(
                         'Today',

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:orion_ui/src/components/checkbox/orion_checkbox.dart';
 import 'package:orion_ui/src/components/checkbox/orion_checkbox_style.dart';
 import 'package:orion_ui/src/motion/orion_spring_spec.dart';
+import 'package:orion_ui/src/theme/orion_colors.dart';
 import 'package:orion_ui/src/theme/orion_tokens.dart';
 
 /// The built-in look for every [OrionCheckboxSize].
@@ -49,8 +50,11 @@ abstract final class OrionCheckboxPresets {
       ),
     };
 
+    final bool isDark = scheme.brightness == Brightness.dark;
     final Color muted = scheme.onSurface.withValues(alpha: 0.12);
     final Color mutedMark = scheme.onSurface.withValues(alpha: 0.38);
+    final Color destructiveBg = OrionColors.destructiveFill(scheme);
+    final Color destructiveFg = OrionColors.onDestructiveFill(scheme);
 
     return OrionCheckboxStyle(
       fillColor: WidgetStateProperty.resolveWith<Color?>((
@@ -58,13 +62,18 @@ abstract final class OrionCheckboxPresets {
       ) {
         final bool selected = states.contains(WidgetState.selected);
         if (!selected) {
-          return Colors.transparent;
+          if (states.contains(WidgetState.disabled)) {
+            return Colors.transparent;
+          }
+          return isDark
+              ? OrionColors.darkInputFill(scheme)
+              : Colors.transparent;
         }
         if (states.contains(WidgetState.disabled)) {
           return muted;
         }
         return states.contains(WidgetState.error)
-            ? scheme.error
+            ? destructiveBg
             : scheme.primary;
       }),
       borderColor: WidgetStateProperty.resolveWith<Color?>((
@@ -74,7 +83,9 @@ abstract final class OrionCheckboxPresets {
           return muted;
         }
         if (states.contains(WidgetState.error)) {
-          return scheme.error;
+          return states.contains(WidgetState.selected)
+              ? destructiveBg
+              : scheme.error;
         }
         return states.contains(WidgetState.selected)
             ? scheme.primary
@@ -87,7 +98,7 @@ abstract final class OrionCheckboxPresets {
           return mutedMark;
         }
         return states.contains(WidgetState.error)
-            ? scheme.onError
+            ? destructiveFg
             : scheme.onPrimary;
       }),
       size: box,

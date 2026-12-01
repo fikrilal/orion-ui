@@ -396,10 +396,7 @@ class _OrionDatePickerSheetState extends State<OrionDatePickerSheet> {
           ),
         ),
         // Sticky action footer (always reachable even on compact viewports)
-        Divider(
-          height: 1,
-          color: scheme.outlineVariant.withValues(alpha: 0.35),
-        ),
+        Divider(height: 1, color: scheme.outlineVariant),
         Padding(
           padding: const EdgeInsets.fromLTRB(
             OrionSpacing.space16,

@@ -11,6 +11,7 @@ import 'package:orion_ui/src/core/orion_haptics.dart';
 import 'package:orion_ui/src/core/orion_pressable.dart';
 import 'package:orion_ui/src/motion/orion_spring_driver.dart';
 import 'package:orion_ui/src/motion/orion_spring_spec.dart';
+import 'package:orion_ui/src/theme/orion_colors.dart';
 import 'package:orion_ui/src/theme/orion_theme.dart';
 import 'package:orion_ui/src/theme/orion_tokens.dart';
 
@@ -42,12 +43,12 @@ class OrionSwipeAction {
   /// invoked through assistive technology. Null disables the action.
   final VoidCallback? onPressed;
 
-  /// Action button background colour. Defaults to [ColorScheme.error].
+  /// Action button background colour. Defaults to [OrionColors.destructiveFill].
   final Color? background;
 
   /// Optional explicit icon and label colour. When omitted, automatically
   /// selects high-contrast ink based on [background]'s luminance (or
-  /// [ColorScheme.onError] when [background] is null).
+  /// [OrionColors.onDestructiveFill] when [background] is null).
   final Color? foreground;
 
   /// Whether triggering this action automatically closes the row. Defaults to
@@ -1214,7 +1215,7 @@ class _SwipeActionButtonState extends State<_SwipeActionButton> {
     final bool enabled = widget.enabled;
 
     final Color baseBackground = enabled
-        ? (action.background ?? scheme.error)
+        ? (action.background ?? OrionColors.destructiveFill(scheme))
         : scheme.onSurface.withValues(alpha: 0.12);
 
     final Color foreground;
@@ -1223,7 +1224,7 @@ class _SwipeActionButtonState extends State<_SwipeActionButton> {
     } else if (action.foreground != null) {
       foreground = action.foreground!;
     } else if (action.background == null) {
-      foreground = scheme.onError;
+      foreground = OrionColors.onDestructiveFill(scheme);
     } else {
       final Brightness bgBrightness = ThemeData.estimateBrightnessForColor(
         baseBackground,
@@ -1233,10 +1234,14 @@ class _SwipeActionButtonState extends State<_SwipeActionButton> {
           : const Color(0xFF0A0A0A);
     }
 
-    final Color hoverOverlay =
-        ThemeData.estimateBrightnessForColor(baseBackground) == Brightness.dark
-        ? Colors.white.withValues(alpha: 0.10)
-        : Colors.black.withValues(alpha: 0.06);
+    final bool lightInk = foreground.computeLuminance() > 0.5;
+    final Color hoverOverlay = lightInk
+        ? (baseBackground.computeLuminance() > 0.05
+              ? Colors.black.withValues(alpha: 0.10)
+              : Colors.white.withValues(alpha: 0.10))
+        : (baseBackground.computeLuminance() < 0.85
+              ? Colors.white.withValues(alpha: 0.10)
+              : Colors.black.withValues(alpha: 0.08));
 
     final Color effectiveBackground = (_hovered && enabled)
         ? Color.alphaBlend(hoverOverlay, baseBackground)

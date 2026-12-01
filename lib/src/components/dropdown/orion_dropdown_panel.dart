@@ -485,10 +485,15 @@ class _DropdownCheckBoxIndicator extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ColorScheme scheme = Theme.of(context).colorScheme;
+    final bool isDark = scheme.brightness == Brightness.dark;
     final bool reduced = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     final Color fillColor = !enabled
         ? scheme.onSurface.withValues(alpha: 0.12)
-        : (selected ? accentColor : Colors.transparent);
+        : (selected
+              ? accentColor
+              : (isDark
+                    ? OrionColors.darkInputFill(scheme)
+                    : Colors.transparent));
     final Color borderColor = !enabled
         ? scheme.onSurface.withValues(alpha: 0.24)
         : (selected ? accentColor : scheme.outline);

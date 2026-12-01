@@ -408,9 +408,7 @@ class _OrionAccordionState extends State<OrionAccordion>
           color: style.backgroundColor,
           borderRadius: radius,
           border: Border.all(
-            color:
-                style.borderColor ??
-                scheme.outlineVariant.withValues(alpha: 0.30),
+            color: style.borderColor ?? scheme.outlineVariant,
             width: style.borderWidth ?? 1,
           ),
         ),

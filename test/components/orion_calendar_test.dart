@@ -436,4 +436,80 @@ void main() {
       expect(picked, initial);
     },
   );
+
+  testWidgets(
+    'dark calendar preserves translucent outlineVariant on Today pill and disabled nav arrows',
+    (WidgetTester tester) async {
+      final ThemeData darkTheme = OrionTheme.dark();
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: darkTheme,
+          home: Scaffold(
+            body: OrionCalendar(
+              firstDate: DateTime(2026, 3, 1),
+              lastDate: DateTime(2026, 3, 31),
+              initialMonth: DateTime(2026, 3, 1),
+              value: DateTime(2026, 3, 10),
+              onChanged: (_) {},
+            ),
+          ),
+        ),
+      );
+
+      final List<Container> navCircles = tester
+          .widgetList<Container>(
+            find.descendant(
+              of: find.byType(OrionCalendar),
+              matching: find.byWidgetPredicate(
+                (Widget w) =>
+                    w is Container &&
+                    w.decoration is BoxDecoration &&
+                    (w.decoration! as BoxDecoration).shape == BoxShape.circle &&
+                    (w.decoration! as BoxDecoration).border != null,
+              ),
+            ),
+          )
+          .toList();
+      expect(navCircles, hasLength(2));
+      for (final Container circle in navCircles) {
+        final Border border =
+            (circle.decoration! as BoxDecoration).border! as Border;
+        expect(
+          border.top.color.a,
+          closeTo(darkTheme.colorScheme.outlineVariant.a * 0.5, 0.005),
+        );
+      }
+
+      // When Today falls inside range and another month is visible, the Today
+      // pill renders with the exact translucent scheme.outlineVariant hairline.
+      final DateTime now = DateTime.now();
+      final DateTime prevMonth = DateTime(now.year, now.month - 1, 1);
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: darkTheme,
+          home: Scaffold(
+            body: OrionCalendar(
+              firstDate: DateTime(now.year - 1, 1, 1),
+              lastDate: DateTime(now.year + 1, 12, 31),
+              initialMonth: prevMonth,
+              value: prevMonth,
+              onChanged: (_) {},
+            ),
+          ),
+        ),
+      );
+      final Container todayPill = tester.widget<Container>(
+        find
+            .descendant(
+              of: find.byKey(orionCalendarTodayButtonKey),
+              matching: find.byType(Container),
+            )
+            .first,
+      );
+      expect(
+        ((todayPill.decoration! as BoxDecoration).border! as Border).top.color,
+        darkTheme.colorScheme.outlineVariant,
+      );
+    },
+  );
 }

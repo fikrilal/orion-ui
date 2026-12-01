@@ -12,6 +12,7 @@ import 'package:orion_ui/src/components/dialog/orion_dialog_theme.dart';
 import 'package:orion_ui/src/core/orion_haptics.dart';
 import 'package:orion_ui/src/core/orion_pressable.dart';
 import 'package:orion_ui/src/motion/orion_spring_driver.dart';
+import 'package:orion_ui/src/theme/orion_colors.dart';
 import 'package:orion_ui/src/theme/orion_theme.dart';
 import 'package:orion_ui/src/theme/orion_theme_data.dart';
 import 'package:orion_ui/src/theme/orion_tokens.dart';
@@ -391,11 +392,20 @@ class OrionDialog extends StatelessWidget {
 
     OrionButtonStyle? customStyle;
     if (action.variant == OrionDialogActionVariant.destructive) {
+      final Color destructiveBg = OrionColors.destructiveFill(scheme);
+      final Color destructiveFg = OrionColors.onDestructiveFill(scheme);
       final Color disabledBg = scheme.onSurface.withValues(alpha: 0.12);
       final Color disabledFg = scheme.onSurface.withValues(alpha: 0.38);
+      final Color stateOverlay = destructiveFg.computeLuminance() > 0.5
+          ? Colors.black
+          : Colors.white;
+      final Color hoveredBg = Color.alphaBlend(
+        stateOverlay.withValues(alpha: 0.08),
+        destructiveBg,
+      );
       final Color pressedBg = Color.alphaBlend(
-        scheme.onError.withValues(alpha: 0.14),
-        scheme.error,
+        stateOverlay.withValues(alpha: 0.14),
+        destructiveBg,
       );
       customStyle = OrionButtonStyle(
         background: WidgetStateProperty.resolveWith<Color?>((
@@ -407,12 +417,15 @@ class OrionDialog extends StatelessWidget {
           if (states.contains(WidgetState.pressed)) {
             return pressedBg;
           }
-          return scheme.error;
+          if (states.contains(WidgetState.hovered)) {
+            return hoveredBg;
+          }
+          return destructiveBg;
         }),
         foreground: WidgetStateProperty.resolveWith<Color?>(
           (Set<WidgetState> states) => states.contains(WidgetState.disabled)
               ? disabledFg
-              : scheme.onError,
+              : destructiveFg,
         ),
       );
     }

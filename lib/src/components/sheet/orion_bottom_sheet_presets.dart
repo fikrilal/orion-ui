@@ -25,6 +25,9 @@ abstract final class OrionBottomSheetPresets {
     required ColorScheme scheme,
     OrionBottomSheetVariant variant = OrionBottomSheetVariant.edgeToEdge,
   }) {
+    final bool isDark = scheme.brightness == Brightness.dark;
+    final bool isFloating = variant == OrionBottomSheetVariant.floating;
+    final bool showBorder = isDark || isFloating;
     final BorderRadius borderRadius = switch (variant) {
       OrionBottomSheetVariant.edgeToEdge => const BorderRadius.vertical(
         top: Radius.circular(OrionRadii.radius24),
@@ -35,8 +38,9 @@ abstract final class OrionBottomSheetPresets {
     };
 
     return OrionBottomSheetStyle(
-      backgroundColor: scheme.surface,
-      borderWidth: 0.0,
+      backgroundColor: isDark ? scheme.surfaceContainer : scheme.surface,
+      borderColor: showBorder ? scheme.outlineVariant : null,
+      borderWidth: showBorder ? 1.0 : 0.0,
       borderRadius: borderRadius,
       floatingMargin: const EdgeInsets.fromLTRB(
         OrionSpacing.space16,

@@ -1057,7 +1057,99 @@ void main() {
         variant: OrionBottomSheetVariant.floating,
       );
       expect(floating.borderRadius, BorderRadius.circular(OrionRadii.radius24));
+      expect(floating.borderWidth, 1.0);
+      expect(floating.borderColor, OrionColors.lightScheme.outlineVariant);
     });
+
+    test('presets elevate dark sheets onto surfaceContainer with hairline', () {
+      for (final OrionBottomSheetVariant variant
+          in OrionBottomSheetVariant.values) {
+        final style = OrionBottomSheetPresets.resolve(
+          scheme: OrionColors.darkScheme,
+          variant: variant,
+        );
+
+        expect(style.backgroundColor, OrionColors.darkScheme.surfaceContainer);
+        expect(style.backgroundColor, isNot(OrionColors.darkScheme.surface));
+        expect(style.borderWidth, 1.0);
+        expect(style.borderColor, OrionColors.darkScheme.outlineVariant);
+      }
+    });
+
+    testWidgets(
+      'dark edgeToEdge paints top contour without 4-sided Container inset',
+      (WidgetTester tester) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: OrionTheme.dark(),
+            home: Scaffold(
+              body: OrionBottomSheet(
+                variant: OrionBottomSheetVariant.edgeToEdge,
+                fitContent: true,
+                builder: (BuildContext context, ScrollController scroll) =>
+                    const SizedBox(height: 120, child: Text('Edge Sheet')),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        final Rect sheetRect = tester.getRect(find.byType(ClipRRect).first);
+        expect(sheetRect.left, 0.0);
+        expect(sheetRect.right, 800.0);
+        expect(sheetRect.bottom, 600.0);
+        final CustomPaint borderPaint = tester.widget<CustomPaint>(
+          find
+              .descendant(
+                of: find.byType(ClipRRect).first,
+                matching: find.byWidgetPredicate(
+                  (Widget w) => w is CustomPaint && w.foregroundPainter != null,
+                ),
+              )
+              .first,
+        );
+        expect(
+          borderPaint.foregroundPainter.runtimeType.toString(),
+          '_OrionTopSheetBorderPainter',
+        );
+
+        // Floating variant paints a 4-sided foreground DecoratedBox over ClipRRect.
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: OrionTheme.dark(),
+            home: Scaffold(
+              body: OrionBottomSheet(
+                variant: OrionBottomSheetVariant.floating,
+                fitContent: true,
+                builder: (BuildContext context, ScrollController scroll) =>
+                    const SizedBox(height: 120, child: Text('Floating Sheet')),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        final DecoratedBox floatingBorder = tester.widget<DecoratedBox>(
+          find
+              .ancestor(
+                of: find.byType(ClipRRect).first,
+                matching: find.byWidgetPredicate(
+                  (Widget w) =>
+                      w is DecoratedBox &&
+                      w.position == DecorationPosition.foreground &&
+                      w.decoration is BoxDecoration &&
+                      (w.decoration as BoxDecoration).border != null,
+                ),
+              )
+              .first,
+        );
+        expect(
+          ((floatingBorder.decoration as BoxDecoration).border! as Border)
+              .top
+              .color,
+          OrionColors.darkScheme.outlineVariant,
+        );
+      },
+    );
 
     test('style merge overrides only named fields', () {
       final base = OrionBottomSheetStyle.from(

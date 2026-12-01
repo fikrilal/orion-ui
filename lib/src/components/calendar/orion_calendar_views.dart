@@ -441,9 +441,11 @@ class _Chevron extends StatelessWidget {
                     ? scheme.surfaceContainerHighest.withValues(alpha: 0.5)
                     : Colors.transparent,
                 border: Border.all(
-                  color: scheme.outlineVariant.withValues(
-                    alpha: enabled ? 0.55 : 0.2,
-                  ),
+                  color: enabled
+                      ? scheme.outlineVariant
+                      : scheme.outlineVariant.withValues(
+                          alpha: scheme.outlineVariant.a * 0.5,
+                        ),
                 ),
               ),
               child: Icon(

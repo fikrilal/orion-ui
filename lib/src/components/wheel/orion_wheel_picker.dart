@@ -863,7 +863,9 @@ class _OrionWheelPickerState<T> extends State<OrionWheelPicker<T>>
                           ),
                     borderColor: enabled
                         ? selectionBorderColor
-                        : selectionBorderColor.withValues(alpha: 0.45),
+                        : selectionBorderColor.withValues(
+                            alpha: selectionBorderColor.a * 0.45,
+                          ),
                     selectionRadius: selectionRadius,
                     draggingListenable: _draggingNotifier,
                     enabled: enabled,

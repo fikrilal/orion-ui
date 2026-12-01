@@ -467,5 +467,41 @@ void main() {
       expect(node.flagsCollection.isEnabled, Tristate.isTrue);
       handle.dispose();
     });
+
+    testWidgets(
+      'dark disabled card option scales outlineVariant alpha by 0.5',
+      (WidgetTester tester) async {
+        final ThemeData darkTheme = OrionTheme.dark();
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: darkTheme,
+            home: Scaffold(
+              body: OrionRadioGroup<_Plan>(
+                value: _Plan.monthly,
+                variant: OrionRadioGroupVariant.card,
+                enabled: false,
+                options: _planOptions,
+                onChanged: (_) {},
+              ),
+            ),
+          ),
+        );
+
+        final AnimatedContainer card = tester.widget<AnimatedContainer>(
+          find
+              .descendant(
+                of: find.byType(OrionRadioGroup<_Plan>),
+                matching: find.byType(AnimatedContainer),
+              )
+              .first,
+        );
+        final Border border =
+            (card.decoration! as BoxDecoration).border! as Border;
+        expect(
+          border.top.color.a,
+          closeTo(darkTheme.colorScheme.outlineVariant.a * 0.5, 0.005),
+        );
+      },
+    );
   });
 }

@@ -576,7 +576,9 @@ class _OrionRadioOptionCardState<T> extends State<_OrionRadioOptionCard<T>> {
     final Color borderColor;
     final double borderWidth;
     if (!enabled) {
-      borderColor = scheme.outlineVariant.withValues(alpha: 0.5);
+      borderColor = scheme.outlineVariant.withValues(
+        alpha: scheme.outlineVariant.a * 0.5,
+      );
       borderWidth = 1.0;
     } else if (error) {
       borderColor = selected

@@ -770,6 +770,54 @@ void main() {
       );
     });
 
+    test(
+      'dark outline preset uses input/30 fill and filled hover scales outline alpha',
+      () {
+        final ColorScheme darkScheme = OrionColors.darkScheme;
+        final OrionTextFieldStyle outline = OrionTextFieldPresets.resolve(
+          variant: OrionTextFieldVariant.outline,
+          size: OrionTextFieldSize.medium,
+          scheme: darkScheme,
+          textTheme: OrionTheme.dark().textTheme,
+        );
+        expect(
+          outline.fillColor?.resolve(const <WidgetState>{}),
+          OrionColors.darkInputFill(darkScheme, factor: 0.30),
+        );
+        expect(
+          outline.fillColor?.resolve(const <WidgetState>{WidgetState.hovered}),
+          OrionColors.darkInputFill(darkScheme, factor: 0.45),
+        );
+        expect(
+          outline.fillColor?.resolve(const <WidgetState>{WidgetState.focused}),
+          OrionColors.darkInputFill(darkScheme, factor: 0.30),
+        );
+        final Color disabledFill = outline.fillColor!.resolve(
+          const <WidgetState>{WidgetState.disabled},
+        )!;
+        expect(
+          disabledFill,
+          OrionColors.darkInputFill(darkScheme, factor: 0.15),
+        );
+        expect(
+          disabledFill.a,
+          lessThan(outline.fillColor!.resolve(const <WidgetState>{})!.a),
+        );
+
+        final OrionTextFieldStyle filled = OrionTextFieldPresets.resolve(
+          variant: OrionTextFieldVariant.filled,
+          size: OrionTextFieldSize.medium,
+          scheme: darkScheme,
+          textTheme: OrionTheme.dark().textTheme,
+        );
+        final Color? hoveredBorder = filled.borderColor?.resolve(
+          const <WidgetState>{WidgetState.hovered},
+        );
+        expect(hoveredBorder, isNotNull);
+        expect(hoveredBorder!.a, closeTo(darkScheme.outline.a * 0.65, 0.01));
+      },
+    );
+
     test('lerp smoothly interpolates style and theme values', () {
       final OrionTextFieldTheme a = OrionTextFieldTheme(
         defaultStyle: OrionTextFieldStyle.from(

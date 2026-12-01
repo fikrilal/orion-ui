@@ -245,9 +245,7 @@ class _OrionBottomSheetShowcaseScreenState
                         OrionRadii.radiusPill,
                       ),
                       border: Border.all(
-                        color: isDark
-                            ? scheme.outlineVariant.withValues(alpha: 0.20)
-                            : scheme.outlineVariant.withValues(alpha: 0.35),
+                        color: scheme.outlineVariant,
                         width: 1,
                       ),
                     ),
@@ -293,9 +291,7 @@ class _OrionBottomSheetShowcaseScreenState
                           OrionRadii.radius12,
                         ),
                         border: Border.all(
-                          color: isDark
-                              ? scheme.outlineVariant.withValues(alpha: 0.15)
-                              : scheme.outlineVariant.withValues(alpha: 0.30),
+                          color: scheme.outlineVariant,
                           width: 1,
                         ),
                       ),
@@ -429,11 +425,7 @@ class _OrionBottomSheetShowcaseScreenState
                     decoration: BoxDecoration(
                       color: scheme.surfaceContainerLowest,
                       borderRadius: BorderRadius.circular(OrionRadii.radius12),
-                      border: Border.all(
-                        color: isDark
-                            ? scheme.outlineVariant.withValues(alpha: 0.15)
-                            : scheme.outlineVariant.withValues(alpha: 0.30),
-                      ),
+                      border: Border.all(color: scheme.outlineVariant),
                     ),
                     child: Stack(
                       children: <Widget>[

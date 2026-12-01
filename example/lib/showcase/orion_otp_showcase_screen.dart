@@ -147,9 +147,7 @@ class _OrionOtpShowcaseScreenState extends State<OrionOtpShowcaseScreen> {
                         OrionRadii.radiusPill,
                       ),
                       border: Border.all(
-                        color: isDark
-                            ? scheme.outlineVariant.withValues(alpha: 0.20)
-                            : scheme.outlineVariant.withValues(alpha: 0.35),
+                        color: scheme.outlineVariant,
                         width: 1,
                       ),
                     ),
@@ -181,7 +179,6 @@ class _OrionOtpShowcaseScreenState extends State<OrionOtpShowcaseScreen> {
               title: 'Interactive Playground',
               subtitle:
                   'Type, long-press to paste formatted codes (e.g. 123-456), or switch variants below',
-              card: true,
               child: OrionShowcasePanel(
                 key: const ValueKey<String>('showcase-panel-playground'),
                 preview: Column(
@@ -194,9 +191,7 @@ class _OrionOtpShowcaseScreenState extends State<OrionOtpShowcaseScreen> {
                         vertical: OrionSpacing.space24,
                       ),
                       decoration: BoxDecoration(
-                        color: isDark
-                            ? scheme.surface
-                            : scheme.surfaceContainerLowest,
+                        color: scheme.surfaceContainerLowest,
                         borderRadius: BorderRadius.circular(
                           OrionRadii.radius12,
                         ),
@@ -399,9 +394,7 @@ class _OrionOtpShowcaseScreenState extends State<OrionOtpShowcaseScreen> {
                 padding: const EdgeInsets.all(OrionSpacing.space16),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(OrionRadii.radius12),
-                  color: isDark
-                      ? scheme.surface
-                      : scheme.surfaceContainerLowest,
+                  color: scheme.surfaceContainerLowest,
                   border: Border.all(color: scheme.outlineVariant),
                 ),
                 child: Column(
@@ -465,9 +458,7 @@ class _OrionOtpShowcaseScreenState extends State<OrionOtpShowcaseScreen> {
                 padding: const EdgeInsets.all(OrionSpacing.space16),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(OrionRadii.radius12),
-                  color: isDark
-                      ? scheme.surface
-                      : scheme.surfaceContainerLowest,
+                  color: scheme.surfaceContainerLowest,
                   border: Border.all(color: scheme.outlineVariant),
                 ),
                 child: Column(
@@ -541,9 +532,7 @@ class _OrionOtpShowcaseScreenState extends State<OrionOtpShowcaseScreen> {
                 padding: const EdgeInsets.all(OrionSpacing.space16),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(OrionRadii.radius12),
-                  color: isDark
-                      ? scheme.surface
-                      : scheme.surfaceContainerLowest,
+                  color: scheme.surfaceContainerLowest,
                   border: Border.all(color: scheme.outlineVariant),
                 ),
                 child: Center(

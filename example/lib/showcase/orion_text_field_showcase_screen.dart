@@ -150,9 +150,7 @@ class _OrionTextFieldShowcaseScreenState
                         OrionRadii.radiusPill,
                       ),
                       border: Border.all(
-                        color: isDark
-                            ? scheme.outlineVariant.withValues(alpha: 0.20)
-                            : scheme.outlineVariant.withValues(alpha: 0.35),
+                        color: scheme.outlineVariant,
                         width: 1,
                       ),
                     ),
@@ -187,7 +185,6 @@ class _OrionTextFieldShowcaseScreenState
               title: 'Interactive Playground',
               subtitle:
                   'Test variants, sizes, semantic presets, clear button, and validation states',
-              card: true,
               child: OrionShowcasePanel(
                 key: const ValueKey<String>('showcase-panel-playground'),
                 code: _snippet,

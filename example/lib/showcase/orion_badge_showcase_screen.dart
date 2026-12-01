@@ -116,9 +116,7 @@ class _OrionBadgeShowcaseScreenState extends State<OrionBadgeShowcaseScreen> {
                         OrionRadii.radiusPill,
                       ),
                       border: Border.all(
-                        color: isDark
-                            ? scheme.outlineVariant.withValues(alpha: 0.20)
-                            : scheme.outlineVariant.withValues(alpha: 0.35),
+                        color: scheme.outlineVariant,
                         width: 1,
                       ),
                     ),
@@ -162,16 +160,12 @@ class _OrionBadgeShowcaseScreenState extends State<OrionBadgeShowcaseScreen> {
                         vertical: OrionSpacing.space24,
                       ),
                       decoration: BoxDecoration(
-                        color: isDark
-                            ? scheme.surfaceContainerLowest
-                            : scheme.surfaceContainerLowest,
+                        color: scheme.surfaceContainerLowest,
                         borderRadius: BorderRadius.circular(
                           OrionRadii.radius12,
                         ),
                         border: Border.all(
-                          color: isDark
-                              ? scheme.outlineVariant.withValues(alpha: 0.15)
-                              : scheme.outlineVariant.withValues(alpha: 0.30),
+                          color: scheme.outlineVariant,
                           width: 1,
                         ),
                       ),

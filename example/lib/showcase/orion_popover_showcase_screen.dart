@@ -195,9 +195,7 @@ class _OrionPopoverShowcaseScreenState
                         OrionRadii.radiusPill,
                       ),
                       border: Border.all(
-                        color: isDark
-                            ? scheme.outlineVariant.withValues(alpha: 0.20)
-                            : scheme.outlineVariant.withValues(alpha: 0.35),
+                        color: scheme.outlineVariant,
                         width: 1,
                       ),
                     ),
@@ -229,7 +227,6 @@ class _OrionPopoverShowcaseScreenState
               title: 'Interactive Playground',
               subtitle:
                   'Switch skins, toggle arrow/frosted/cascade, or use arrow keys + Enter inside the menu',
-              card: true,
               child: OrionShowcasePanel(
                 key: const ValueKey<String>('showcase-panel-playground'),
                 preview: Column(
@@ -240,9 +237,7 @@ class _OrionPopoverShowcaseScreenState
                       width: double.infinity,
                       padding: const EdgeInsets.all(OrionSpacing.space20),
                       decoration: BoxDecoration(
-                        color: isDark
-                            ? scheme.surface
-                            : scheme.surfaceContainerLowest,
+                        color: scheme.surfaceContainerLowest,
                         borderRadius: BorderRadius.circular(
                           OrionRadii.radius12,
                         ),

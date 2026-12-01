@@ -175,7 +175,7 @@ class _OrionWheelShowcaseScreenState extends State<OrionWheelShowcaseScreen> {
         final ColorScheme scheme = theme.colorScheme;
         final bool isDark = theme.brightness == Brightness.dark;
         final Color stageBg = isDark
-            ? scheme.surfaceContainer
+            ? scheme.surfaceContainerLowest
             : scheme.surfaceContainerHighest.withValues(alpha: 0.45);
         final Color stageBorder = scheme.outlineVariant;
         final Color unifiedPillBg = scheme.onSurface.withValues(
@@ -203,9 +203,7 @@ class _OrionWheelShowcaseScreenState extends State<OrionWheelShowcaseScreen> {
                         OrionRadii.radiusPill,
                       ),
                       border: Border.all(
-                        color: isDark
-                            ? scheme.outlineVariant.withValues(alpha: 0.25)
-                            : scheme.outlineVariant.withValues(alpha: 0.50),
+                        color: scheme.outlineVariant,
                         width: 1,
                       ),
                     ),
@@ -240,7 +238,6 @@ class _OrionWheelShowcaseScreenState extends State<OrionWheelShowcaseScreen> {
               title: 'Interactive Playground',
               subtitle:
                   'Flick, catch mid-spin, scroll with mouse wheel, or tap rows to inspect 3D perspective, looping, and loupe styles.',
-              card: true,
               child: OrionShowcasePanel(
                 key: const ValueKey<String>('showcase-panel-playground'),
                 code: _snippet,
@@ -394,7 +391,6 @@ class _OrionWheelShowcaseScreenState extends State<OrionWheelShowcaseScreen> {
               title: 'Looping Time Picker',
               subtitle:
                   'Three coordinated columns sharing one continuous selection bar with live onActiveChanged readout.',
-              card: true,
               child: OrionShowcasePanel(
                 key: const ValueKey<String>('showcase-panel-time'),
                 code: '''

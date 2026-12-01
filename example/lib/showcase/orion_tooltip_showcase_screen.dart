@@ -79,7 +79,7 @@ class _OrionTooltipShowcaseScreenState
         final ColorScheme scheme = theme.colorScheme;
         final bool isDark = theme.brightness == Brightness.dark;
         final Color stageBg = isDark
-            ? scheme.surfaceContainer
+            ? scheme.surfaceContainerLowest
             : scheme.surfaceContainerHighest.withValues(alpha: 0.45);
         final Color stageBorder = scheme.outlineVariant;
         return Column(
@@ -104,9 +104,7 @@ class _OrionTooltipShowcaseScreenState
                         OrionRadii.radiusPill,
                       ),
                       border: Border.all(
-                        color: isDark
-                            ? scheme.outlineVariant.withValues(alpha: 0.25)
-                            : scheme.outlineVariant.withValues(alpha: 0.50),
+                        color: scheme.outlineVariant,
                         width: 1,
                       ),
                     ),
@@ -196,7 +194,6 @@ class _OrionTooltipShowcaseScreenState
               title: 'Interactive Playground',
               subtitle:
                   'Test placements (including mobile cross-axis fallback), inverted vs surface tones, tap over buttons, arrow, and frosted glass.',
-              card: true,
               child: OrionShowcasePanel(
                 key: const ValueKey<String>('showcase-panel-playground'),
                 code: _snippet,
@@ -326,7 +323,6 @@ class _OrionTooltipShowcaseScreenState
               title: 'Warm Window Toolbar',
               subtitle:
                   'Hover across icons on desktop for 0ms single-active handoff (no overlap), or long-press on mobile.',
-              card: true,
               child: OrionShowcasePanel(
                 key: const ValueKey<String>('showcase-panel-toolbar'),
                 code: '''
@@ -390,7 +386,6 @@ Row(
               title: 'Rich Contextual Bubbles',
               subtitle:
                   'Surface tone gives rich profiles and multi-line details a bordered card; inverted tone auto-styles uncolored icons and text.',
-              card: true,
               child: OrionShowcasePanel(
                 key: const ValueKey<String>('showcase-panel-rich'),
                 code: '''
@@ -516,7 +511,6 @@ OrionTooltip(
               title: 'Edge Clamping & Programmatic Control',
               subtitle:
                   'Edge triggers keep the caret aligned inside rounded corners, and manual controllers stay pinned until explicitly toggled.',
-              card: true,
               child: OrionShowcasePanel(
                 key: const ValueKey<String>('showcase-panel-edge-manual'),
                 code: '''

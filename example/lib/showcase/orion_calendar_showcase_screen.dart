@@ -130,9 +130,7 @@ class _OrionCalendarShowcaseScreenState
                         OrionRadii.radiusPill,
                       ),
                       border: Border.all(
-                        color: isDark
-                            ? scheme.outlineVariant.withValues(alpha: 0.20)
-                            : scheme.outlineVariant.withValues(alpha: 0.35),
+                        color: scheme.outlineVariant,
                         width: 1,
                       ),
                     ),
@@ -176,11 +174,7 @@ class _OrionCalendarShowcaseScreenState
                         borderRadius: BorderRadius.circular(
                           OrionRadii.radius16,
                         ),
-                        border: Border.all(
-                          color: isDark
-                              ? scheme.outlineVariant.withValues(alpha: 0.15)
-                              : scheme.outlineVariant.withValues(alpha: 0.30),
-                        ),
+                        border: Border.all(color: scheme.outlineVariant),
                       ),
                       child: _mode == _CalendarDemoMode.single
                           ? OrionCalendar(

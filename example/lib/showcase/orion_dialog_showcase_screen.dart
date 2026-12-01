@@ -268,9 +268,7 @@ class _OrionDialogShowcaseScreenState extends State<OrionDialogShowcaseScreen> {
                         OrionRadii.radiusPill,
                       ),
                       border: Border.all(
-                        color: isDark
-                            ? scheme.outlineVariant.withValues(alpha: 0.20)
-                            : scheme.outlineVariant.withValues(alpha: 0.35),
+                        color: scheme.outlineVariant,
                         width: 1,
                       ),
                     ),
@@ -302,7 +300,6 @@ class _OrionDialogShowcaseScreenState extends State<OrionDialogShowcaseScreen> {
               title: 'Interactive Playground',
               subtitle:
                   'Configure parameters below and launch the modal to test spring entrance, exit, and keyboard lift',
-              card: true,
               child: OrionShowcasePanel(
                 key: const ValueKey<String>('showcase-panel-playground'),
                 preview: Column(
@@ -319,11 +316,7 @@ class _OrionDialogShowcaseScreenState extends State<OrionDialogShowcaseScreen> {
                         borderRadius: BorderRadius.circular(
                           OrionRadii.radius12,
                         ),
-                        border: Border.all(
-                          color: isDark
-                              ? scheme.outlineVariant.withValues(alpha: 0.15)
-                              : scheme.outlineVariant.withValues(alpha: 0.30),
-                        ),
+                        border: Border.all(color: scheme.outlineVariant),
                       ),
                       child: Column(
                         children: <Widget>[

@@ -33,17 +33,12 @@ class _OrionShowcasePanelState extends State<OrionShowcasePanel> {
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
     final ColorScheme scheme = theme.colorScheme;
-    final bool isDark = theme.brightness == Brightness.dark;
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
-        color: isDark ? scheme.surfaceContainerLow : scheme.surface,
+        color: scheme.surfaceContainer,
         borderRadius: BorderRadius.circular(OrionRadii.radius12),
-        border: Border.all(
-          color: isDark
-              ? scheme.outlineVariant.withValues(alpha: 0.15)
-              : scheme.outlineVariant.withValues(alpha: 0.30),
-        ),
+        border: Border.all(color: scheme.outlineVariant),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -75,13 +70,7 @@ class _OrionShowcasePanelState extends State<OrionShowcasePanel> {
               ),
             ),
           ),
-          Divider(
-            height: 1,
-            thickness: 1,
-            color: isDark
-                ? scheme.outlineVariant.withValues(alpha: 0.15)
-                : scheme.outlineVariant.withValues(alpha: 0.30),
-          ),
+          Divider(height: 1, thickness: 1, color: scheme.outlineVariant),
           Padding(
             padding: const EdgeInsets.all(OrionSpacing.space16),
             child: _showCode
@@ -133,18 +122,13 @@ class OrionShowcaseControls extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ColorScheme scheme = Theme.of(context).colorScheme;
-    final bool isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(OrionSpacing.space16),
       decoration: BoxDecoration(
-        color: isDark ? scheme.surfaceContainerLow : scheme.surface,
+        color: scheme.surfaceContainer,
         borderRadius: BorderRadius.circular(OrionRadii.radius12),
-        border: Border.all(
-          color: isDark
-              ? scheme.outlineVariant.withValues(alpha: 0.15)
-              : scheme.outlineVariant.withValues(alpha: 0.30),
-        ),
+        border: Border.all(color: scheme.outlineVariant),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -383,11 +367,7 @@ class _OrionShowcaseCodeState extends State<OrionShowcaseCode> {
       decoration: BoxDecoration(
         color: scheme.surfaceContainerHighest,
         borderRadius: BorderRadius.circular(OrionRadii.radius8),
-        border: Border.all(
-          color: isDark
-              ? scheme.outlineVariant.withValues(alpha: 0.15)
-              : scheme.outlineVariant.withValues(alpha: 0.30),
-        ),
+        border: Border.all(color: scheme.outlineVariant),
       ),
       child: Stack(
         children: <Widget>[
@@ -424,13 +404,11 @@ class _OrionShowcaseCodeState extends State<OrionShowcaseCode> {
                   ),
                   decoration: BoxDecoration(
                     color: _copied
-                        ? scheme.primaryContainer
+                        ? scheme.primary
                         : scheme.surface.withValues(alpha: isDark ? 0.65 : 0.9),
                     borderRadius: BorderRadius.circular(OrionRadii.radius6),
                     border: Border.all(
-                      color: isDark
-                          ? scheme.outlineVariant.withValues(alpha: 0.25)
-                          : scheme.outlineVariant.withValues(alpha: 0.6),
+                      color: _copied ? scheme.primary : scheme.outline,
                     ),
                   ),
                   child: Row(
@@ -440,7 +418,7 @@ class _OrionShowcaseCodeState extends State<OrionShowcaseCode> {
                         _copied ? Icons.check_rounded : Icons.copy_rounded,
                         size: 13.0,
                         color: _copied
-                            ? scheme.onPrimaryContainer
+                            ? scheme.onPrimary
                             : scheme.onSurfaceVariant,
                       ),
                       const SizedBox(width: 4.0),
@@ -450,7 +428,7 @@ class _OrionShowcaseCodeState extends State<OrionShowcaseCode> {
                           fontSize: 11.5,
                           fontWeight: FontWeight.w600,
                           color: _copied
-                              ? scheme.onPrimaryContainer
+                              ? scheme.onPrimary
                               : scheme.onSurfaceVariant,
                         ),
                       ),

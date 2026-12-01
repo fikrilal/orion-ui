@@ -88,9 +88,7 @@ class _OrionTabsShowcaseScreenState extends State<OrionTabsShowcaseScreen> {
                         OrionRadii.radiusPill,
                       ),
                       border: Border.all(
-                        color: isDark
-                            ? scheme.outlineVariant.withValues(alpha: 0.20)
-                            : scheme.outlineVariant.withValues(alpha: 0.35),
+                        color: scheme.outlineVariant,
                         width: 1,
                       ),
                     ),
@@ -125,7 +123,6 @@ class _OrionTabsShowcaseScreenState extends State<OrionTabsShowcaseScreen> {
               title: 'Interactive Playground',
               subtitle:
                   'Compare underline and pill indicators, baseline dividers, disabled skipping, and scroll edge fades',
-              card: true,
               child: OrionShowcasePanel(
                 key: const ValueKey<String>('showcase-panel-tabs-playground'),
                 code: _snippet,
@@ -143,9 +140,7 @@ class _OrionTabsShowcaseScreenState extends State<OrionTabsShowcaseScreen> {
                         borderRadius: BorderRadius.circular(
                           OrionRadii.radius12,
                         ),
-                        border: Border.all(
-                          color: scheme.outlineVariant.withValues(alpha: 0.2),
-                        ),
+                        border: Border.all(color: scheme.outlineVariant),
                       ),
                       child: Center(
                         child: OrionTabs<String>(
@@ -265,7 +260,6 @@ class _OrionTabsShowcaseScreenState extends State<OrionTabsShowcaseScreen> {
               title: 'Scrollable Category Strip with Edge Fades',
               subtitle:
                   '12 categories with automatic edge-fade masks and smooth auto-centering on selection',
-              card: true,
               child: OrionShowcasePanel(
                 key: const ValueKey<String>('showcase-panel-tabs-scrollable'),
                 code: '''
@@ -290,9 +284,7 @@ OrionTabs<String>(
                         borderRadius: BorderRadius.circular(
                           OrionRadii.radius12,
                         ),
-                        border: Border.all(
-                          color: scheme.outlineVariant.withValues(alpha: 0.2),
-                        ),
+                        border: Border.all(color: scheme.outlineVariant),
                       ),
                       child: OrionTabs<String>(
                         value: _selectedScrollTab,
@@ -368,7 +360,6 @@ OrionTabs<String>(
               title: 'Synchronized PageView Playground',
               subtitle:
                   'Drag or flick the cards below — indicator and ink track your finger in real time',
-              card: true,
               child: OrionShowcasePanel(
                 key: const ValueKey<String>('showcase-panel-tabs-pageview'),
                 code: '''
@@ -476,11 +467,9 @@ Column(
       margin: const EdgeInsets.symmetric(horizontal: OrionSpacing.space4),
       padding: const EdgeInsets.all(OrionSpacing.space16),
       decoration: BoxDecoration(
-        color: scheme.surfaceContainer,
+        color: scheme.surfaceContainerLowest,
         borderRadius: BorderRadius.circular(OrionRadii.radius12),
-        border: Border.all(
-          color: scheme.outlineVariant.withValues(alpha: 0.45),
-        ),
+        border: Border.all(color: scheme.outlineVariant),
       ),
       child: Row(
         children: <Widget>[

@@ -258,4 +258,50 @@ void main() {
       expect(nameLeft - avatarRight, lessThan(36.0));
     },
   );
+
+  testWidgets(
+    'Dark desktop showcase aligns sidebar and panels onto shadcn surfaceContainer and outlineVariant',
+    (WidgetTester tester) async {
+      tester.view.physicalSize = const Size(1280, 820);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+
+      await tester.pumpWidget(const OrionShowcaseApp());
+      await tester.pumpAndSettle();
+
+      // Switch to dark mode via the theme toggle switch.
+      await tester.tap(
+        find.byKey(const ValueKey<String>('showcase-theme-toggle')),
+      );
+      await tester.pumpAndSettle();
+
+      final ColorScheme dark = OrionColors.darkScheme;
+      final Material sidebarMaterial = tester.widget<Material>(
+        find
+            .descendant(
+              of: find.byKey(
+                const ValueKey<String>('showcase-desktop-sidebar'),
+              ),
+              matching: find.byType(Material),
+            )
+            .first,
+      );
+      expect(sidebarMaterial.color, dark.surfaceContainer);
+
+      final Container panelContainer = tester.widget<Container>(
+        find
+            .descendant(
+              of: find.byKey(
+                const ValueKey<String>('showcase-panel-playground'),
+              ),
+              matching: find.byType(Container),
+            )
+            .first,
+      );
+      final BoxDecoration panelDeco =
+          panelContainer.decoration! as BoxDecoration;
+      expect(panelDeco.color, dark.surfaceContainer);
+      expect((panelDeco.border! as Border).top.color, dark.outlineVariant);
+    },
+  );
 }

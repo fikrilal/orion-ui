@@ -310,9 +310,7 @@ class _OrionShowcaseScreenState extends State<OrionShowcaseScreen> {
     final Color iconBgColor = dark
         ? scheme.onSurface.withValues(alpha: 0.06)
         : scheme.onSurface.withValues(alpha: 0.035);
-    final Color iconBorderColor = dark
-        ? scheme.outlineVariant.withValues(alpha: 0.20)
-        : scheme.outlineVariant.withValues(alpha: 0.28);
+    final Color iconBorderColor = scheme.outlineVariant;
     final Color iconColor = scheme.onSurface;
 
     return Scaffold(
@@ -423,16 +421,12 @@ class _OrionShowcaseScreenState extends State<OrionShowcaseScreen> {
                       pressedScale: 0.98,
                       child: Container(
                         decoration: BoxDecoration(
-                          color: dark
-                              ? scheme.surfaceContainerLow
-                              : scheme.surface,
+                          color: scheme.surfaceContainer,
                           borderRadius: BorderRadius.circular(
                             OrionRadii.radius12,
                           ),
                           border: Border.all(
-                            color: dark
-                                ? scheme.outlineVariant.withValues(alpha: 0.15)
-                                : scheme.outlineVariant.withValues(alpha: 0.30),
+                            color: scheme.outlineVariant,
                             width: 1,
                           ),
                           boxShadow: dark
@@ -563,9 +557,7 @@ class _OrionShowcaseSplitShellState extends State<OrionShowcaseSplitShell> {
     final ColorScheme scheme = theme.colorScheme;
     final bool dark = theme.brightness == Brightness.dark;
     final List<OrionShowcaseEntry> filtered = OrionShowcaseEntry.filter(_query);
-    final Color dividerColor = dark
-        ? scheme.outlineVariant.withValues(alpha: 0.18)
-        : scheme.outlineVariant.withValues(alpha: 0.55);
+    final Color dividerColor = scheme.outlineVariant;
 
     return Scaffold(
       body: Row(
@@ -574,7 +566,9 @@ class _OrionShowcaseSplitShellState extends State<OrionShowcaseSplitShell> {
             key: const ValueKey<String>('showcase-desktop-sidebar'),
             width: 280.0,
             child: Material(
-              color: scheme.surfaceContainerLow,
+              color: dark
+                  ? scheme.surfaceContainer
+                  : scheme.surfaceContainerLow,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[
@@ -646,7 +640,7 @@ class _OrionShowcaseSplitShellState extends State<OrionShowcaseSplitShell> {
                       key: const ValueKey<String>('showcase-search-field'),
                       controller: _searchController,
                       type: OrionTextFieldType.search,
-                      variant: OrionTextFieldVariant.filled,
+                      variant: OrionTextFieldVariant.outline,
                       size: OrionTextFieldSize.small,
                       hint: 'Search components…',
                       prefix: const Icon(Icons.search_rounded, size: 17),

@@ -287,9 +287,7 @@ class _OrionShowcaseAccentButtonState extends State<OrionShowcaseAccentButton> {
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     color: scheme.surfaceContainerHigh,
-                    border: Border.all(
-                      color: scheme.outlineVariant.withValues(alpha: 0.45),
-                    ),
+                    border: Border.all(color: scheme.outline),
                   ),
                   child: Container(
                     width: 14,
@@ -490,7 +488,6 @@ class OrionShowcaseSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
     final ColorScheme scheme = theme.colorScheme;
-    final bool isDark = theme.brightness == Brightness.dark;
 
     final Widget header = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -532,14 +529,9 @@ class OrionShowcaseSection extends StatelessWidget {
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
-        color: isDark ? scheme.surfaceContainerLow : scheme.surface,
+        color: scheme.surfaceContainer,
         borderRadius: BorderRadius.circular(OrionRadii.radius12),
-        border: Border.all(
-          color: isDark
-              ? scheme.outlineVariant.withValues(alpha: 0.15)
-              : scheme.outlineVariant.withValues(alpha: 0.30),
-          width: 1,
-        ),
+        border: Border.all(color: scheme.outlineVariant, width: 1),
       ),
       padding: const EdgeInsets.all(OrionSpacing.space16),
       child: Column(

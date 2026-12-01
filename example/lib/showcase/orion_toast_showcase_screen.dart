@@ -253,9 +253,7 @@ class _OrionToastShowcaseScreenState extends State<OrionToastShowcaseScreen> {
                           OrionRadii.radiusPill,
                         ),
                         border: Border.all(
-                          color: isDark
-                              ? scheme.outlineVariant.withValues(alpha: 0.20)
-                              : scheme.outlineVariant.withValues(alpha: 0.35),
+                          color: scheme.outlineVariant,
                           width: 1,
                         ),
                       ),
@@ -290,7 +288,6 @@ class _OrionToastShowcaseScreenState extends State<OrionToastShowcaseScreen> {
                 title: 'Interactive Playground',
                 subtitle:
                     'Configure status, anchor, skin, close button, and countdown bar',
-                card: true,
                 child: OrionShowcasePanel(
                   key: const ValueKey<String>('showcase-panel-playground'),
                   code: _snippet,
@@ -306,9 +303,7 @@ class _OrionToastShowcaseScreenState extends State<OrionToastShowcaseScreen> {
                             OrionRadii.radius12,
                           ),
                           border: Border.all(
-                            color: isDark
-                                ? scheme.outlineVariant.withValues(alpha: 0.15)
-                                : scheme.outlineVariant.withValues(alpha: 0.30),
+                            color: scheme.outlineVariant,
                             width: 1,
                           ),
                         ),

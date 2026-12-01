@@ -292,9 +292,7 @@ class _OrionDropdownShowcaseScreenState
                         OrionRadii.radiusPill,
                       ),
                       border: Border.all(
-                        color: isDark
-                            ? scheme.outlineVariant.withValues(alpha: 0.20)
-                            : scheme.outlineVariant.withValues(alpha: 0.35),
+                        color: scheme.outlineVariant,
                         width: 1,
                       ),
                     ),
@@ -326,7 +324,6 @@ class _OrionDropdownShowcaseScreenState
               title: 'Interactive Playground',
               subtitle:
                   'Test variant, size, presentation (popover / sheet / auto), in-panel search, clearable, and loading states',
-              card: true,
               child: OrionShowcasePanel(
                 key: const ValueKey<String>('showcase-panel-playground'),
                 code: _snippet,
@@ -344,9 +341,7 @@ class _OrionDropdownShowcaseScreenState
                         borderRadius: BorderRadius.circular(
                           OrionRadii.radius12,
                         ),
-                        border: Border.all(
-                          color: scheme.outlineVariant.withValues(alpha: 0.25),
-                        ),
+                        border: Border.all(color: scheme.outlineVariant),
                       ),
                       child: OrionDropdown<String>(
                         key: const ValueKey<String>(

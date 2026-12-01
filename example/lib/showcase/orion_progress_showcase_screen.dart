@@ -116,9 +116,7 @@ class _OrionProgressShowcaseScreenState
                         OrionRadii.radiusPill,
                       ),
                       border: Border.all(
-                        color: isDark
-                            ? scheme.outlineVariant.withValues(alpha: 0.20)
-                            : scheme.outlineVariant.withValues(alpha: 0.35),
+                        color: scheme.outlineVariant,
                         width: 1,
                       ),
                     ),
@@ -394,9 +392,7 @@ class _OrionProgressShowcaseScreenState
                       width: double.infinity,
                       padding: const EdgeInsets.all(OrionSpacing.space24),
                       decoration: BoxDecoration(
-                        color: isDark
-                            ? scheme.surface
-                            : scheme.surfaceContainerLowest,
+                        color: scheme.surfaceContainerLowest,
                         borderRadius: BorderRadius.circular(
                           OrionRadii.radius12,
                         ),

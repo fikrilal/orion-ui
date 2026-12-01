@@ -146,6 +146,20 @@ void main() {
       expect(dark.extension<OrionThemeData>(), OrionThemeData.fallback);
       expect(light.colorScheme.brightness, Brightness.light);
       expect(dark.colorScheme.brightness, Brightness.dark);
+
+      for (final ThemeData theme in <ThemeData>[light, dark]) {
+        expect(theme.scaffoldBackgroundColor, theme.colorScheme.surface);
+        expect(theme.canvasColor, theme.colorScheme.surface);
+        expect(theme.dividerColor, theme.colorScheme.outlineVariant);
+        expect(theme.appBarTheme.backgroundColor, theme.colorScheme.surface);
+        expect(theme.appBarTheme.foregroundColor, theme.colorScheme.onSurface);
+        expect(theme.appBarTheme.surfaceTintColor, Colors.transparent);
+        expect(theme.appBarTheme.elevation, 0.0);
+        expect(theme.appBarTheme.scrolledUnderElevation, 0.0);
+        expect(theme.dividerTheme.color, theme.colorScheme.outlineVariant);
+        expect(theme.dividerTheme.thickness, 1.0);
+        expect(theme.dividerTheme.space, isNull);
+      }
     });
 
     test('light and dark accept an optional brand accent', () {
@@ -161,6 +175,9 @@ void main() {
         dark.colorScheme,
         OrionColors.fromAccent(accent, brightness: Brightness.dark),
       );
+      expect(dark.scaffoldBackgroundColor, dark.colorScheme.surface);
+      expect(dark.appBarTheme.surfaceTintColor, Colors.transparent);
+      expect(dark.dividerTheme.color, dark.colorScheme.outlineVariant);
       expect(light.extension<OrionThemeData>(), OrionThemeData.fallback);
       expect(dark.extension<OrionThemeData>(), OrionThemeData.fallback);
     });

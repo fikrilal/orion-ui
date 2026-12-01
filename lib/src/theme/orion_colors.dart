@@ -69,12 +69,62 @@ abstract final class OrionColors {
     surfaceContainerLowest: Color(0xFF0A0A0A),
     surfaceContainerLow: Color(0xFF121212),
     surfaceContainer: Color(0xFF171717),
-    surfaceContainerHigh: Color(0xFF171717),
+    surfaceContainerHigh: Color(0xFF1F1F1F),
     surfaceContainerHighest: Color(0xFF262626),
     onSurfaceVariant: Color(0xFFA1A1A1),
     outline: Color(0x26FFFFFF),
     outlineVariant: Color(0x1AFFFFFF),
   );
+
+  /// Solid destructive fill matching shadcn/ui v4 (`bg-destructive` in light,
+  /// `dark:bg-destructive/60` blended over `surfaceContainer` in dark).
+  ///
+  /// Keeps [ColorScheme.error] bright (`#FF6467`) for error text, icons, and
+  /// borders on dark surfaces while toning solid destructive buttons, badges,
+  /// checkboxes, and swipe actions down to a deep matte crimson that pairs
+  /// cleanly with light ink ([onDestructiveFill]).
+  ///
+  /// Translucent host `surfaceContainer` backdrops are composited over an
+  /// opaque `surface` first so dark mode always yields an opaque fill.
+  static Color destructiveFill(ColorScheme scheme) {
+    if (scheme.brightness != Brightness.dark) {
+      return scheme.error;
+    }
+    final Color backdrop = scheme.surfaceContainer.a < 1.0
+        ? Color.alphaBlend(
+            scheme.surfaceContainer,
+            scheme.surface.withValues(alpha: 1.0),
+          )
+        : scheme.surfaceContainer;
+    return Color.alphaBlend(
+      scheme.error.withValues(alpha: (scheme.error.a * 0.60).clamp(0.0, 1.0)),
+      backdrop,
+    );
+  }
+
+  /// Foreground ink paired with [destructiveFill].
+  ///
+  /// Returns [ColorScheme.onError] in light mode and picks a WCAG AA ink
+  /// (`>= 4.5:1`, `#FAFAFA` on [darkScheme]) against [destructiveFill] in dark
+  /// mode.
+  static Color onDestructiveFill(ColorScheme scheme) =>
+      scheme.brightness == Brightness.dark
+      ? _pickOnColor(destructiveFill(scheme))
+      : scheme.onError;
+
+  /// Translucent fill for dark outlined controls matching shadcn/ui v4's
+  /// `dark:bg-input/30` (`factor: 0.30`) and `dark:hover:bg-input/50`
+  /// (`factor: 0.50`).
+  ///
+  /// Scales [ColorScheme.outline]'s alpha when at or below 15% (such as
+  /// [darkScheme]'s 15% white) and caps higher-alpha or opaque host dark
+  /// outlines to a 15% base so host dark schemes preserve WCAG AA contrast.
+  static Color darkInputFill(ColorScheme scheme, {double factor = 0.30}) {
+    final double baseAlpha = scheme.outline.a > 0.15 ? 0.15 : scheme.outline.a;
+    return scheme.outline.withValues(
+      alpha: (baseAlpha * factor).clamp(0.0, 1.0),
+    );
+  }
 
   /// Standard WCAG 2.1 contrast ratio between opaque [a] and [b] (1.0 to 21.0).
   ///

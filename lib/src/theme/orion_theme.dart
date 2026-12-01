@@ -52,13 +52,10 @@ abstract final class OrionTheme {
   /// Pass [accent] to derive a brand-accented light [ColorScheme] via
   /// [OrionColors.fromAccent] while keeping the neutral surface and outline
   /// hierarchy intact.
-  static ThemeData light({Color? accent}) => apply(
-    ThemeData(
-      brightness: Brightness.light,
-      colorScheme: accent == null
-          ? OrionColors.lightScheme
-          : OrionColors.fromAccent(accent, brightness: Brightness.light),
-    ),
+  static ThemeData light({Color? accent}) => _buildTheme(
+    accent == null
+        ? OrionColors.lightScheme
+        : OrionColors.fromAccent(accent, brightness: Brightness.light),
   );
 
   /// Default dark theme using the shadcn neutral dark palette.
@@ -66,12 +63,30 @@ abstract final class OrionTheme {
   /// Pass [accent] to derive a brand-accented dark [ColorScheme] via
   /// [OrionColors.fromAccent] while keeping the neutral surface and outline
   /// hierarchy intact.
-  static ThemeData dark({Color? accent}) => apply(
+  static ThemeData dark({Color? accent}) => _buildTheme(
+    accent == null
+        ? OrionColors.darkScheme
+        : OrionColors.fromAccent(accent, brightness: Brightness.dark),
+  );
+
+  static ThemeData _buildTheme(ColorScheme scheme) => apply(
     ThemeData(
-      brightness: Brightness.dark,
-      colorScheme: accent == null
-          ? OrionColors.darkScheme
-          : OrionColors.fromAccent(accent, brightness: Brightness.dark),
+      brightness: scheme.brightness,
+      colorScheme: scheme,
+      scaffoldBackgroundColor: scheme.surface,
+      canvasColor: scheme.surface,
+      dividerColor: scheme.outlineVariant,
+      appBarTheme: AppBarTheme(
+        backgroundColor: scheme.surface,
+        foregroundColor: scheme.onSurface,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0.0,
+        scrolledUnderElevation: 0.0,
+      ),
+      dividerTheme: DividerThemeData(
+        color: scheme.outlineVariant,
+        thickness: 1.0,
+      ),
     ),
   );
 }

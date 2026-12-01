@@ -74,6 +74,7 @@ void main() {
       expect(scheme.surfaceContainerLow, const Color(0xFF121212));
       expect(scheme.onSurface, const Color(0xFFFAFAFA));
       expect(scheme.surfaceContainer, const Color(0xFF171717));
+      expect(scheme.surfaceContainerHigh, const Color(0xFF1F1F1F));
       expect(scheme.surfaceContainerHighest, const Color(0xFF262626));
       expect(scheme.onSurfaceVariant, const Color(0xFFA1A1A1));
       expect(scheme.primary, const Color(0xFFE5E5E5));
@@ -94,6 +95,105 @@ void main() {
         isNot(OrionColors.darkScheme.surface),
       );
     });
+
+    test(
+      'destructiveFill tones dark solid fills to matte crimson while keeping WCAG AA',
+      () {
+        final Color lightBg = OrionColors.destructiveFill(
+          OrionColors.lightScheme,
+        );
+        final Color lightFg = OrionColors.onDestructiveFill(
+          OrionColors.lightScheme,
+        );
+        expect(lightBg, OrionColors.lightScheme.error);
+        expect(lightFg, OrionColors.lightScheme.onError);
+        expect(
+          OrionColors.contrastRatio(lightFg, lightBg),
+          greaterThanOrEqualTo(4.5),
+        );
+
+        final Color darkBg = OrionColors.destructiveFill(
+          OrionColors.darkScheme,
+        );
+        final Color darkFg = OrionColors.onDestructiveFill(
+          OrionColors.darkScheme,
+        );
+        expect(
+          darkBg,
+          Color.alphaBlend(
+            OrionColors.darkScheme.error.withValues(alpha: 0.60),
+            OrionColors.darkScheme.surfaceContainer,
+          ),
+        );
+        expect(darkBg, isNot(OrionColors.darkScheme.error));
+        expect(darkFg, const Color(0xFFFAFAFA));
+        expect(
+          OrionColors.contrastRatio(darkFg, darkBg),
+          greaterThanOrEqualTo(4.5),
+        );
+
+        // Even a pale Material 3 host dark error keeps WCAG AA ink.
+        for (final ColorScheme hostDark in <ColorScheme>[
+          const ColorScheme.dark(),
+          ColorScheme.fromSeed(
+            seedColor: Colors.blue,
+            brightness: Brightness.dark,
+          ),
+          // Translucent host card surface and error must still produce an
+          // opaque destructive fill without tripping contrastRatio asserts.
+          OrionColors.darkScheme.copyWith(
+            surfaceContainer: const Color(0xCC171717),
+            error: const Color(0xCCFF6467),
+          ),
+        ]) {
+          final Color hostBg = OrionColors.destructiveFill(hostDark);
+          final Color hostFg = OrionColors.onDestructiveFill(hostDark);
+          expect(hostBg.a, 1.0);
+          expect(
+            OrionColors.contrastRatio(hostFg, hostBg),
+            greaterThanOrEqualTo(4.5),
+          );
+        }
+      },
+    );
+
+    test(
+      'darkInputFill scales translucent outlines and caps opaque M3 dark outlines',
+      () {
+        final Color darkRest = OrionColors.darkInputFill(
+          OrionColors.darkScheme,
+        );
+        expect(
+          darkRest.a,
+          closeTo(OrionColors.darkScheme.outline.a * 0.30, 0.005),
+        );
+
+        for (final ColorScheme opaqueHost in <ColorScheme>[
+          const ColorScheme.dark(),
+          ColorScheme.fromSeed(
+            seedColor: Colors.blue,
+            brightness: Brightness.dark,
+          ),
+          OrionColors.darkScheme.copyWith(outline: Colors.white54),
+        ]) {
+          final Color rest = OrionColors.darkInputFill(opaqueHost);
+          final Color pressed = OrionColors.darkInputFill(
+            opaqueHost,
+            factor: 0.65,
+          );
+          expect(rest.a, closeTo(0.15 * 0.30, 0.005));
+          expect(pressed.a, closeTo(0.15 * 0.65, 0.005));
+          final Color compositedPressed = Color.alphaBlend(
+            pressed,
+            opaqueHost.surface,
+          );
+          expect(
+            OrionColors.contrastRatio(opaqueHost.primary, compositedPressed),
+            greaterThanOrEqualTo(4.5),
+          );
+        }
+      },
+    );
 
     test(
       'contrastRatio matches WCAG 2.1 endpoints and asserts opaque inputs',

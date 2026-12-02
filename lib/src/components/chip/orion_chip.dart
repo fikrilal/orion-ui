@@ -329,6 +329,22 @@ class _OrionChipState extends State<OrionChip>
                   labelOn,
                   shown,
                 )!;
+                // The label travels with the fill, so it never snaps to
+                // onPrimary over a still-light pill.
+                final Widget styledLabel = IconTheme.merge(
+                  data: IconThemeData(
+                    color: currentLabelColor,
+                    size: checkSize,
+                  ),
+                  child: DefaultTextStyle(
+                    style: baseStyle.copyWith(color: currentLabelColor),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    child: widget.semanticLabel == null
+                        ? labelContent
+                        : ExcludeSemantics(child: labelContent),
+                  ),
+                );
                 return DecoratedBox(
                   decoration: BoxDecoration(
                     color: Color.lerp(fillIdle, fillOn, shown),
@@ -377,24 +393,7 @@ class _OrionChipState extends State<OrionChip>
                                   ),
                                   SizedBox(width: iconGap),
                                 ],
-                                // The label travels with the fill, so it never
-                                // snaps to onPrimary over a still-light pill.
-                                IconTheme.merge(
-                                  data: IconThemeData(
-                                    color: currentLabelColor,
-                                    size: checkSize,
-                                  ),
-                                  child: DefaultTextStyle(
-                                    style: baseStyle.copyWith(
-                                      color: currentLabelColor,
-                                    ),
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    child: widget.semanticLabel == null
-                                        ? labelContent
-                                        : ExcludeSemantics(child: labelContent),
-                                  ),
-                                ),
+                                Flexible(child: styledLabel),
                                 if (widget.trailing != null) ...<Widget>[
                                   SizedBox(width: iconGap),
                                   IconTheme.merge(

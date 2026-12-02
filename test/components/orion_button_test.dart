@@ -624,5 +624,56 @@ void main() {
         }
       },
     );
+
+    testWidgets(
+      'custom child truncates cleanly under tight bounded width, stays valid in horizontal scroll, and supports IntrinsicWidth',
+      (WidgetTester tester) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: OrionTheme.light(),
+            home: Scaffold(
+              body: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  SizedBox(
+                    width: 120,
+                    child: OrionButton(
+                      onPressed: () {},
+                      leading: const Icon(Icons.download, size: 16),
+                      child: const Text('Very long async action label'),
+                    ),
+                  ),
+                  SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: OrionButton(
+                      label: 'Horizontal scroll button',
+                      onPressed: () {},
+                    ),
+                  ),
+                  IntrinsicWidth(
+                    child: OrionButton(
+                      label: 'Intrinsic button',
+                      onPressed: () {},
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(tester.takeException(), isNull);
+        final Size constrainedFace = tester.getSize(
+          find
+              .descendant(
+                of: find.byType(OrionButton).first,
+                matching: find.byType(DecoratedBox),
+              )
+              .first,
+        );
+        expect(constrainedFace.width, lessThanOrEqualTo(120.0));
+      },
+    );
   });
 }

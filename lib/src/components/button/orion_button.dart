@@ -264,45 +264,23 @@ class _OrionButtonState extends State<OrionButton> {
           impactHapticType: impactHaptic,
           cursor: widget.cursor,
           onPressedChanged: _onPressedChanged,
-          child: LayoutBuilder(
-            builder: (BuildContext context, BoxConstraints constraints) {
-              final bool expand =
-                  widget.isExpanded && constraints.hasBoundedWidth;
-              final Widget effectiveLabel =
-                  widget.child ?? _defaultLabel(widget.label!);
-              final Widget? effectiveLoadingLabel =
-                  widget.loadingChild ??
-                  (widget.loadingLabel == null
-                      ? null
-                      : _defaultLabel(widget.loadingLabel!));
-              final Widget visual = _buttonFace(
-                style: style,
-                states: states,
-                scheme: scheme,
-                expand: expand,
-                loading: _loading,
-                label: effectiveLabel,
-                loadingChild: effectiveLoadingLabel,
-                loadingIndicator: widget.loadingIndicator,
-                leading: widget.leading,
-                trailing: widget.trailing,
-              );
-              return ConstrainedBox(
-                constraints: BoxConstraints(
-                  minWidth: math.max(
-                    style.minWidth ?? 0.0,
-                    OrionSizing.minHitTarget,
-                  ),
-                  minHeight: OrionSizing.minHitTarget,
+          child: widget.isExpanded
+              ? LayoutBuilder(
+                  builder: (BuildContext context, BoxConstraints constraints) {
+                    return _buildTargetBox(
+                      style: style,
+                      states: states,
+                      scheme: scheme,
+                      expand: constraints.hasBoundedWidth,
+                    );
+                  },
+                )
+              : _buildTargetBox(
+                  style: style,
+                  states: states,
+                  scheme: scheme,
+                  expand: false,
                 ),
-                child: Center(
-                  widthFactor: expand ? null : 1.0,
-                  heightFactor: 1.0,
-                  child: visual,
-                ),
-              );
-            },
-          ),
         ),
       ),
     );
@@ -328,6 +306,43 @@ class _OrionButtonState extends State<OrionButton> {
           ),
         },
         child: pressable,
+      ),
+    );
+  }
+
+  Widget _buildTargetBox({
+    required OrionButtonStyle style,
+    required Set<WidgetState> states,
+    required ColorScheme scheme,
+    required bool expand,
+  }) {
+    final Widget effectiveLabel = widget.child ?? _defaultLabel(widget.label!);
+    final Widget? effectiveLoadingLabel =
+        widget.loadingChild ??
+        (widget.loadingLabel == null
+            ? null
+            : _defaultLabel(widget.loadingLabel!));
+    final Widget visual = _buttonFace(
+      style: style,
+      states: states,
+      scheme: scheme,
+      expand: expand,
+      loading: _loading,
+      label: effectiveLabel,
+      loadingChild: effectiveLoadingLabel,
+      loadingIndicator: widget.loadingIndicator,
+      leading: widget.leading,
+      trailing: widget.trailing,
+    );
+    return ConstrainedBox(
+      constraints: BoxConstraints(
+        minWidth: math.max(style.minWidth ?? 0.0, OrionSizing.minHitTarget),
+        minHeight: OrionSizing.minHitTarget,
+      ),
+      child: Center(
+        widthFactor: expand ? null : 1.0,
+        heightFactor: 1.0,
+        child: visual,
       ),
     );
   }
@@ -357,6 +372,7 @@ Widget _buttonFace({
       const EdgeInsets.symmetric(horizontal: OrionSpacing.space16);
   final TextStyle textStyle = style.textStyle ?? const TextStyle();
   final double gap = style.gap ?? OrionSpacing.space8;
+  final Widget activeContent = loading ? (loadingChild ?? label) : label;
 
   return DecoratedBox(
     decoration: BoxDecoration(
@@ -372,6 +388,8 @@ Widget _buttonFace({
         padding: padding,
         child: DefaultTextStyle(
           style: textStyle.copyWith(color: foreground),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
           child: IconTheme.merge(
             data: IconThemeData(color: foreground, size: style.iconSize),
             child: Row(
@@ -393,7 +411,7 @@ Widget _buttonFace({
                   )
                 else if (leading != null)
                   _LeadingSlot(gap: gap, child: leading),
-                loading ? (loadingChild ?? label) : label,
+                Flexible(child: activeContent),
                 if (trailing != null)
                   Padding(
                     padding: EdgeInsets.only(left: gap),
@@ -409,13 +427,11 @@ Widget _buttonFace({
 }
 
 Widget _defaultLabel(String text) {
-  return Flexible(
-    child: Text(
-      text,
-      textAlign: TextAlign.center,
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
-    ),
+  return Text(
+    text,
+    textAlign: TextAlign.center,
+    maxLines: 1,
+    overflow: TextOverflow.ellipsis,
   );
 }
 

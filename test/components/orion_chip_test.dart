@@ -1054,5 +1054,60 @@ void main() {
         expect(resolvedIconColor, OrionColors.lightScheme.onPrimary);
       },
     );
+
+    testWidgets(
+      'long label truncates cleanly under tight bounded width, works in horizontal scroll, and supports IntrinsicWidth',
+      (WidgetTester tester) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: OrionTheme.light(),
+            home: Scaffold(
+              body: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  SizedBox(
+                    width: 120,
+                    child: OrionChip(
+                      selected: true,
+                      onSelected: (_) {},
+                      label: const Text(
+                        'Very long chip label that exceeds narrow width',
+                      ),
+                    ),
+                  ),
+                  SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: OrionChip(
+                      selected: false,
+                      onSelected: (_) {},
+                      label: const Text('Scrollable unbounded chip label'),
+                    ),
+                  ),
+                  IntrinsicWidth(
+                    child: OrionChip(
+                      selected: false,
+                      onSelected: (_) {},
+                      label: const Text('Intrinsic chip'),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(tester.takeException(), isNull);
+        final Size constrainedPill = tester.getSize(
+          find
+              .descendant(
+                of: find.byType(OrionChip).first,
+                matching: find.byType(DecoratedBox),
+              )
+              .first,
+        );
+        expect(constrainedPill.width, lessThanOrEqualTo(120.0));
+      },
+    );
   });
 }

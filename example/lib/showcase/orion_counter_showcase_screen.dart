@@ -84,59 +84,94 @@ class _OrionCounterShowcaseScreenState
   Widget build(BuildContext context) {
     return OrionThemedScaffold(
       title: 'Orion Counter',
+      description:
+          'Rolling digit odometer for integers, decimals, and negative values. Independent spring per slot, tabular metrics, motion-aware edge fade, and zero-dependency formatting.',
       builder: (BuildContext context) {
         final ThemeData theme = Theme.of(context);
         final TextTheme textTheme = theme.textTheme;
         final ColorScheme scheme = theme.colorScheme;
-        final bool isDark = theme.brightness == Brightness.dark;
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            // Top Intro Header
-            Padding(
-              padding: const EdgeInsets.only(bottom: OrionSpacing.space20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: OrionSpacing.space8,
-                      vertical: OrionSpacing.space4,
+            // Hero Playground
+            OrionShowcaseSection(
+              title: 'Playground',
+              subtitle:
+                  'Interactive signed value slider and formatting toggles with live code generator',
+              child: OrionShowcasePanel(
+                key: const ValueKey<String>('showcase-panel-playground'),
+                centerPreview: true,
+                preview: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: OrionCounter(
+                    value: _playgroundDecimals
+                        ? _playgroundValue
+                        : _playgroundValue.round(),
+                    fractionDigits: _playgroundDecimals ? 2 : 0,
+                    thousandSeparator: _playgroundGrouping ? ',' : null,
+                    showPositiveSign: _playgroundShowPlus,
+                    animate: _playgroundAnimate,
+                    fadeEdges: _playgroundFadeEdges,
+                    textStyle: textTheme.headlineLarge?.copyWith(
+                      fontWeight: FontWeight.w600,
                     ),
-                    decoration: BoxDecoration(
-                      color: isDark
-                          ? scheme.onSurface.withValues(alpha: 0.10)
-                          : scheme.onSurface.withValues(alpha: 0.05),
-                      borderRadius: BorderRadius.circular(
-                        OrionRadii.radiusPill,
-                      ),
-                      border: Border.all(
-                        color: scheme.outlineVariant,
-                        width: 1,
-                      ),
-                    ),
-                    child: Text(
-                      'READOUT • INDEPENDENT SPRINGS',
-                      style: TextStyle(
-                        fontSize: 10,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 0.8,
-                        color: scheme.onSurfaceVariant,
-                      ),
-                    ),
+                    semanticLabel: 'Playground value',
                   ),
-                  const SizedBox(height: OrionSpacing.space8),
-                  Text(
-                    'Rolling digit odometer for integers, decimals, and negative values. Independent spring per slot, tabular metrics, motion-aware edge fade, and zero-dependency formatting.',
-                    style: TextStyle(
-                      fontSize: 13.5,
-                      height: 1.4,
-                      color: scheme.onSurfaceVariant,
+                ),
+                controls: OrionShowcaseControls(
+                  children: <Widget>[
+                    OrionShowcaseValueSlider(
+                      label: 'Value',
+                      value: _playgroundValue,
+                      min: -1200,
+                      max: 1200,
+                      step: _playgroundDecimals ? 0.25 : 1,
+                      display: _playgroundDecimals
+                          ? _playgroundValue.toStringAsFixed(2)
+                          : _playgroundValue.round().toString(),
+                      onChanged: (double value) =>
+                          setState(() => _playgroundValue = value),
                     ),
-                  ),
-                ],
+                    OrionShowcaseFlagBar(
+                      children: <Widget>[
+                        OrionShowcaseToggle(
+                          label: 'Animate',
+                          value: _playgroundAnimate,
+                          onChanged: (bool value) =>
+                              setState(() => _playgroundAnimate = value),
+                        ),
+                        OrionShowcaseToggle(
+                          label: 'Fade edges',
+                          value: _playgroundFadeEdges,
+                          onChanged: (bool value) =>
+                              setState(() => _playgroundFadeEdges = value),
+                        ),
+                        OrionShowcaseToggle(
+                          label: 'Decimals (.00)',
+                          value: _playgroundDecimals,
+                          onChanged: (bool value) =>
+                              setState(() => _playgroundDecimals = value),
+                        ),
+                        OrionShowcaseToggle(
+                          label: 'Thousands (,)',
+                          value: _playgroundGrouping,
+                          onChanged: (bool value) =>
+                              setState(() => _playgroundGrouping = value),
+                        ),
+                        OrionShowcaseToggle(
+                          label: 'Show + sign',
+                          value: _playgroundShowPlus,
+                          onChanged: (bool value) =>
+                              setState(() => _playgroundShowPlus = value),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+                code: _snippet,
               ),
             ),
+            const SizedBox(height: OrionSpacing.space24),
 
             // Rolling Section
             OrionShowcaseSection(
@@ -183,42 +218,63 @@ class _OrionCounterShowcaseScreenState
                 ],
               ),
             ),
-            const SizedBox(height: OrionSpacing.space20),
+            const SizedBox(height: OrionSpacing.space24),
 
             // Currency & Signed Delta Section
             OrionShowcaseSection(
               title: 'Currency & Signed Delta',
               subtitle:
                   'Decimals, thousands grouping, prefix/suffix, and smooth sign flips',
-              card: true,
+              code: r'''OrionCounter(
+  value: balance,
+  fractionDigits: 2,
+  thousandSeparator: ',',
+  prefix: r'$',
+);
+OrionCounter(
+  value: delta,
+  fractionDigits: 2,
+  thousandSeparator: ',',
+  prefix: r'$',
+  suffix: ' today',
+  showPositiveSign: true,
+);''',
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
-                  OrionCounter(
-                    value: _balance,
-                    fractionDigits: 2,
-                    thousandSeparator: ',',
-                    prefix: r'$',
-                    textStyle: textTheme.headlineMedium?.copyWith(
-                      fontWeight: FontWeight.w700,
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: OrionCounter(
+                      value: _balance,
+                      fractionDigits: 2,
+                      thousandSeparator: ',',
+                      prefix: r'$',
+                      textStyle: textTheme.headlineMedium?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                      semanticLabel: 'Balance',
                     ),
-                    semanticLabel: 'Balance',
                   ),
                   const SizedBox(height: OrionSpacing.space4),
-                  OrionCounter(
-                    value: _delta,
-                    fractionDigits: 2,
-                    thousandSeparator: ',',
-                    prefix: r'$',
-                    suffix: ' today',
-                    showPositiveSign: true,
-                    textStyle: textTheme.bodyMedium?.copyWith(
-                      fontWeight: FontWeight.w600,
-                      color: _delta < 0
-                          ? scheme.error
-                          : scheme.onSurfaceVariant,
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: OrionCounter(
+                      value: _delta,
+                      fractionDigits: 2,
+                      thousandSeparator: ',',
+                      prefix: r'$',
+                      suffix: ' today',
+                      showPositiveSign: true,
+                      textStyle: textTheme.bodyMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
+                        color: _delta < 0
+                            ? scheme.error
+                            : scheme.onSurfaceVariant,
+                      ),
+                      semanticLabel: 'Daily change',
                     ),
-                    semanticLabel: 'Daily change',
                   ),
                   const SizedBox(height: OrionSpacing.space16),
                   Wrap(
@@ -253,9 +309,9 @@ class _OrionCounterShowcaseScreenState
                 ],
               ),
             ),
-            const SizedBox(height: OrionSpacing.space20),
+            const SizedBox(height: OrionSpacing.space24),
 
-            // Carry Section (fixed to demonstrate real 9 -> 10 / 99 -> 100 rollovers)
+            // Carry Section (demonstrates 9 -> 10 / 99 -> 100 rollovers)
             OrionShowcaseSection(
               title: 'Carry & Width Glide',
               subtitle:
@@ -305,14 +361,17 @@ class _OrionCounterShowcaseScreenState
                 ],
               ),
             ),
-            const SizedBox(height: OrionSpacing.space20),
+            const SizedBox(height: OrionSpacing.space24),
 
             // Formatting & Zero-Padding Section
             const OrionShowcaseSection(
               title: 'Formatting & Padding',
               subtitle:
                   'Thousands grouping, percentages, minDigits zero-padding, and negatives',
-              card: true,
+              code: '''OrionCounter(value: 9, minDigits: 2)
+OrionCounter(value: -42)
+OrionCounter(value: 98.4, fractionDigits: 1, suffix: '%')
+OrionCounter(value: 1000000, thousandSeparator: ',')''',
               child: Wrap(
                 spacing: OrionSpacing.space24,
                 runSpacing: OrionSpacing.space8,
@@ -325,11 +384,11 @@ class _OrionCounterShowcaseScreenState
                 ],
               ),
             ),
-            const SizedBox(height: OrionSpacing.space20),
+            const SizedBox(height: OrionSpacing.space24),
 
             // Without travel section
             _AnimateSection(value: _value, onJump: _jump),
-            const SizedBox(height: OrionSpacing.space20),
+            const SizedBox(height: OrionSpacing.space24),
 
             // Customization Section
             OrionShowcaseSection(
@@ -357,104 +416,6 @@ class _OrionCounterShowcaseScreenState
                 ],
               ),
             ),
-            const SizedBox(height: OrionSpacing.space20),
-
-            // Playground Section
-            OrionShowcaseSection(
-              title: 'Playground',
-              subtitle:
-                  'Interactive signed value slider and formatting toggles with live code generator',
-              child: OrionShowcasePanel(
-                key: const ValueKey<String>('showcase-panel-playground'),
-                preview: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: OrionSpacing.space24,
-                        vertical: OrionSpacing.space24,
-                      ),
-                      decoration: BoxDecoration(
-                        color: scheme.surfaceContainerLowest,
-                        borderRadius: BorderRadius.circular(
-                          OrionRadii.radius12,
-                        ),
-                        border: Border.all(
-                          color: scheme.outlineVariant,
-                          width: 1,
-                        ),
-                      ),
-                      child: Center(
-                        child: OrionCounter(
-                          value: _playgroundDecimals
-                              ? _playgroundValue
-                              : _playgroundValue.round(),
-                          fractionDigits: _playgroundDecimals ? 2 : 0,
-                          thousandSeparator: _playgroundGrouping ? ',' : null,
-                          showPositiveSign: _playgroundShowPlus,
-                          animate: _playgroundAnimate,
-                          fadeEdges: _playgroundFadeEdges,
-                          textStyle: textTheme.headlineLarge?.copyWith(
-                            fontWeight: FontWeight.w600,
-                          ),
-                          semanticLabel: 'Playground value',
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: OrionSpacing.space20),
-                    OrionShowcaseValueSlider(
-                      label: 'Value',
-                      value: _playgroundValue,
-                      min: -1200,
-                      max: 1200,
-                      step: _playgroundDecimals ? 0.25 : 1,
-                      display: _playgroundDecimals
-                          ? _playgroundValue.toStringAsFixed(2)
-                          : _playgroundValue.round().toString(),
-                      onChanged: (double value) =>
-                          setState(() => _playgroundValue = value),
-                    ),
-                    const SizedBox(height: OrionSpacing.space12),
-                    OrionShowcaseToggle(
-                      label: 'Animate',
-                      value: _playgroundAnimate,
-                      onChanged: (bool value) =>
-                          setState(() => _playgroundAnimate = value),
-                    ),
-                    const SizedBox(height: OrionSpacing.space8),
-                    OrionShowcaseToggle(
-                      label: 'Fade edges',
-                      value: _playgroundFadeEdges,
-                      onChanged: (bool value) =>
-                          setState(() => _playgroundFadeEdges = value),
-                    ),
-                    const SizedBox(height: OrionSpacing.space8),
-                    OrionShowcaseToggle(
-                      label: 'Decimals (.00)',
-                      value: _playgroundDecimals,
-                      onChanged: (bool value) =>
-                          setState(() => _playgroundDecimals = value),
-                    ),
-                    const SizedBox(height: OrionSpacing.space8),
-                    OrionShowcaseToggle(
-                      label: 'Thousands (,)',
-                      value: _playgroundGrouping,
-                      onChanged: (bool value) =>
-                          setState(() => _playgroundGrouping = value),
-                    ),
-                    const SizedBox(height: OrionSpacing.space8),
-                    OrionShowcaseToggle(
-                      label: 'Show + sign',
-                      value: _playgroundShowPlus,
-                      onChanged: (bool value) =>
-                          setState(() => _playgroundShowPlus = value),
-                    ),
-                  ],
-                ),
-                code: _snippet,
-              ),
-            ),
           ],
         );
       },
@@ -479,7 +440,10 @@ class _AnimateSection extends StatelessWidget {
       title: 'Without travel',
       subtitle:
           'Instant numeric transition without animation when animate is false',
-      card: true,
+      code: '''OrionCounter(
+  value: count,
+  animate: false,
+);''',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
@@ -488,7 +452,7 @@ class _AnimateSection extends StatelessWidget {
             animate: false,
             semanticLabel: 'Instant value',
           ),
-          const SizedBox(height: OrionSpacing.space8),
+          const SizedBox(height: OrionSpacing.space12),
           OrionButton(
             size: OrionButtonSize.small,
             variant: OrionButtonVariant.bordered,

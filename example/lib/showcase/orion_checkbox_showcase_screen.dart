@@ -5,10 +5,9 @@ import 'package:orion_ui/orion_ui.dart';
 
 /// Playground for [OrionCheckbox].
 ///
-/// The `Disabled`, `Indeterminate` and `Error` flags in the top controls card
-/// drive every sample; the sections below are the reference matrices - confirm,
-/// sizes, the tri-state row, the customization skins - and the playground last
-/// drives one box through its size with the generated call behind the Code tab.
+/// The interactive Playground sits first with shared `Disabled`, `Indeterminate`,
+/// and `Error` flags driving both the focused specimen and the reference
+/// sections below (confirm row, sizes, tri-state, and customization skins).
 class OrionCheckboxShowcaseScreen extends StatefulWidget {
   const OrionCheckboxShowcaseScreen({super.key});
 
@@ -94,7 +93,7 @@ class _OrionCheckboxShowcaseScreenState
     } else {
       lines.add('  value: $_playground,');
     }
-    lines.add("  semanticLabel: '$_rememberLabel',");
+    lines.add("  label: '$_rememberLabel',");
     if (_size != OrionCheckboxSize.medium) {
       lines.add('  size: OrionCheckboxSize.${_size.name},');
     }
@@ -114,95 +113,77 @@ class _OrionCheckboxShowcaseScreenState
   Widget build(BuildContext context) {
     return OrionThemedScaffold(
       title: 'Orion Checkbox',
-      builder: (context) {
-        final scheme = Theme.of(context).colorScheme;
-        final isDark = Theme.of(context).brightness == Brightness.dark;
+      description:
+          'Tap-only box confirming boolean or indeterminate states. Fill, border, and mark ride the gentle travel spring with translucent surface focus.',
+      builder: (BuildContext context) {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Top Intro Header
-            Padding(
-              padding: const EdgeInsets.only(bottom: OrionSpacing.space20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: OrionSpacing.space8,
-                      vertical: OrionSpacing.space4,
+          children: <Widget>[
+            OrionShowcaseSection(
+              title: 'Playground',
+              subtitle:
+                  'Interactive workbench driving shared state flags, size, and live code',
+              child: OrionShowcasePanel(
+                key: const ValueKey<String>('showcase-panel-playground'),
+                centerPreview: true,
+                preview: _sample(
+                  value: _playground,
+                  label: _rememberLabel,
+                  size: _size,
+                  onChanged: (bool? value) =>
+                      setState(() => _playground = value ?? false),
+                ),
+                caption:
+                    'Disabled, Indeterminate, and Error flags below drive every section',
+                controls: OrionShowcaseControls(
+                  children: <Widget>[
+                    OrionShowcaseFlagBar(
+                      children: <Widget>[
+                        OrionShowcaseToggle(
+                          label: 'Disabled',
+                          value: _disabled,
+                          onChanged: (bool value) =>
+                              setState(() => _disabled = value),
+                        ),
+                        OrionShowcaseToggle(
+                          label: 'Indeterminate',
+                          value: _indeterminate,
+                          onChanged: (bool value) =>
+                              setState(() => _indeterminate = value),
+                        ),
+                        OrionShowcaseToggle(
+                          label: 'Error',
+                          value: _error,
+                          onChanged: (bool value) =>
+                              setState(() => _error = value),
+                        ),
+                      ],
                     ),
-                    decoration: BoxDecoration(
-                      color: isDark
-                          ? scheme.onSurface.withValues(alpha: 0.10)
-                          : scheme.onSurface.withValues(alpha: 0.05),
-                      borderRadius: BorderRadius.circular(
-                        OrionRadii.radiusPill,
-                      ),
-                      border: Border.all(
-                        color: scheme.outlineVariant,
-                        width: 1,
-                      ),
-                    ),
-                    child: Text(
-                      'SELECTION • GENTLE TRAVEL',
-                      style: TextStyle(
-                        fontSize: 10,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 0.8,
-                        color: scheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: OrionSpacing.space8),
-                  Text(
-                    'Tap-only box confirming boolean or indeterminate states. Fill, border, and mark ride the gentle travel spring with translucent surface focus.',
-                    style: TextStyle(
-                      fontSize: 13.5,
-                      height: 1.4,
-                      color: scheme.onSurfaceVariant,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-
-            OrionShowcaseControls(
-              children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      child: OrionShowcaseToggle(
-                        label: 'Disabled',
-                        value: _disabled,
-                        onChanged: (value) => setState(() => _disabled = value),
-                      ),
-                    ),
-                    Expanded(
-                      child: OrionShowcaseToggle(
-                        label: 'Indeterminate',
-                        value: _indeterminate,
-                        onChanged: (value) =>
-                            setState(() => _indeterminate = value),
-                      ),
-                    ),
-                    Expanded(
-                      child: OrionShowcaseToggle(
-                        label: 'Error',
-                        value: _error,
-                        onChanged: (value) => setState(() => _error = value),
-                      ),
+                    OrionShowcaseChoice<OrionCheckboxSize>(
+                      label: 'Size',
+                      values: OrionCheckboxSize.values,
+                      selected: _size,
+                      labelOf: _sizeLabel,
+                      onChanged: (OrionCheckboxSize value) =>
+                          setState(() => _size = value),
                     ),
                   ],
                 ),
-              ],
+                code: _snippet,
+              ),
             ),
             const SizedBox(height: OrionSpacing.space24),
             OrionShowcaseSection(
               title: 'Confirm',
               subtitle:
                   'Built-in clickable label and subtitle row with stroke-drawn check animation',
-              card: true,
+              code: r'''
+OrionCheckbox(
+  value: _remember,
+  label: 'Remember me',
+  subtitle: 'Keep me signed in on this device for 30 days',
+  onChanged: (bool? value) => setState(() => _remember = value ?? false),
+)''',
               child: _sample(
                 value: _remember,
                 label: _rememberLabel,
@@ -211,7 +192,7 @@ class _OrionCheckboxShowcaseScreenState
                     setState(() => _remember = value ?? false),
               ),
             ),
-            const SizedBox(height: OrionSpacing.space20),
+            const SizedBox(height: OrionSpacing.space24),
             OrionShowcaseSection(
               title: 'Sizes',
               subtitle:
@@ -219,7 +200,7 @@ class _OrionCheckboxShowcaseScreenState
               card: true,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
+                children: <Widget>[
                   for (final OrionCheckboxSize size
                       in OrionCheckboxSize.values) ...<Widget>[
                     OrionShowcaseLabeledRow(
@@ -243,12 +224,26 @@ class _OrionCheckboxShowcaseScreenState
                 ],
               ),
             ),
-            const SizedBox(height: OrionSpacing.space20),
+            const SizedBox(height: OrionSpacing.space24),
             OrionShowcaseSection(
               title: 'Tri-state',
               subtitle:
                   'Indeterminate middle state cross-fading smoothly to checked or unchecked',
-              card: true,
+              code: r'''
+// Pass null for the indeterminate dash state:
+bool? _selectAll;
+
+OrionCheckbox(
+  value: _selectAll,
+  label: 'Select all',
+  onChanged: (_) => setState(() {
+    _selectAll = switch (_selectAll) {
+      null => false,
+      false => true,
+      true => null,
+    };
+  }),
+)''',
               child: _sample(
                 value: _selectAll,
                 label: _selectAllLabel,
@@ -261,7 +256,7 @@ class _OrionCheckboxShowcaseScreenState
                 }),
               ),
             ),
-            const SizedBox(height: OrionSpacing.space20),
+            const SizedBox(height: OrionSpacing.space24),
             OrionShowcaseSection(
               title: 'Customization',
               subtitle:
@@ -269,13 +264,14 @@ class _OrionCheckboxShowcaseScreenState
               card: true,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
+                children: <Widget>[
                   OrionShowcaseChoice<_CheckboxSkin>(
                     label: 'Skin',
                     values: _CheckboxSkin.values,
                     selected: _skin,
                     labelOf: _skinLabel,
-                    onChanged: (value) => setState(() => _skin = value),
+                    onChanged: (_CheckboxSkin value) =>
+                        setState(() => _skin = value),
                   ),
                   const SizedBox(height: OrionSpacing.space24),
                   Center(
@@ -286,37 +282,6 @@ class _OrionCheckboxShowcaseScreenState
                           setState(() => _skinned = value ?? false),
                       style: _skinStyle(),
                     ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: OrionSpacing.space20),
-            OrionShowcaseSection(
-              title: 'Playground',
-              subtitle: 'Interactive workbench with live code generator',
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  OrionShowcaseChoice<OrionCheckboxSize>(
-                    label: 'Size',
-                    values: OrionCheckboxSize.values,
-                    selected: _size,
-                    labelOf: _sizeLabel,
-                    onChanged: (value) => setState(() => _size = value),
-                  ),
-                  const SizedBox(height: OrionSpacing.space24),
-                  OrionShowcasePanel(
-                    key: const ValueKey<String>('showcase-panel-playground'),
-                    preview: Center(
-                      child: _sample(
-                        value: _playground,
-                        label: _rememberLabel,
-                        size: _size,
-                        onChanged: (bool? value) =>
-                            setState(() => _playground = value ?? false),
-                      ),
-                    ),
-                    code: _snippet,
                   ),
                 ],
               ),

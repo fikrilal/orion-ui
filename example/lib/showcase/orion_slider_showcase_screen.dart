@@ -5,10 +5,10 @@ import 'package:orion_ui/orion_ui.dart';
 
 /// Playground for [OrionSlider] and [OrionRangeSlider].
 ///
-/// The `Disabled` flag in the top controls card gates every sample; the
-/// sections below showcase live tooltips & track tap, dual-thumb
-/// [OrionRangeSlider], stepped ticks with detent haptics, externally driven
-/// settles, sizes, custom thumb/track skins, and a full interactive playground.
+/// The interactive Playground sits first with the shared `Disabled` flag
+/// driving every sample; the sections below showcase live tooltips & track tap,
+/// dual-thumb [OrionRangeSlider], stepped ticks with detent haptics, externally
+/// driven settles, sizes, and custom thumb/track skins.
 class OrionSliderShowcaseScreen extends StatefulWidget {
   const OrionSliderShowcaseScreen({super.key});
 
@@ -180,88 +180,146 @@ class _OrionSliderShowcaseScreenState extends State<OrionSliderShowcaseScreen> {
   Widget build(BuildContext context) {
     return OrionThemedScaffold(
       title: 'Orion Slider',
+      description:
+          'Precision single and dual-thumb sliders. Exact 1:1 drag tracking, detent and bound haptics, discrete tick marks, floating value pills, and critically damped settles.',
       builder: (BuildContext context) {
-        final ThemeData theme = Theme.of(context);
-        final ColorScheme scheme = theme.colorScheme;
-        final bool isDark = theme.brightness == Brightness.dark;
+        final ColorScheme scheme = Theme.of(context).colorScheme;
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            // Top Intro Header
-            Padding(
-              padding: const EdgeInsets.only(bottom: OrionSpacing.space20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: OrionSpacing.space8,
-                      vertical: OrionSpacing.space4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: isDark
-                          ? scheme.onSurface.withValues(alpha: 0.10)
-                          : scheme.onSurface.withValues(alpha: 0.05),
-                      borderRadius: BorderRadius.circular(
-                        OrionRadii.radiusPill,
+            // Hero Playground
+            OrionShowcaseSection(
+              title: 'Playground',
+              subtitle:
+                  'Switch single vs range mode, ticks, tooltips, and track tap with live code',
+              child: OrionShowcasePanel(
+                key: const ValueKey<String>('showcase-panel-playground'),
+                centerPreview: false,
+                stagePadding: const EdgeInsets.fromLTRB(
+                  OrionSpacing.space24,
+                  44.0,
+                  OrionSpacing.space24,
+                  OrionSpacing.space24,
+                ),
+                preview: _mode == _PlaygroundMode.single
+                    ? _sample(
+                        value: _playgroundValue,
+                        step: _playgroundStep,
+                        size: _playgroundSize,
+                        showTicks: _playgroundTicks,
+                        showValueIndicator: _playgroundIndicator,
+                        allowTrackTap: _playgroundTrackTap,
+                        valueLabelBuilder: (double v) =>
+                            '${(v * 100).round()}%',
+                        semanticLabel: 'Value',
+                        onChanged: (double value) =>
+                            setState(() => _playgroundValue = value),
+                      )
+                    : OrionRangeSlider(
+                        values: _playgroundRange,
+                        step: _playgroundStep,
+                        minSpan: _playgroundStep ?? 0.1,
+                        size: _playgroundSize,
+                        showTicks: _playgroundTicks,
+                        showValueIndicator: _playgroundIndicator,
+                        allowTrackTap: _playgroundTrackTap,
+                        valueLabelBuilder: (double v) =>
+                            '${(v * 100).round()}%',
+                        semanticLabel: 'Range value',
+                        onChanged: _disabled
+                            ? null
+                            : (RangeValues values) =>
+                                  setState(() => _playgroundRange = values),
                       ),
-                      border: Border.all(
-                        color: scheme.outlineVariant,
-                        width: 1,
-                      ),
-                    ),
-                    child: Text(
-                      'CONTINUOUS & RANGE • DRAG, HAPTICS & SETTLE',
-                      style: TextStyle(
-                        fontSize: 10,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 0.8,
-                        color: scheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: OrionSpacing.space8),
-                  Text(
-                    'Precision single and dual-thumb sliders. Exact 1:1 drag tracking, detent and bound haptics, discrete tick marks, floating value pills, and critically damped settles.',
-                    style: TextStyle(
-                      fontSize: 13.5,
-                      height: 1.4,
-                      color: scheme.onSurfaceVariant,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-
-            OrionShowcaseControls(
-              children: <Widget>[
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                caption:
+                    'Drag the thumb or tap the track — Disabled applies across all sections',
+                controls: OrionShowcaseControls(
                   children: <Widget>[
-                    Expanded(
-                      child: OrionShowcaseToggle(
-                        label: 'Disabled',
-                        value: _disabled,
-                        onChanged: (bool value) =>
-                            setState(() => _disabled = value),
-                      ),
+                    OrionShowcaseChoice<_PlaygroundMode>(
+                      label: 'Mode',
+                      values: _PlaygroundMode.values,
+                      selected: _mode,
+                      labelOf: _modeLabel,
+                      onChanged: (_PlaygroundMode value) =>
+                          setState(() => _mode = value),
+                    ),
+                    OrionShowcaseChoice<double?>(
+                      label: 'Step',
+                      values: const <double?>[null, 0.25, 0.1],
+                      selected: _playgroundStep,
+                      labelOf: _stepLabel,
+                      onChanged: (double? value) =>
+                          setState(() => _playgroundStep = value),
+                    ),
+                    OrionShowcaseChoice<OrionSliderValueIndicator>(
+                      label: 'Tooltip',
+                      values: OrionSliderValueIndicator.values,
+                      selected: _playgroundIndicator,
+                      labelOf: _indicatorLabel,
+                      onChanged: (OrionSliderValueIndicator value) =>
+                          setState(() => _playgroundIndicator = value),
+                    ),
+                    OrionShowcaseChoice<OrionSliderSize>(
+                      label: 'Size',
+                      values: OrionSliderSize.values,
+                      selected: _playgroundSize,
+                      labelOf: _sizeLabel,
+                      onChanged: (OrionSliderSize value) =>
+                          setState(() => _playgroundSize = value),
+                    ),
+                    OrionShowcaseFlagBar(
+                      children: <Widget>[
+                        OrionShowcaseToggle(
+                          label: 'Show ticks',
+                          value: _playgroundTicks,
+                          onChanged: (bool value) =>
+                              setState(() => _playgroundTicks = value),
+                        ),
+                        OrionShowcaseToggle(
+                          label: 'Track tap',
+                          value: _playgroundTrackTap,
+                          onChanged: (bool value) =>
+                              setState(() => _playgroundTrackTap = value),
+                        ),
+                        OrionShowcaseToggle(
+                          label: 'Disabled',
+                          value: _disabled,
+                          onChanged: (bool value) =>
+                              setState(() => _disabled = value),
+                        ),
+                      ],
                     ),
                   ],
                 ),
-              ],
+                code: _snippet,
+              ),
             ),
             const SizedBox(height: OrionSpacing.space24),
 
-            // Continuous + Tooltip + Track Tap Card
+            // Continuous + Tooltip + Track Tap
             OrionShowcaseSection(
               title: 'Continuous & Value Bubble',
               subtitle:
                   'Live pill tooltip while dragging, opt-in track tap, and committed onChangeEnd callback',
-              card: true,
+              stagePadding: const EdgeInsets.fromLTRB(
+                OrionSpacing.space20,
+                44.0,
+                OrionSpacing.space20,
+                OrionSpacing.space20,
+              ),
+              code: r'''
+OrionSlider(
+  value: _volume,
+  allowTrackTap: true,
+  showValueIndicator: OrionSliderValueIndicator.onDrag,
+  valueLabelBuilder: (double v) => '${(v * 100).round()}%',
+  semanticLabel: 'Volume',
+  onChanged: (double value) => setState(() => _volume = value),
+  onChangeEnd: (double value) => setState(() => _committedVolume = value),
+)''',
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
-                  const SizedBox(height: OrionSpacing.space16),
                   _sample(
                     value: _volume,
                     semanticLabel: 'Volume',
@@ -280,18 +338,37 @@ class _OrionSliderShowcaseScreenState extends State<OrionSliderShowcaseScreen> {
                 ],
               ),
             ),
-            const SizedBox(height: OrionSpacing.space20),
+            const SizedBox(height: OrionSpacing.space24),
 
-            // Range Slider Card
+            // Range Slider
             OrionShowcaseSection(
               title: 'Range Slider',
               subtitle:
                   'Dual-thumb OrionRangeSlider with minSpan separation, ticks, and detent haptics',
-              card: true,
+              stagePadding: const EdgeInsets.fromLTRB(
+                OrionSpacing.space20,
+                44.0,
+                OrionSpacing.space20,
+                OrionSpacing.space20,
+              ),
+              code: r'''
+OrionRangeSlider(
+  values: _priceRange,
+  min: 0,
+  max: 500,
+  step: 25,
+  minSpan: 50,
+  showTicks: true,
+  showValueIndicator: OrionSliderValueIndicator.onDrag,
+  valueLabelBuilder: (double v) => '\$${v.round()}',
+  semanticLabel: 'Price range',
+  onChanged: (RangeValues values) => setState(() => _priceRange = values),
+  onChangeEnd: (RangeValues values) =>
+      setState(() => _committedPriceRange = values),
+)''',
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
-                  const SizedBox(height: OrionSpacing.space16),
                   OrionRangeSlider(
                     values: _priceRange,
                     min: 0,
@@ -320,9 +397,9 @@ class _OrionSliderShowcaseScreenState extends State<OrionSliderShowcaseScreen> {
                 ],
               ),
             ),
-            const SizedBox(height: OrionSpacing.space20),
+            const SizedBox(height: OrionSpacing.space24),
 
-            // Stepped with Ticks Card
+            // Stepped with Ticks
             OrionShowcaseSection(
               title: 'Stepped with Ticks',
               subtitle:
@@ -331,7 +408,7 @@ class _OrionSliderShowcaseScreenState extends State<OrionSliderShowcaseScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
-                  const SizedBox(height: OrionSpacing.space16),
+                  const SizedBox(height: OrionSpacing.space24),
                   _sample(
                     value: _rating,
                     min: 0,
@@ -348,9 +425,9 @@ class _OrionSliderShowcaseScreenState extends State<OrionSliderShowcaseScreen> {
                 ],
               ),
             ),
-            const SizedBox(height: OrionSpacing.space20),
+            const SizedBox(height: OrionSpacing.space24),
 
-            // Driven from outside Card
+            // Driven from outside
             OrionShowcaseSection(
               title: 'Driven from Outside',
               subtitle:
@@ -366,7 +443,9 @@ class _OrionSliderShowcaseScreenState extends State<OrionSliderShowcaseScreen> {
                         setState(() => _driven = value),
                   ),
                   const SizedBox(height: OrionSpacing.space12),
-                  Row(
+                  Wrap(
+                    spacing: OrionSpacing.space8,
+                    runSpacing: OrionSpacing.space8,
                     children: <Widget>[
                       OrionButton(
                         variant: OrionButtonVariant.bordered,
@@ -376,7 +455,6 @@ class _OrionSliderShowcaseScreenState extends State<OrionSliderShowcaseScreen> {
                             : () => setState(() => _driven = 0),
                         child: const Text('0%'),
                       ),
-                      const SizedBox(width: OrionSpacing.space8),
                       OrionButton(
                         variant: OrionButtonVariant.bordered,
                         size: OrionButtonSize.small,
@@ -385,7 +463,6 @@ class _OrionSliderShowcaseScreenState extends State<OrionSliderShowcaseScreen> {
                             : () => setState(() => _driven = 0.5),
                         child: const Text('50%'),
                       ),
-                      const SizedBox(width: OrionSpacing.space8),
                       OrionButton(
                         variant: OrionButtonVariant.bordered,
                         size: OrionButtonSize.small,
@@ -399,9 +476,9 @@ class _OrionSliderShowcaseScreenState extends State<OrionSliderShowcaseScreen> {
                 ],
               ),
             ),
-            const SizedBox(height: OrionSpacing.space20),
+            const SizedBox(height: OrionSpacing.space24),
 
-            // Sizes Card
+            // Sizes
             OrionShowcaseSection(
               title: 'Sizes',
               subtitle:
@@ -428,9 +505,9 @@ class _OrionSliderShowcaseScreenState extends State<OrionSliderShowcaseScreen> {
                 ],
               ),
             ),
-            const SizedBox(height: OrionSpacing.space20),
+            const SizedBox(height: OrionSpacing.space24),
 
-            // Customization Card
+            // Customization
             OrionShowcaseSection(
               title: 'Customization',
               subtitle:
@@ -459,130 +536,6 @@ class _OrionSliderShowcaseScreenState extends State<OrionSliderShowcaseScreen> {
                 ],
               ),
             ),
-            const SizedBox(height: OrionSpacing.space20),
-
-            // Playground Card
-            OrionShowcaseSection(
-              title: 'Playground',
-              subtitle:
-                  'Switch single vs range mode, ticks, tooltips, and track tap with live code',
-              child: OrionShowcasePanel(
-                key: const ValueKey<String>('showcase-panel-playground'),
-                preview: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.fromLTRB(
-                        OrionSpacing.space16,
-                        OrionSpacing.space40,
-                        OrionSpacing.space16,
-                        OrionSpacing.space20,
-                      ),
-                      decoration: BoxDecoration(
-                        color: scheme.surfaceContainerLowest,
-                        borderRadius: BorderRadius.circular(
-                          OrionRadii.radius12,
-                        ),
-                        border: Border.all(
-                          color: scheme.outlineVariant,
-                          width: 1,
-                        ),
-                      ),
-                      child: _mode == _PlaygroundMode.single
-                          ? _sample(
-                              value: _playgroundValue,
-                              step: _playgroundStep,
-                              size: _playgroundSize,
-                              showTicks: _playgroundTicks,
-                              showValueIndicator: _playgroundIndicator,
-                              allowTrackTap: _playgroundTrackTap,
-                              valueLabelBuilder: (double v) =>
-                                  '${(v * 100).round()}%',
-                              semanticLabel: 'Value',
-                              onChanged: (double value) =>
-                                  setState(() => _playgroundValue = value),
-                            )
-                          : OrionRangeSlider(
-                              values: _playgroundRange,
-                              step: _playgroundStep,
-                              minSpan: _playgroundStep ?? 0.1,
-                              size: _playgroundSize,
-                              showTicks: _playgroundTicks,
-                              showValueIndicator: _playgroundIndicator,
-                              allowTrackTap: _playgroundTrackTap,
-                              valueLabelBuilder: (double v) =>
-                                  '${(v * 100).round()}%',
-                              semanticLabel: 'Range value',
-                              onChanged: _disabled
-                                  ? null
-                                  : (RangeValues values) => setState(
-                                      () => _playgroundRange = values,
-                                    ),
-                            ),
-                    ),
-                    const SizedBox(height: OrionSpacing.space20),
-                    OrionShowcaseChoice<_PlaygroundMode>(
-                      label: 'Mode',
-                      values: _PlaygroundMode.values,
-                      selected: _mode,
-                      labelOf: _modeLabel,
-                      onChanged: (_PlaygroundMode value) =>
-                          setState(() => _mode = value),
-                    ),
-                    const SizedBox(height: OrionSpacing.space12),
-                    OrionShowcaseChoice<double?>(
-                      label: 'Step',
-                      values: const <double?>[null, 0.25, 0.1],
-                      selected: _playgroundStep,
-                      labelOf: _stepLabel,
-                      onChanged: (double? value) =>
-                          setState(() => _playgroundStep = value),
-                    ),
-                    const SizedBox(height: OrionSpacing.space12),
-                    OrionShowcaseChoice<OrionSliderValueIndicator>(
-                      label: 'Tooltip',
-                      values: OrionSliderValueIndicator.values,
-                      selected: _playgroundIndicator,
-                      labelOf: _indicatorLabel,
-                      onChanged: (OrionSliderValueIndicator value) =>
-                          setState(() => _playgroundIndicator = value),
-                    ),
-                    const SizedBox(height: OrionSpacing.space12),
-                    OrionShowcaseChoice<OrionSliderSize>(
-                      label: 'Size',
-                      values: OrionSliderSize.values,
-                      selected: _playgroundSize,
-                      labelOf: _sizeLabel,
-                      onChanged: (OrionSliderSize value) =>
-                          setState(() => _playgroundSize = value),
-                    ),
-                    const SizedBox(height: OrionSpacing.space12),
-                    Row(
-                      children: <Widget>[
-                        Expanded(
-                          child: OrionShowcaseToggle(
-                            label: 'Show ticks',
-                            value: _playgroundTicks,
-                            onChanged: (bool value) =>
-                                setState(() => _playgroundTicks = value),
-                          ),
-                        ),
-                        Expanded(
-                          child: OrionShowcaseToggle(
-                            label: 'Track tap',
-                            value: _playgroundTrackTap,
-                            onChanged: (bool value) =>
-                                setState(() => _playgroundTrackTap = value),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-                code: _snippet,
-              ),
-            ),
           ],
         );
       },
@@ -604,16 +557,22 @@ class _Readout extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: <Widget>[
-          Text(
-            label,
-            style: theme.textTheme.bodyMedium?.copyWith(
-              fontWeight: FontWeight.w500,
+          Flexible(
+            child: Text(
+              label,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                fontWeight: FontWeight.w500,
+              ),
             ),
           ),
-          Text(
-            value,
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
+          const SizedBox(width: OrionSpacing.space12),
+          Flexible(
+            child: Text(
+              value,
+              textAlign: TextAlign.end,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
             ),
           ),
         ],

@@ -219,23 +219,37 @@ class OrionDocPrevNextFooter extends StatelessWidget {
           Row(
             children: <Widget>[
               if (prev != null)
-                OrionButton(
-                  key: const ValueKey<String>('doc-footer-prev'),
-                  label: OrionSiteNeighbors.labelFor(prev),
-                  variant: OrionButtonVariant.bordered,
-                  size: OrionButtonSize.small,
-                  leading: const Icon(Icons.arrow_back_rounded, size: 15),
-                  onPressed: () => onNavigate(prev),
+                Expanded(
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: OrionButton(
+                      key: const ValueKey<String>('doc-footer-prev'),
+                      label: OrionSiteNeighbors.labelFor(prev),
+                      variant: OrionButtonVariant.bordered,
+                      size: OrionButtonSize.small,
+                      leading: const Icon(Icons.arrow_back_rounded, size: 15),
+                      onPressed: () => onNavigate(prev),
+                    ),
+                  ),
                 ),
-              const Spacer(),
+              if (prev != null && next != null)
+                const SizedBox(width: OrionSpacing.space12),
               if (next != null)
-                OrionButton(
-                  key: const ValueKey<String>('doc-footer-next'),
-                  label: OrionSiteNeighbors.labelFor(next),
-                  variant: OrionButtonVariant.bordered,
-                  size: OrionButtonSize.small,
-                  trailing: const Icon(Icons.arrow_forward_rounded, size: 15),
-                  onPressed: () => onNavigate(next),
+                Expanded(
+                  child: Align(
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: OrionButton(
+                      key: const ValueKey<String>('doc-footer-next'),
+                      label: OrionSiteNeighbors.labelFor(next),
+                      variant: OrionButtonVariant.bordered,
+                      size: OrionButtonSize.small,
+                      trailing: const Icon(
+                        Icons.arrow_forward_rounded,
+                        size: 15,
+                      ),
+                      onPressed: () => onNavigate(next),
+                    ),
+                  ),
                 ),
             ],
           ),
@@ -836,8 +850,8 @@ final ThemeData appTheme = OrionTheme.apply(
 OrionButton(
   label: 'Delete workspace',
   style: OrionButtonStyle.from(
-    background: OrionColors.destructiveFill(scheme),
-    foreground: OrionColors.onDestructiveFill(scheme),
+    backgroundColor: OrionColors.destructiveFill(scheme),
+    foregroundColor: OrionColors.onDestructiveFill(scheme),
   ),
   onPressed: _deleteWorkspace,
 );''',

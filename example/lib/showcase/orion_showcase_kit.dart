@@ -14,13 +14,36 @@ class OrionShowcasePanel extends StatefulWidget {
     super.key,
     required this.preview,
     required this.code,
+    this.controls,
+    this.caption,
+    this.stagePadding,
+    this.minStageHeight = 148.0,
+    this.centerPreview = true,
   });
 
-  /// The live demo, shown first.
+  /// The live demo, shown first on the clean canvas stage.
   final Widget preview;
 
   /// The call the demo stands for, kept behind the Code tab.
   final String code;
+
+  /// Optional interactive control tray rendered directly beneath the stage,
+  /// separated by a hairline divider on `surfaceContainer`.
+  final Widget? controls;
+
+  /// Optional subtle helper caption shown beneath [preview] on the stage.
+  final String? caption;
+
+  /// Optional custom padding inside the preview stage.
+  final EdgeInsetsGeometry? stagePadding;
+
+  /// Minimum height of the preview stage so compact controls feel anchored.
+  /// Pass `0` for natural intrinsic height.
+  final double minStageHeight;
+
+  /// Whether to center [preview] within the stage. Set to `false` for
+  /// full-width or stacked layouts (e.g. accordions, text fields, calendars).
+  final bool centerPreview;
 
   @override
   State<OrionShowcasePanel> createState() => _OrionShowcasePanelState();
@@ -33,6 +56,34 @@ class _OrionShowcasePanelState extends State<OrionShowcasePanel> {
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
     final ColorScheme scheme = theme.colorScheme;
+    final bool hasControls = widget.controls != null;
+    const double outerRadius = OrionRadii.radius12;
+    const double innerRadius = outerRadius - 1.0;
+
+    final Widget stageBody = widget.caption == null
+        ? widget.preview
+        : Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: widget.centerPreview
+                ? CrossAxisAlignment.center
+                : CrossAxisAlignment.start,
+            children: <Widget>[
+              widget.preview,
+              const SizedBox(height: OrionSpacing.space12),
+              Text(
+                widget.caption!,
+                textAlign: widget.centerPreview
+                    ? TextAlign.center
+                    : TextAlign.start,
+                style: TextStyle(
+                  fontSize: 12,
+                  height: 1.4,
+                  color: scheme.onSurfaceVariant,
+                ),
+              ),
+            ],
+          );
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
@@ -60,13 +111,49 @@ class _OrionShowcasePanelState extends State<OrionShowcasePanel> {
         else
           Container(
             width: double.infinity,
-            padding: const EdgeInsets.all(OrionSpacing.space20),
             decoration: BoxDecoration(
               color: scheme.surfaceContainer,
-              borderRadius: BorderRadius.circular(OrionRadii.radius12),
+              borderRadius: BorderRadius.circular(outerRadius),
               border: Border.all(color: scheme.outlineVariant),
             ),
-            child: widget.preview,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                Container(
+                  width: double.infinity,
+                  constraints: widget.minStageHeight > 0
+                      ? BoxConstraints(minHeight: widget.minStageHeight)
+                      : null,
+                  alignment: widget.centerPreview
+                      ? Alignment.center
+                      : Alignment.topLeft,
+                  padding:
+                      widget.stagePadding ??
+                      const EdgeInsets.symmetric(
+                        horizontal: OrionSpacing.space24,
+                        vertical: OrionSpacing.space32,
+                      ),
+                  decoration: BoxDecoration(
+                    color: scheme.surface,
+                    borderRadius: BorderRadius.vertical(
+                      top: const Radius.circular(innerRadius),
+                      bottom: hasControls
+                          ? Radius.zero
+                          : const Radius.circular(innerRadius),
+                    ),
+                  ),
+                  child: stageBody,
+                ),
+                if (hasControls) ...<Widget>[
+                  Container(height: 1, color: scheme.outlineVariant),
+                  Padding(
+                    padding: const EdgeInsets.all(OrionSpacing.space20),
+                    child: widget.controls,
+                  ),
+                ],
+              ],
+            ),
           ),
       ],
     );
@@ -109,14 +196,58 @@ class _OrionShowcasePanelState extends State<OrionShowcasePanel> {
   }
 }
 
-/// A card of live controls, stacked so no control ever reflows.
-class OrionShowcaseControls extends StatelessWidget {
-  const OrionShowcaseControls({super.key, required this.children});
+/// A responsive horizontal bar of boolean toggles / compact flags that wraps
+/// cleanly on narrow mobile viewports and large text scales instead of cramping
+/// into fixed equal-width columns.
+class OrionShowcaseFlagBar extends StatelessWidget {
+  const OrionShowcaseFlagBar({super.key, required this.children});
 
   final List<Widget> children;
 
   @override
   Widget build(BuildContext context) {
+    return Wrap(
+      spacing: OrionSpacing.space24,
+      runSpacing: OrionSpacing.space12,
+      children: children,
+    );
+  }
+}
+
+/// A stacked column of live controls with consistent spacing.
+///
+/// Frameless by default so controls mounted inside
+/// [OrionShowcasePanel.controls] never create card-in-card double borders.
+class OrionShowcaseControls extends StatelessWidget {
+  const OrionShowcaseControls({
+    super.key,
+    required this.children,
+    this.framed = false,
+  });
+
+  final List<Widget> children;
+
+  /// Set to `true` only when rendered standalone outside an
+  /// [OrionShowcasePanel] controls tray.
+  final bool framed;
+
+  @override
+  Widget build(BuildContext context) {
+    final Column content = Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        for (int index = 0; index < children.length; index++) ...<Widget>[
+          if (index > 0) const SizedBox(height: OrionSpacing.space16),
+          children[index],
+        ],
+      ],
+    );
+
+    if (!framed) {
+      return content;
+    }
+
     final ColorScheme scheme = Theme.of(context).colorScheme;
     return Container(
       width: double.infinity,
@@ -126,15 +257,7 @@ class OrionShowcaseControls extends StatelessWidget {
         borderRadius: BorderRadius.circular(OrionRadii.radius12),
         border: Border.all(color: scheme.outlineVariant),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          for (int index = 0; index < children.length; index++) ...[
-            if (index > 0) const SizedBox(height: OrionSpacing.space16),
-            children[index],
-          ],
-        ],
-      ),
+      child: content,
     );
   }
 }

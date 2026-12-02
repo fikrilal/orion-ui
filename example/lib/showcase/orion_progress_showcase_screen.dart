@@ -88,72 +88,104 @@ class _OrionProgressShowcaseScreenState
   Widget build(BuildContext context) {
     return OrionThemedScaffold(
       title: 'Orion Progress',
-      builder: (context) {
+      description:
+          'Segmented, linear, and circular progress indicators with critically damped fills, smooth buffer animation, semantic tones, and reduced-motion fallbacks.',
+      builder: (BuildContext context) {
         final TextTheme textTheme = Theme.of(context).textTheme;
         final ColorScheme scheme = Theme.of(context).colorScheme;
-        final bool isDark = Theme.of(context).brightness == Brightness.dark;
         final int linearPercent = ((_linearValue ?? 0.0) * 100).round();
 
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Top Intro Header
-            Padding(
-              padding: const EdgeInsets.only(bottom: OrionSpacing.space20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: OrionSpacing.space8,
-                      vertical: OrionSpacing.space4,
+          children: <Widget>[
+            // Hero Playground
+            OrionShowcaseSection(
+              title: 'Playground',
+              subtitle:
+                  'Interactive segment count, value, and tone controls with live code generator',
+              child: OrionShowcasePanel(
+                key: const ValueKey<String>('showcase-panel-playground'),
+                centerPreview: false,
+                minStageHeight: 0,
+                stagePadding: const EdgeInsets.symmetric(
+                  horizontal: OrionSpacing.space24,
+                  vertical: OrionSpacing.space32,
+                ),
+                preview: OrionSegmentedProgress(
+                  count: _playgroundCount,
+                  value: _playgroundValue,
+                  tone: _tone,
+                ),
+                caption:
+                    '${_formatValue(_playgroundValue)} of $_playgroundCount segments · ${_toneLabel(_tone)}',
+                controls: OrionShowcaseControls(
+                  children: <Widget>[
+                    OrionShowcaseChoice<OrionProgressTone>(
+                      label: 'Tone',
+                      values: OrionProgressTone.values,
+                      selected: _tone,
+                      labelOf: _toneLabel,
+                      onChanged: (OrionProgressTone value) =>
+                          setState(() => _tone = value),
                     ),
-                    decoration: BoxDecoration(
-                      color: isDark
-                          ? scheme.onSurface.withValues(alpha: 0.10)
-                          : scheme.onSurface.withValues(alpha: 0.05),
-                      borderRadius: BorderRadius.circular(
-                        OrionRadii.radiusPill,
+                    OrionShowcaseLabeledRow(
+                      label: 'Count',
+                      labelWidth: 72,
+                      child: _Stepper(
+                        display: '$_playgroundCount',
+                        decrementLabel: 'Decrease count',
+                        incrementLabel: 'Increase count',
+                        onDecrement: _playgroundCount <= 1
+                            ? null
+                            : _decrementCount,
+                        onIncrement: _playgroundCount >= _maxPlaygroundCount
+                            ? null
+                            : _incrementCount,
                       ),
-                      border: Border.all(
-                        color: scheme.outlineVariant,
-                        width: 1,
+                    ),
+                    OrionShowcaseLabeledRow(
+                      label: 'Value',
+                      labelWidth: 72,
+                      child: _Stepper(
+                        display: _formatValue(_playgroundValue),
+                        decrementLabel: 'Decrease value',
+                        incrementLabel: 'Increase value',
+                        onDecrement: _playgroundValue <= 0
+                            ? null
+                            : _decrementValue,
+                        onIncrement: _playgroundValue >= _playgroundCount
+                            ? null
+                            : _incrementValue,
                       ),
                     ),
-                    child: Text(
-                      'INDICATOR • LINEAR • SEGMENTED • CIRCULAR',
-                      style: TextStyle(
-                        fontSize: 10,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 0.8,
-                        color: scheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: OrionSpacing.space8),
-                  Text(
-                    'Segmented, linear, and circular progress indicators with critically damped fills, smooth buffer animation, semantic tones, and reduced-motion fallbacks.',
-                    style: TextStyle(
-                      fontSize: 13.5,
-                      height: 1.4,
-                      color: scheme.onSurfaceVariant,
-                    ),
-                  ),
-                ],
+                  ],
+                ),
+                code: _snippet,
               ),
             ),
+            const SizedBox(height: OrionSpacing.space24),
 
-            // Interactive Linear & Circular Card
+            // Interactive Linear & Circular Section
             OrionShowcaseSection(
               title: 'Linear & Circular (Interactive)',
               subtitle:
                   'Live critically-damped fill and buffer springs with indeterminate toggle',
-              card: true,
+              code: '''OrionCircularProgress(
+  value: progress,
+  size: 56,
+  strokeWidth: 4.5,
+  child: Text('\${(progress * 100).round()}%'),
+);
+OrionLinearProgress(
+  value: progress,
+  bufferedValue: buffered,
+  style: OrionProgressStyle.from(height: 6),
+);''',
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
+                children: <Widget>[
                   Row(
-                    children: [
+                    children: <Widget>[
                       OrionCircularProgress(
                         value: _linearValue,
                         tone: _linearValue == 1.0
@@ -187,20 +219,24 @@ class _OrionProgressShowcaseScreenState
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
+                          children: <Widget>[
                             Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Text(
-                                  _linearValue == null
-                                      ? 'Preparing upload…'
-                                      : _linearValue == 1.0
-                                      ? 'Upload complete'
-                                      : 'Uploading assets',
-                                  style: textTheme.labelMedium?.copyWith(
-                                    color: scheme.onSurface,
+                              children: <Widget>[
+                                Expanded(
+                                  child: Text(
+                                    _linearValue == null
+                                        ? 'Preparing upload…'
+                                        : _linearValue == 1.0
+                                        ? 'Upload complete'
+                                        : 'Uploading assets',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: textTheme.labelMedium?.copyWith(
+                                      color: scheme.onSurface,
+                                    ),
                                   ),
                                 ),
+                                const SizedBox(width: OrionSpacing.space8),
                                 Text(
                                   _linearValue == null
                                       ? '—'
@@ -232,7 +268,7 @@ class _OrionProgressShowcaseScreenState
                   Wrap(
                     spacing: OrionSpacing.space8,
                     runSpacing: OrionSpacing.space8,
-                    children: [
+                    children: <Widget>[
                       OrionButton(
                         size: OrionButtonSize.small,
                         onPressed: _advanceLinear,
@@ -270,38 +306,48 @@ class _OrionProgressShowcaseScreenState
                 ],
               ),
             ),
-            const SizedBox(height: OrionSpacing.space20),
+            const SizedBox(height: OrionSpacing.space24),
 
-            // Circular Spinners & Tones Card
+            // Circular Spinners & Tones Section
             OrionShowcaseSection(
               title: 'Circular & Semantic Tones',
               subtitle:
                   'Determinate rings, C1-smooth indeterminate spinners, and status tones',
-              card: true,
+              code: '''const OrionCircularProgress(size: 24, strokeWidth: 3)
+const OrionCircularProgress(value: 1.0, tone: OrionProgressTone.success)
+const OrionLinearProgress(value: 0.85, tone: OrionProgressTone.success)
+const OrionLinearProgress(value: 0.55, tone: OrionProgressTone.warning)
+const OrionLinearProgress(value: 0.30, tone: OrionProgressTone.error)''',
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceAround,
-                    children: const [
-                      OrionCircularProgress(size: 24, strokeWidth: 3),
-                      OrionCircularProgress(
-                        value: 0.72,
-                        tone: OrionProgressTone.primary,
-                      ),
-                      OrionCircularProgress(
-                        value: 1.0,
-                        tone: OrionProgressTone.success,
-                      ),
-                      OrionCircularProgress(
-                        value: 0.65,
-                        tone: OrionProgressTone.warning,
-                      ),
-                      OrionCircularProgress(
-                        value: 0.35,
-                        tone: OrionProgressTone.error,
-                      ),
-                    ],
+                children: <Widget>[
+                  const SizedBox(
+                    width: double.infinity,
+                    child: Wrap(
+                      alignment: WrapAlignment.spaceAround,
+                      spacing: OrionSpacing.space16,
+                      runSpacing: OrionSpacing.space12,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: <Widget>[
+                        OrionCircularProgress(size: 24, strokeWidth: 3),
+                        OrionCircularProgress(
+                          value: 0.72,
+                          tone: OrionProgressTone.primary,
+                        ),
+                        OrionCircularProgress(
+                          value: 1.0,
+                          tone: OrionProgressTone.success,
+                        ),
+                        OrionCircularProgress(
+                          value: 0.65,
+                          tone: OrionProgressTone.warning,
+                        ),
+                        OrionCircularProgress(
+                          value: 0.35,
+                          tone: OrionProgressTone.error,
+                        ),
+                      ],
+                    ),
                   ),
                   const SizedBox(height: OrionSpacing.space20),
                   const OrionLinearProgress(
@@ -321,7 +367,7 @@ class _OrionProgressShowcaseScreenState
                 ],
               ),
             ),
-            const SizedBox(height: OrionSpacing.space20),
+            const SizedBox(height: OrionSpacing.space24),
 
             // Steps Card
             OrionShowcaseSection(
@@ -331,11 +377,13 @@ class _OrionProgressShowcaseScreenState
               card: true,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
+                children: <Widget>[
                   OrionSegmentedProgress(count: 4, value: _step.toDouble()),
                   const SizedBox(height: OrionSpacing.space16),
-                  Row(
-                    children: [
+                  Wrap(
+                    spacing: OrionSpacing.space8,
+                    runSpacing: OrionSpacing.space8,
+                    children: <Widget>[
                       OrionButton(
                         size: OrionButtonSize.small,
                         onPressed: _step >= 4
@@ -343,7 +391,6 @@ class _OrionProgressShowcaseScreenState
                             : () => setState(() => _step += 1),
                         child: const Text('Next'),
                       ),
-                      const SizedBox(width: OrionSpacing.space8),
                       OrionButton(
                         size: OrionButtonSize.small,
                         variant: OrionButtonVariant.flat,
@@ -357,96 +404,26 @@ class _OrionProgressShowcaseScreenState
                 ],
               ),
             ),
-            const SizedBox(height: OrionSpacing.space20),
+            const SizedBox(height: OrionSpacing.space24),
 
-            // Partial & Indeterminate Card
+            // Partial & Indeterminate Section
             OrionShowcaseSection(
               title: 'Partial & Indeterminate',
               subtitle:
                   'Fractional segmented progress and pill-capped indeterminate linear sweep',
-              card: true,
+              code: '''const OrionSegmentedProgress(count: 5, value: 2.5);
+OrionLinearProgress(
+  style: OrionProgressStyle.from(height: 6),
+);''',
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
+                children: <Widget>[
                   const OrionSegmentedProgress(count: 5, value: 2.5),
                   const SizedBox(height: OrionSpacing.space16),
                   OrionLinearProgress(
                     style: OrionProgressStyle.from(height: 6),
                   ),
                 ],
-              ),
-            ),
-            const SizedBox(height: OrionSpacing.space20),
-
-            // Playground Card
-            OrionShowcaseSection(
-              title: 'Playground',
-              subtitle:
-                  'Interactive segment count, value, and tone controls with live code generator',
-              child: OrionShowcasePanel(
-                key: const ValueKey<String>('showcase-panel-playground'),
-                preview: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.all(OrionSpacing.space24),
-                      decoration: BoxDecoration(
-                        color: scheme.surfaceContainerLowest,
-                        borderRadius: BorderRadius.circular(
-                          OrionRadii.radius12,
-                        ),
-                        border: Border.all(color: scheme.outlineVariant),
-                      ),
-                      child: OrionSegmentedProgress(
-                        count: _playgroundCount,
-                        value: _playgroundValue,
-                        tone: _tone,
-                      ),
-                    ),
-                    const SizedBox(height: OrionSpacing.space20),
-
-                    OrionShowcaseChoice<OrionProgressTone>(
-                      label: 'Tone',
-                      values: OrionProgressTone.values,
-                      selected: _tone,
-                      labelOf: _toneLabel,
-                      onChanged: (value) => setState(() => _tone = value),
-                    ),
-                    const SizedBox(height: OrionSpacing.space16),
-
-                    OrionShowcaseLabeledRow(
-                      label: 'Count',
-                      child: _Stepper(
-                        display: '$_playgroundCount',
-                        decrementLabel: 'Decrease count',
-                        incrementLabel: 'Increase count',
-                        onDecrement: _playgroundCount <= 1
-                            ? null
-                            : _decrementCount,
-                        onIncrement: _playgroundCount >= _maxPlaygroundCount
-                            ? null
-                            : _incrementCount,
-                      ),
-                    ),
-                    const SizedBox(height: OrionSpacing.space12),
-                    OrionShowcaseLabeledRow(
-                      label: 'Value',
-                      child: _Stepper(
-                        display: _formatValue(_playgroundValue),
-                        decrementLabel: 'Decrease value',
-                        incrementLabel: 'Increase value',
-                        onDecrement: _playgroundValue <= 0
-                            ? null
-                            : _decrementValue,
-                        onIncrement: _playgroundValue >= _playgroundCount
-                            ? null
-                            : _incrementValue,
-                      ),
-                    ),
-                  ],
-                ),
-                code: _snippet,
               ),
             ),
           ],

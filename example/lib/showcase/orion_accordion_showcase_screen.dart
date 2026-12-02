@@ -18,11 +18,9 @@ enum _AccordionSkin { standard, roomy, accent }
 
 /// Playground for [OrionAccordion].
 ///
-/// The `Disabled` flag at the top drives every row, the sections below are the
-/// reference matrices - a single controlled row, a composed list that keeps one
-/// row open, and a supplied trailing slot - and the playground last drives its
-/// own row's expanded state and trailing widget, generating the call it stands
-/// for behind the Code tab.
+/// The hero playground at the top drives a live disclosure row and the shared
+/// `Disabled` flag across every section below: a single controlled row, an
+/// exclusive FAQ group, a custom trailing slot, and instance-level styling.
 class OrionAccordionShowcaseScreen extends StatefulWidget {
   const OrionAccordionShowcaseScreen({super.key});
 
@@ -111,150 +109,69 @@ class _OrionAccordionShowcaseScreenState
   Widget build(BuildContext context) {
     return OrionThemedScaffold(
       title: 'Orion Accordion',
-      builder: (context) {
-        final ThemeData theme = Theme.of(context);
-        final ColorScheme scheme = theme.colorScheme;
-        final bool isDark = theme.brightness == Brightness.dark;
+      description:
+          'Controlled disclosure row. One spring drives the clip extent and chevron together with aligned insets and calm micro-press physics.',
+      builder: (BuildContext context) {
+        final ColorScheme scheme = Theme.of(context).colorScheme;
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Top Intro Header
-            Padding(
-              padding: const EdgeInsets.only(bottom: OrionSpacing.space20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: OrionSpacing.space8,
-                      vertical: OrionSpacing.space4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: isDark
-                          ? scheme.onSurface.withValues(alpha: 0.10)
-                          : scheme.onSurface.withValues(alpha: 0.05),
-                      borderRadius: BorderRadius.circular(
-                        OrionRadii.radiusPill,
-                      ),
-                      border: Border.all(
-                        color: scheme.outlineVariant,
-                        width: 1,
-                      ),
-                    ),
-                    child: Text(
-                      'DISCLOSURE • ASYMMETRIC SPRINGS',
-                      style: TextStyle(
-                        fontSize: 10,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 0.8,
-                        color: scheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: OrionSpacing.space8),
-                  Text(
-                    'Controlled disclosure row. One spring drives the clip extent and chevron together with aligned insets and calm micro-press physics.',
-                    style: TextStyle(
-                      fontSize: 13.5,
-                      height: 1.4,
-                      color: scheme.onSurfaceVariant,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-
-            // Hero Playground (at the top)
+          children: <Widget>[
+            // Hero Playground
             OrionShowcaseSection(
               title: 'Playground',
               subtitle:
                   'Live interactive specimen with configurable states, trailing slot, and code generator',
               child: OrionShowcasePanel(
                 key: const ValueKey<String>('showcase-panel-playground'),
-                preview: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // Canvas Stage
-                    Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.all(OrionSpacing.space16),
-                      decoration: BoxDecoration(
-                        color: scheme.surfaceContainerLowest,
-                        borderRadius: BorderRadius.circular(
-                          OrionRadii.radius12,
-                        ),
-                        border: Border.all(
-                          color: scheme.outlineVariant,
-                          width: 1,
-                        ),
-                      ),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          _sample(
-                            title: 'Advanced options',
-                            expanded: _playgroundExpanded,
-                            onExpandedChanged: (bool value) =>
-                                setState(() => _playgroundExpanded = value),
-                            trailing: _trailing == _AccordionTrailing.tune
-                                ? const Icon(Icons.tune)
-                                : null,
-                            child: Text(
-                              'Delivery window: 09:00 - 12:00. Special handling instructions are noted on the parcel.',
-                              style: TextStyle(
-                                color: scheme.onSurfaceVariant,
-                                height: 1.4,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: OrionSpacing.space12),
-                          Text(
-                            'Tap header to toggle disclosure with subtle press wash & crisp spring',
-                            style: TextStyle(
-                              fontSize: 11.5,
-                              color: scheme.onSurfaceVariant.withValues(
-                                alpha: 0.7,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
+                centerPreview: false,
+                minStageHeight: 0,
+                stagePadding: const EdgeInsets.all(OrionSpacing.space20),
+                preview: _sample(
+                  title: 'Advanced options',
+                  expanded: _playgroundExpanded,
+                  onExpandedChanged: (bool value) =>
+                      setState(() => _playgroundExpanded = value),
+                  trailing: _trailing == _AccordionTrailing.tune
+                      ? const Icon(Icons.tune)
+                      : null,
+                  child: Text(
+                    'Delivery window: 09:00 - 12:00. Special handling instructions are noted on the parcel.',
+                    style: TextStyle(
+                      color: scheme.onSurfaceVariant,
+                      height: 1.4,
                     ),
-                    const SizedBox(height: OrionSpacing.space20),
-
-                    // Controls
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Expanded(
-                          child: OrionShowcaseToggle(
-                            label: 'Disabled',
-                            value: _disabled,
-                            onChanged: (value) =>
-                                setState(() => _disabled = value),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: OrionSpacing.space16),
-
+                  ),
+                ),
+                caption:
+                    'Tap header to toggle disclosure with subtle press wash & crisp spring',
+                controls: OrionShowcaseControls(
+                  children: <Widget>[
                     OrionShowcaseChoice<bool>(
                       label: 'State',
                       values: const <bool>[false, true],
                       selected: _playgroundExpanded,
                       labelOf: (bool expanded) =>
                           expanded ? 'Expanded' : 'Collapsed',
-                      onChanged: (value) =>
+                      onChanged: (bool value) =>
                           setState(() => _playgroundExpanded = value),
                     ),
-                    const SizedBox(height: OrionSpacing.space16),
-
                     OrionShowcaseChoice<_AccordionTrailing>(
                       label: 'Trailing',
                       values: _AccordionTrailing.values,
                       selected: _trailing,
                       labelOf: _trailingLabel,
-                      onChanged: (value) => setState(() => _trailing = value),
+                      onChanged: (_AccordionTrailing value) =>
+                          setState(() => _trailing = value),
+                    ),
+                    OrionShowcaseFlagBar(
+                      children: <Widget>[
+                        OrionShowcaseToggle(
+                          label: 'Disabled',
+                          value: _disabled,
+                          onChanged: (bool value) =>
+                              setState(() => _disabled = value),
+                        ),
+                      ],
                     ),
                   ],
                 ),
@@ -263,12 +180,17 @@ class _OrionAccordionShowcaseScreenState
             ),
             const SizedBox(height: OrionSpacing.space24),
 
-            // Single Accordion Card
+            // Single Accordion
             OrionShowcaseSection(
               title: 'Single',
               subtitle:
                   'Independent disclosure row with aligned header and body copy',
-              card: true,
+              code: '''OrionAccordion(
+  title: 'Delivery details',
+  expanded: _expanded,
+  onExpandedChanged: (bool open) => setState(() => _expanded = open),
+  child: const Text('Left with the concierge, signed for at 09:40.'),
+);''',
               child: _sample(
                 title: 'Delivery details',
                 expanded: _single,
@@ -281,17 +203,30 @@ class _OrionAccordionShowcaseScreenState
                 ),
               ),
             ),
-            const SizedBox(height: OrionSpacing.space20),
+            const SizedBox(height: OrionSpacing.space24),
 
-            // One Open at a Time Card
+            // One Open at a Time
             OrionShowcaseSection(
               title: 'One open at a time',
               subtitle:
                   'Composed group where expanding one item cleanly collapses the previous',
-              card: true,
+              code: '''Column(
+  children: [
+    for (int i = 0; i < items.length; i++) ...[
+      OrionAccordion(
+        title: items[i].question,
+        expanded: _openIndex == i,
+        onExpandedChanged: (bool open) =>
+            setState(() => _openIndex = open ? i : null),
+        child: Text(items[i].answer),
+      ),
+      if (i < items.length - 1) const Divider(height: 1),
+    ],
+  ],
+);''',
               child: Column(
                 children: <Widget>[
-                  for (var index = 0; index < _faq.length; index++) ...[
+                  for (int index = 0; index < _faq.length; index++) ...<Widget>[
                     _sample(
                       title: _faq[index].question,
                       expanded: _open == index,
@@ -315,14 +250,20 @@ class _OrionAccordionShowcaseScreenState
                 ],
               ),
             ),
-            const SizedBox(height: OrionSpacing.space20),
+            const SizedBox(height: OrionSpacing.space24),
 
-            // Custom Trailing Card
+            // Custom Trailing
             OrionShowcaseSection(
               title: 'Custom trailing',
               subtitle:
                   'Supplied trailing slot replacing the default rotating chevron',
-              card: true,
+              code: '''OrionAccordion(
+  header: const Text('Notification rules'),
+  trailing: const Icon(Icons.tune),
+  expanded: _open,
+  onExpandedChanged: (bool value) => setState(() => _open = value),
+  child: const Text('A supplied trailing slot replaces the chevron.'),
+);''',
               child: _sample(
                 header: const Text(
                   'Notification rules',
@@ -339,7 +280,7 @@ class _OrionAccordionShowcaseScreenState
                 ),
               ),
             ),
-            const SizedBox(height: OrionSpacing.space20),
+            const SizedBox(height: OrionSpacing.space24),
 
             // Customization Card
             OrionShowcaseSection(
@@ -349,13 +290,14 @@ class _OrionAccordionShowcaseScreenState
               card: true,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
+                children: <Widget>[
                   OrionShowcaseChoice<_AccordionSkin>(
                     label: 'Skin',
                     values: _AccordionSkin.values,
                     selected: _skin,
                     labelOf: _skinLabel,
-                    onChanged: (value) => setState(() => _skin = value),
+                    onChanged: (_AccordionSkin value) =>
+                        setState(() => _skin = value),
                   ),
                   const SizedBox(height: OrionSpacing.space16),
                   _sample(
@@ -364,7 +306,7 @@ class _OrionAccordionShowcaseScreenState
                       style: TextStyle(fontWeight: FontWeight.w600),
                     ),
                     expanded: _skinned,
-                    style: _skinStyle(theme.colorScheme),
+                    style: _skinStyle(scheme),
                     onExpandedChanged: (bool value) =>
                         setState(() => _skinned = value),
                     child: Text(

@@ -124,176 +124,137 @@ class _OrionTextFieldShowcaseScreenState
   Widget build(BuildContext context) {
     return OrionThemedScaffold(
       title: 'Orion Text Field',
+      description:
+          'Refined 13 / 14 / 15 pt input typography with full-box caret hit-testing, critically damped hairline focus, synchronized FormField reset/validate, animated clear actions, and crash-safe multiline support.',
       builder: (BuildContext context) {
-        final ThemeData theme = Theme.of(context);
-        final ColorScheme scheme = theme.colorScheme;
-        final bool isDark = theme.brightness == Brightness.dark;
+        final ColorScheme scheme = Theme.of(context).colorScheme;
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            // Top Intro Header
-            Padding(
-              padding: const EdgeInsets.only(bottom: OrionSpacing.space20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: OrionSpacing.space8,
-                      vertical: OrionSpacing.space4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: isDark
-                          ? scheme.onSurface.withValues(alpha: 0.10)
-                          : scheme.onSurface.withValues(alpha: 0.05),
-                      borderRadius: BorderRadius.circular(
-                        OrionRadii.radiusPill,
-                      ),
-                      border: Border.all(
-                        color: scheme.outlineVariant,
-                        width: 1,
-                      ),
-                    ),
-                    child: Text(
-                      'INPUT • FORM-SYNCED TEXT FIELD',
-                      style: TextStyle(
-                        fontSize: 10,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 0.8,
-                        color: scheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: OrionSpacing.space8),
-                  Text(
-                    'Refined 13 / 14 / 15 pt input typography with full-box '
-                    'caret hit-testing, critically damped hairline focus, '
-                    'synchronized FormField reset/validate, animated clear '
-                    'actions, and crash-safe multiline support.',
-                    style: TextStyle(
-                      fontSize: 13.5,
-                      height: 1.4,
-                      color: scheme.onSurfaceVariant,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-
-            // Interactive Playground
+            // Hero Playground
             OrionShowcaseSection(
-              title: 'Interactive Playground',
+              title: 'Playground',
               subtitle:
                   'Test variants, sizes, semantic presets, clear button, and validation states',
               child: OrionShowcasePanel(
                 key: const ValueKey<String>('showcase-panel-playground'),
-                code: _snippet,
-                preview: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                centerPreview: false,
+                preview: OrionTextField(
+                  controller: _playgroundController,
+                  variant: _variant,
+                  size: _size,
+                  type: _type,
+                  label: _typeLabel(_type),
+                  hint: _hintForType(_type),
+                  helper: 'Tap the label or anywhere inside to focus.',
+                  error: _error ? 'Please enter a valid value' : null,
+                  prefix: _prefixForType(_type),
+                  showClearButton: _clearable,
+                  required: _required,
+                  enabled: !_disabled,
+                  reserveCaption: true,
+                ),
+                controls: OrionShowcaseControls(
                   children: <Widget>[
-                    OrionTextField(
-                      controller: _playgroundController,
-                      variant: _variant,
-                      size: _size,
-                      type: _type,
-                      label: _typeLabel(_type),
-                      hint: _hintForType(_type),
-                      helper: 'Tap the label or anywhere inside to focus.',
-                      error: _error ? 'Please enter a valid value' : null,
-                      prefix: _prefixForType(_type),
-                      showClearButton: _clearable,
-                      required: _required,
-                      enabled: !_disabled,
-                      reserveCaption: true,
+                    OrionShowcaseChoice<OrionTextFieldVariant>(
+                      label: 'Variant',
+                      values: OrionTextFieldVariant.values,
+                      selected: _variant,
+                      labelOf: _variantLabel,
+                      onChanged: (OrionTextFieldVariant v) =>
+                          setState(() => _variant = v),
                     ),
-                    const SizedBox(height: OrionSpacing.space16),
-                    OrionShowcaseControls(
+                    OrionShowcaseChoice<OrionTextFieldSize>(
+                      label: 'Size',
+                      values: OrionTextFieldSize.values,
+                      selected: _size,
+                      labelOf: _sizeLabel,
+                      onChanged: (OrionTextFieldSize s) =>
+                          setState(() => _size = s),
+                    ),
+                    OrionShowcaseChoice<OrionTextFieldType>(
+                      label: 'Type',
+                      values: OrionTextFieldType.values,
+                      selected: _type,
+                      labelOf: _typeLabel,
+                      onChanged: (OrionTextFieldType t) =>
+                          setState(() => _type = t),
+                    ),
+                    OrionShowcaseFlagBar(
                       children: <Widget>[
-                        OrionShowcaseChoice<OrionTextFieldVariant>(
-                          label: 'Variant',
-                          values: OrionTextFieldVariant.values,
-                          selected: _variant,
-                          labelOf: _variantLabel,
-                          onChanged: (OrionTextFieldVariant v) =>
-                              setState(() => _variant = v),
+                        OrionShowcaseToggle(
+                          label: 'Clearable',
+                          value: _clearable,
+                          onChanged: (bool v) => setState(() => _clearable = v),
                         ),
-                        OrionShowcaseChoice<OrionTextFieldSize>(
-                          label: 'Size',
-                          values: OrionTextFieldSize.values,
-                          selected: _size,
-                          labelOf: _sizeLabel,
-                          onChanged: (OrionTextFieldSize s) =>
-                              setState(() => _size = s),
+                        OrionShowcaseToggle(
+                          label: 'Required',
+                          value: _required,
+                          onChanged: (bool v) => setState(() => _required = v),
                         ),
-                        OrionShowcaseChoice<OrionTextFieldType>(
-                          label: 'Type',
-                          values: OrionTextFieldType.values,
-                          selected: _type,
-                          labelOf: _typeLabel,
-                          onChanged: (OrionTextFieldType t) =>
-                              setState(() => _type = t),
+                        OrionShowcaseToggle(
+                          label: 'Error',
+                          value: _error,
+                          onChanged: (bool v) => setState(() => _error = v),
                         ),
-                        Wrap(
-                          spacing: OrionSpacing.space20,
-                          runSpacing: OrionSpacing.space12,
-                          children: <Widget>[
-                            OrionShowcaseToggle(
-                              label: 'Clearable',
-                              value: _clearable,
-                              onChanged: (bool v) =>
-                                  setState(() => _clearable = v),
-                            ),
-                            OrionShowcaseToggle(
-                              label: 'Required',
-                              value: _required,
-                              onChanged: (bool v) =>
-                                  setState(() => _required = v),
-                            ),
-                            OrionShowcaseToggle(
-                              label: 'Error',
-                              value: _error,
-                              onChanged: (bool v) => setState(() => _error = v),
-                            ),
-                            OrionShowcaseToggle(
-                              label: 'Disabled',
-                              value: _disabled,
-                              onChanged: (bool v) =>
-                                  setState(() => _disabled = v),
-                            ),
-                          ],
+                        OrionShowcaseToggle(
+                          label: 'Disabled',
+                          value: _disabled,
+                          onChanged: (bool v) => setState(() => _disabled = v),
                         ),
                       ],
                     ),
                   ],
                 ),
+                code: _snippet,
               ),
             ),
-            const SizedBox(height: OrionSpacing.space20),
+            const SizedBox(height: OrionSpacing.space24),
 
-            // Variants & Sizes Card
+            // Variants & Sizes
             OrionShowcaseSection(
               title: 'Variants & Sizes',
               subtitle:
                   'Small (40 pt / 13 pt), Medium (48 pt / 14 pt), and Large (56 pt / 15 pt)',
-              card: true,
-              child: Column(
+              code: r'''
+const OrionTextField(
+  variant: OrionTextFieldVariant.outline,
+  size: OrionTextFieldSize.small,
+  label: 'Outline • Small',
+  hint: 'Compact 40 pt field',
+);
+
+const OrionTextField(
+  variant: OrionTextFieldVariant.filled,
+  size: OrionTextFieldSize.medium,
+  label: 'Filled • Medium',
+  hint: 'Standard 48 pt filled field',
+);
+
+const OrionTextField(
+  variant: OrionTextFieldVariant.underline,
+  size: OrionTextFieldSize.large,
+  label: 'Underline • Large',
+  hint: 'Generous 56 pt underline field',
+);''',
+              child: const Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
-                  const OrionTextField(
+                  OrionTextField(
                     variant: OrionTextFieldVariant.outline,
                     size: OrionTextFieldSize.small,
                     label: 'Outline • Small',
                     hint: 'Compact 40 pt field',
                   ),
-                  const SizedBox(height: OrionSpacing.space12),
-                  const OrionTextField(
+                  SizedBox(height: OrionSpacing.space12),
+                  OrionTextField(
                     variant: OrionTextFieldVariant.filled,
                     size: OrionTextFieldSize.medium,
                     label: 'Filled • Medium',
                     hint: 'Standard 48 pt filled field',
                   ),
-                  const SizedBox(height: OrionSpacing.space12),
-                  const OrionTextField(
+                  SizedBox(height: OrionSpacing.space12),
+                  OrionTextField(
                     variant: OrionTextFieldVariant.underline,
                     size: OrionTextFieldSize.large,
                     label: 'Underline • Large',
@@ -302,14 +263,40 @@ class _OrionTextFieldShowcaseScreenState
                 ],
               ),
             ),
-            const SizedBox(height: OrionSpacing.space20),
+            const SizedBox(height: OrionSpacing.space24),
 
-            // Live Form Validation & Sync Card
+            // Live Form Validation & Sync
             OrionShowcaseSection(
               title: 'Form Validation & Controller Sync',
               subtitle:
                   'Validates programmatic prefills, supports decimal numbers, and resets both controller and errors',
-              card: true,
+              code: r'''
+Form(
+  key: _formKey,
+  child: Column(
+    children: [
+      OrionTextField(
+        controller: _emailController,
+        type: OrionTextFieldType.email,
+        label: 'Work email',
+        hint: 'ada@orion.dev',
+        required: true,
+        showClearButton: true,
+        reserveCaption: true,
+        validator: (String? value) {
+          final String v = (value ?? '').trim();
+          if (v.isEmpty) return 'Email is required';
+          if (!v.contains('@')) return 'Enter a valid email';
+          return null;
+        },
+      ),
+      OrionButton(
+        label: 'Validate',
+        onPressed: () => _formKey.currentState?.validate(),
+      ),
+    ],
+  ),
+)''',
               child: Form(
                 key: _formKey,
                 child: Column(
@@ -419,9 +406,9 @@ class _OrionTextFieldShowcaseScreenState
                 ),
               ),
             ),
-            const SizedBox(height: OrionSpacing.space20),
+            const SizedBox(height: OrionSpacing.space24),
 
-            // Common Input Patterns Card
+            // Common Input Patterns
             OrionShowcaseSection(
               title: 'Input Patterns',
               subtitle:

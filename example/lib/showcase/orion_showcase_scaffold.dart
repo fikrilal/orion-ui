@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:orion_ui/orion_ui.dart';
 
+import 'package:orion_ui_example/showcase/orion_showcase_kit.dart';
 import 'package:orion_ui_example/showcase/orion_showcase_screen.dart';
 import 'package:orion_ui_example/site/orion_docs_pages.dart';
 import 'package:orion_ui_example/site/orion_site_route.dart';
@@ -391,10 +392,15 @@ class OrionThemedScaffold extends StatefulWidget {
   const OrionThemedScaffold({
     super.key,
     required this.title,
+    this.description,
     required this.builder,
   });
 
   final String title;
+
+  /// Editorial lead copy rendered beneath the H1 in the unified site shell.
+  /// Falls back to the active [OrionShowcaseEntry.subtitle] when omitted.
+  final String? description;
   final WidgetBuilder builder;
 
   @override
@@ -457,10 +463,12 @@ class _OrionThemedScaffoldState extends State<OrionThemedScaffold> {
                             onNavigate(const OrionSiteRoute.componentsIndex()),
                         categoryLabel: activeEntry?.category.label,
                         title: cleanTitle,
+                        description:
+                            widget.description ?? activeEntry?.subtitle,
                         currentRoute: activeRoute,
                         onNavigate: onNavigate,
                       ),
-                      const SizedBox(height: OrionSpacing.space20),
+                      const SizedBox(height: OrionSpacing.space24),
                     ],
                     widget.builder(innerContext),
                     if (activeRoute != null && onNavigate != null)
@@ -544,12 +552,26 @@ class OrionShowcaseSection extends StatelessWidget {
     required this.title,
     this.subtitle,
     this.card = false,
+    this.code,
+    this.centerPreview = false,
+    this.stagePadding,
     required this.child,
   });
 
   final String title;
   final String? subtitle;
   final bool card;
+
+  /// When provided, wraps [child] in a clean `Preview | Code`
+  /// [OrionShowcasePanel] instead of a static card.
+  final String? code;
+
+  /// Controls stage alignment when [code] is provided.
+  final bool centerPreview;
+
+  /// Optional custom padding inside the preview stage when [code] is provided.
+  final EdgeInsetsGeometry? stagePadding;
+
   final Widget child;
 
   @override
@@ -583,24 +605,37 @@ class OrionShowcaseSection extends StatelessWidget {
       ],
     );
 
+    final Widget body;
+    if (code != null) {
+      body = OrionShowcasePanel(
+        preview: child,
+        code: code!,
+        centerPreview: centerPreview,
+        minStageHeight: 0,
+        stagePadding:
+            stagePadding ?? const EdgeInsets.all(OrionSpacing.space20),
+      );
+    } else if (card) {
+      body = Container(
+        width: double.infinity,
+        decoration: BoxDecoration(
+          color: scheme.surfaceContainer,
+          borderRadius: BorderRadius.circular(OrionRadii.radius12),
+          border: Border.all(color: scheme.outlineVariant, width: 1),
+        ),
+        padding: const EdgeInsets.all(OrionSpacing.space20),
+        child: child,
+      );
+    } else {
+      body = child;
+    }
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
         header,
         const SizedBox(height: OrionSpacing.space12),
-        if (card)
-          Container(
-            width: double.infinity,
-            decoration: BoxDecoration(
-              color: scheme.surfaceContainer,
-              borderRadius: BorderRadius.circular(OrionRadii.radius12),
-              border: Border.all(color: scheme.outlineVariant, width: 1),
-            ),
-            padding: const EdgeInsets.all(OrionSpacing.space20),
-            child: child,
-          )
-        else
-          child,
+        body,
       ],
     );
   }

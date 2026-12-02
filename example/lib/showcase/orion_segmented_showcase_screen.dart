@@ -5,10 +5,10 @@ import 'package:orion_ui/orion_ui.dart';
 
 /// Playground for [OrionSegmentedControl].
 ///
-/// The `Disabled` flag in the top controls card gates every sample; the
-/// sections below showcase drag-to-scrub, size steps, intrinsic width &
-/// icon-only toolbars, animated badges, per-segment disabled options,
-/// state-aware skins, and an interactive playground with live code output.
+/// The hero Playground hosts size, width, icon, badge, and shared `Disabled`
+/// controls with live code output; the sections below showcase drag-to-scrub,
+/// size steps, intrinsic width & icon-only toolbars, animated badges,
+/// per-segment disabled options, and state-aware skins.
 class OrionSegmentedShowcaseScreen extends StatefulWidget {
   const OrionSegmentedShowcaseScreen({super.key});
 
@@ -211,79 +211,86 @@ class _OrionSegmentedShowcaseScreenState
   Widget build(BuildContext context) {
     return OrionThemedScaffold(
       title: 'Orion Segments',
+      description:
+          'Single-select pill track with tap or horizontal drag-to-scrub, pill-synced ink transitions, concentric corners, hover halos, and arrow/Home/End keyboard nav.',
       builder: (BuildContext context) {
         final ThemeData theme = Theme.of(context);
         final ColorScheme scheme = theme.colorScheme;
-        final bool isDark = theme.brightness == Brightness.dark;
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            // Top Intro Header
-            Padding(
-              padding: const EdgeInsets.only(bottom: OrionSpacing.space20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: OrionSpacing.space8,
-                      vertical: OrionSpacing.space4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: isDark
-                          ? scheme.onSurface.withValues(alpha: 0.10)
-                          : scheme.onSurface.withValues(alpha: 0.05),
-                      borderRadius: BorderRadius.circular(
-                        OrionRadii.radiusPill,
-                      ),
-                      border: Border.all(
-                        color: scheme.outlineVariant,
-                        width: 1,
-                      ),
-                    ),
-                    child: Text(
-                      'SELECTION • DRAG & IMMEDIATE SPRING',
-                      style: TextStyle(
-                        fontSize: 10,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 0.8,
-                        color: scheme.onSurfaceVariant,
-                      ),
-                    ),
+            // Hero Playground
+            OrionShowcaseSection(
+              title: 'Playground',
+              subtitle:
+                  'Configure size, width mode, icons, badges, and shared disabled state with live code output',
+              child: OrionShowcasePanel(
+                key: const ValueKey<String>('showcase-panel-playground'),
+                centerPreview: false,
+                minStageHeight: 0,
+                stagePadding: const EdgeInsets.symmetric(
+                  horizontal: OrionSpacing.space20,
+                  vertical: OrionSpacing.space24,
+                ),
+                preview: _sample<String>(
+                  size: _playgroundSize,
+                  expand: _playgroundExpand,
+                  value: _playground,
+                  onChanged: (String value) =>
+                      setState(() => _playground = value),
+                  segments: _richSegments(
+                    icons: _playgroundIcons,
+                    badges: _playgroundBadges,
                   ),
-                  const SizedBox(height: OrionSpacing.space8),
-                  Text(
-                    'Single-select pill track with tap or horizontal drag-to-scrub, pill-synced ink transitions, concentric corners, hover halos, and arrow/Home/End keyboard nav.',
-                    style: TextStyle(
-                      fontSize: 13.5,
-                      height: 1.4,
-                      color: scheme.onSurfaceVariant,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-
-            OrionShowcaseControls(
-              children: <Widget>[
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                ),
+                caption:
+                    'Selected: $_playground — tap any slot or drag the active pill horizontally. Disabled applies to every specimen below.',
+                controls: OrionShowcaseControls(
                   children: <Widget>[
-                    Expanded(
-                      child: OrionShowcaseToggle(
-                        label: 'Disabled',
-                        value: _disabled,
-                        onChanged: (bool value) =>
-                            setState(() => _disabled = value),
-                      ),
+                    OrionShowcaseChoice<OrionSegmentedControlSize>(
+                      label: 'Size',
+                      values: OrionSegmentedControlSize.values,
+                      selected: _playgroundSize,
+                      labelOf: _sizeLabel,
+                      onChanged: (OrionSegmentedControlSize value) =>
+                          setState(() => _playgroundSize = value),
+                    ),
+                    OrionShowcaseFlagBar(
+                      children: <Widget>[
+                        OrionShowcaseToggle(
+                          label: 'Expand',
+                          value: _playgroundExpand,
+                          onChanged: (bool value) =>
+                              setState(() => _playgroundExpand = value),
+                        ),
+                        OrionShowcaseToggle(
+                          label: 'Icons',
+                          value: _playgroundIcons,
+                          onChanged: (bool value) =>
+                              setState(() => _playgroundIcons = value),
+                        ),
+                        OrionShowcaseToggle(
+                          label: 'Badges',
+                          value: _playgroundBadges,
+                          onChanged: (bool value) =>
+                              setState(() => _playgroundBadges = value),
+                        ),
+                        OrionShowcaseToggle(
+                          label: 'Disabled',
+                          value: _disabled,
+                          onChanged: (bool value) =>
+                              setState(() => _disabled = value),
+                        ),
+                      ],
                     ),
                   ],
                 ),
-              ],
+                code: _snippet,
+              ),
             ),
             const SizedBox(height: OrionSpacing.space24),
 
-            // Primary Drag or Tap Card
+            // Drag or Tap
             OrionShowcaseSection(
               title: 'Drag or Tap',
               subtitle:
@@ -295,14 +302,35 @@ class _OrionSegmentedShowcaseScreenState
                 segments: _tripSegments,
               ),
             ),
-            const SizedBox(height: OrionSpacing.space20),
+            const SizedBox(height: OrionSpacing.space24),
 
-            // Sizes Card
+            // Sizes
             OrionShowcaseSection(
               title: 'Sizes',
               subtitle:
                   'Small (36 pt), Medium (44 pt), and Large (52 pt) built-in height presets',
-              card: true,
+              code: '''Column(
+  children: [
+    OrionSegmentedControl<String>(
+      size: OrionSegmentedControlSize.small,
+      value: _smallChoice,
+      onChanged: (value) => setState(() => _smallChoice = value),
+      segments: _tripSegments,
+    ),
+    OrionSegmentedControl<String>(
+      size: OrionSegmentedControlSize.medium,
+      value: _mediumChoice,
+      onChanged: (value) => setState(() => _mediumChoice = value),
+      segments: _tripSegments,
+    ),
+    OrionSegmentedControl<String>(
+      size: OrionSegmentedControlSize.large,
+      value: _largeChoice,
+      onChanged: (value) => setState(() => _largeChoice = value),
+      segments: _tripSegments,
+    ),
+  ],
+)''',
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
@@ -353,14 +381,39 @@ class _OrionSegmentedShowcaseScreenState
                 ],
               ),
             ),
-            const SizedBox(height: OrionSpacing.space20),
+            const SizedBox(height: OrionSpacing.space24),
 
-            // Intrinsic Width & Icon-Only Card
+            // Intrinsic Width & Icon-Only
             OrionShowcaseSection(
               title: 'Intrinsic & Icon-Only',
               subtitle:
                   'expand: false sizes equal slots cleanly inside toolbars, Rows, or Wraps',
-              card: true,
+              code: '''OrionSegmentedControl<ViewMode>(
+  expand: false,
+  size: OrionSegmentedControlSize.small,
+  value: _viewMode,
+  onChanged: (value) => setState(() => _viewMode = value),
+  segments: const [
+    OrionSegment(
+      value: ViewMode.list,
+      label: Icon(Icons.view_list_rounded),
+      semanticLabel: 'List view',
+      tooltip: 'List view',
+    ),
+    OrionSegment(
+      value: ViewMode.grid,
+      label: Icon(Icons.grid_view_rounded),
+      semanticLabel: 'Grid view',
+      tooltip: 'Grid view',
+    ),
+    OrionSegment(
+      value: ViewMode.map,
+      label: Icon(Icons.map_outlined),
+      semanticLabel: 'Map view',
+      tooltip: 'Map view',
+    ),
+  ],
+)''',
               child: Wrap(
                 spacing: OrionSpacing.space12,
                 runSpacing: OrionSpacing.space12,
@@ -403,9 +456,9 @@ class _OrionSegmentedShowcaseScreenState
                 ],
               ),
             ),
-            const SizedBox(height: OrionSpacing.space20),
+            const SizedBox(height: OrionSpacing.space24),
 
-            // Icons & Animated Badges Card
+            // Icons & Animated Badges
             OrionShowcaseSection(
               title: 'Icons & Animated Badges',
               subtitle:
@@ -430,14 +483,27 @@ class _OrionSegmentedShowcaseScreenState
                 ],
               ),
             ),
-            const SizedBox(height: OrionSpacing.space20),
+            const SizedBox(height: OrionSpacing.space24),
 
-            // Per-Segment Disabled Card
+            // Per-Segment Disabled
             OrionShowcaseSection(
               title: 'Per-Segment Disabled',
               subtitle:
                   'Locked options stay muted and are skipped by taps, dragging, and arrow keys',
-              card: true,
+              code: '''OrionSegmentedControl<String>(
+  value: _tier,
+  onChanged: (value) => setState(() => _tier = value),
+  segments: const [
+    OrionSegment(value: 'free', label: Text('Free')),
+    OrionSegment(value: 'pro', label: Text('Pro')),
+    OrionSegment(
+      value: 'enterprise',
+      label: Text('Enterprise'),
+      enabled: false,
+      tooltip: 'Contact sales to unlock',
+    ),
+  ],
+)''',
               child: _sample<String>(
                 value: _tierChoice,
                 onChanged: (String value) =>
@@ -454,9 +520,9 @@ class _OrionSegmentedShowcaseScreenState
                 ],
               ),
             ),
-            const SizedBox(height: OrionSpacing.space20),
+            const SizedBox(height: OrionSpacing.space24),
 
-            // Customization Card
+            // Customization
             OrionShowcaseSection(
               title: 'Customization',
               subtitle:
@@ -482,91 +548,6 @@ class _OrionSegmentedShowcaseScreenState
                     style: _skinStyle(context),
                   ),
                 ],
-              ),
-            ),
-            const SizedBox(height: OrionSpacing.space20),
-
-            // Playground Card
-            OrionShowcaseSection(
-              title: 'Playground',
-              subtitle:
-                  'Configure size, width mode, icons, and badges with live code output',
-              child: OrionShowcasePanel(
-                key: const ValueKey<String>('showcase-panel-playground'),
-                preview: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    OrionShowcaseChoice<OrionSegmentedControlSize>(
-                      label: 'Size',
-                      values: OrionSegmentedControlSize.values,
-                      selected: _playgroundSize,
-                      labelOf: _sizeLabel,
-                      onChanged: (OrionSegmentedControlSize value) =>
-                          setState(() => _playgroundSize = value),
-                    ),
-                    const SizedBox(height: OrionSpacing.space12),
-                    Row(
-                      children: <Widget>[
-                        Expanded(
-                          child: OrionShowcaseToggle(
-                            label: 'Expand',
-                            value: _playgroundExpand,
-                            onChanged: (bool value) =>
-                                setState(() => _playgroundExpand = value),
-                          ),
-                        ),
-                        Expanded(
-                          child: OrionShowcaseToggle(
-                            label: 'Icons',
-                            value: _playgroundIcons,
-                            onChanged: (bool value) =>
-                                setState(() => _playgroundIcons = value),
-                          ),
-                        ),
-                        Expanded(
-                          child: OrionShowcaseToggle(
-                            label: 'Badges',
-                            value: _playgroundBadges,
-                            onChanged: (bool value) =>
-                                setState(() => _playgroundBadges = value),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: OrionSpacing.space20),
-                    Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: OrionSpacing.space16,
-                        vertical: OrionSpacing.space24,
-                      ),
-                      decoration: BoxDecoration(
-                        color: scheme.surfaceContainerLowest,
-                        borderRadius: BorderRadius.circular(
-                          OrionRadii.radius12,
-                        ),
-                        border: Border.all(
-                          color: scheme.outlineVariant,
-                          width: 1,
-                        ),
-                      ),
-                      child: Center(
-                        child: _sample<String>(
-                          size: _playgroundSize,
-                          expand: _playgroundExpand,
-                          value: _playground,
-                          onChanged: (String value) =>
-                              setState(() => _playground = value),
-                          segments: _richSegments(
-                            icons: _playgroundIcons,
-                            badges: _playgroundBadges,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                code: _snippet,
               ),
             ),
           ],

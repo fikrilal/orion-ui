@@ -170,192 +170,118 @@ class _OrionWheelShowcaseScreenState extends State<OrionWheelShowcaseScreen> {
   Widget build(BuildContext context) {
     return OrionThemedScaffold(
       title: 'Orion Wheel',
+      description:
+          'Cylindrical 3D drum picker on a single retargeted spring. Features infinite looping, touch-to-catch momentum, asymptotic rubber-banding, mouse-wheel scroll, translucent selection loupe, and background-agnostic edge fade.',
       builder: (BuildContext context) {
         final ThemeData theme = Theme.of(context);
         final ColorScheme scheme = theme.colorScheme;
         final bool isDark = theme.brightness == Brightness.dark;
-        final Color stageBg = isDark
-            ? scheme.surfaceContainerLowest
-            : scheme.surfaceContainerHighest.withValues(alpha: 0.45);
-        final Color stageBorder = scheme.outlineVariant;
         final Color unifiedPillBg = scheme.onSurface.withValues(
           alpha: isDark ? 0.10 : 0.06,
         );
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            // Top Intro Header
-            Padding(
-              padding: const EdgeInsets.only(bottom: OrionSpacing.space20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: OrionSpacing.space8,
-                      vertical: OrionSpacing.space4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: isDark
-                          ? scheme.onSurface.withValues(alpha: 0.10)
-                          : scheme.onSurface.withValues(alpha: 0.05),
-                      borderRadius: BorderRadius.circular(
-                        OrionRadii.radiusPill,
-                      ),
-                      border: Border.all(
-                        color: scheme.outlineVariant,
-                        width: 1,
-                      ),
-                    ),
-                    child: Text(
-                      'PICKER • 3D CYLINDER DRUM',
-                      style: TextStyle(
-                        fontSize: 10,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 0.8,
-                        color: scheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: OrionSpacing.space8),
-                  Text(
-                    'Cylindrical 3D drum picker on a single retargeted spring. '
-                    'Features infinite looping, touch-to-catch momentum, asymptotic '
-                    'rubber-banding, mouse-wheel scroll, translucent selection loupe, '
-                    'and background-agnostic edge fade.',
-                    style: TextStyle(
-                      fontSize: 13,
-                      height: 1.45,
-                      color: scheme.onSurfaceVariant,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-
-            // 1. Hero Interactive Playground
+            // 1. Hero Playground
             OrionShowcaseSection(
-              title: 'Interactive Playground',
+              title: 'Playground',
               subtitle:
                   'Flick, catch mid-spin, scroll with mouse wheel, or tap rows to inspect 3D perspective, looping, and loupe styles.',
               child: OrionShowcasePanel(
                 key: const ValueKey<String>('showcase-panel-playground'),
-                code: _snippet,
-                preview: Column(
+                centerPreview: true,
+                stagePadding: const EdgeInsets.symmetric(
+                  horizontal: OrionSpacing.space16,
+                  vertical: OrionSpacing.space20,
+                ),
+                preview: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 240),
+                  child: _dataset == _PlaygroundDataset.months
+                      ? OrionWheelPicker<String>(
+                          key: const ValueKey<String>(
+                            'showcase-wheel-playground-months',
+                          ),
+                          items: _monthItems,
+                          value: _months[_playgroundMonthIndex],
+                          visibleItemCount: _visibleCount,
+                          looping: _looping,
+                          semanticLabel: 'Month',
+                          style: _playgroundStyle,
+                          onActiveChanged: (String m) {
+                            setState(
+                              () => _livePlaygroundMonthIndex = _months.indexOf(
+                                m,
+                              ),
+                            );
+                          },
+                          onChanged: _disabled
+                              ? null
+                              : (String m) {
+                                  final int idx = _months.indexOf(m);
+                                  setState(() {
+                                    _playgroundMonthIndex = idx;
+                                    _livePlaygroundMonthIndex = idx;
+                                  });
+                                },
+                        )
+                      : OrionWheelPicker<int>(
+                          key: const ValueKey<String>(
+                            'showcase-wheel-playground-minutes',
+                          ),
+                          items: _minuteItems,
+                          value: _playgroundMinute,
+                          visibleItemCount: _visibleCount,
+                          looping: _looping,
+                          semanticLabel: 'Minutes',
+                          style: _playgroundStyle,
+                          onActiveChanged: (int m) {
+                            setState(() => _livePlaygroundMinute = m);
+                          },
+                          onChanged: _disabled
+                              ? null
+                              : (int m) {
+                                  setState(() {
+                                    _playgroundMinute = m;
+                                    _livePlaygroundMinute = m;
+                                  });
+                                },
+                        ),
+                ),
+                caption: 'Selected: $_playgroundDisplay',
+                controls: OrionShowcaseControls(
                   children: <Widget>[
-                    Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: OrionSpacing.space16,
-                        vertical: OrionSpacing.space20,
-                      ),
-                      decoration: BoxDecoration(
-                        color: stageBg,
-                        borderRadius: BorderRadius.circular(
-                          OrionRadii.radius12,
-                        ),
-                        border: Border.all(color: stageBorder),
-                      ),
-                      child: Column(
-                        children: <Widget>[
-                          SizedBox(
-                            width: 240,
-                            child: _dataset == _PlaygroundDataset.months
-                                ? OrionWheelPicker<String>(
-                                    key: const ValueKey<String>(
-                                      'showcase-wheel-playground-months',
-                                    ),
-                                    items: _monthItems,
-                                    value: _months[_playgroundMonthIndex],
-                                    visibleItemCount: _visibleCount,
-                                    looping: _looping,
-                                    semanticLabel: 'Month',
-                                    style: _playgroundStyle,
-                                    onActiveChanged: (String m) {
-                                      setState(
-                                        () => _livePlaygroundMonthIndex =
-                                            _months.indexOf(m),
-                                      );
-                                    },
-                                    onChanged: _disabled
-                                        ? null
-                                        : (String m) {
-                                            final int idx = _months.indexOf(m);
-                                            setState(() {
-                                              _playgroundMonthIndex = idx;
-                                              _livePlaygroundMonthIndex = idx;
-                                            });
-                                          },
-                                  )
-                                : OrionWheelPicker<int>(
-                                    key: const ValueKey<String>(
-                                      'showcase-wheel-playground-minutes',
-                                    ),
-                                    items: _minuteItems,
-                                    value: _playgroundMinute,
-                                    visibleItemCount: _visibleCount,
-                                    looping: _looping,
-                                    semanticLabel: 'Minutes',
-                                    style: _playgroundStyle,
-                                    onActiveChanged: (int m) {
-                                      setState(() => _livePlaygroundMinute = m);
-                                    },
-                                    onChanged: _disabled
-                                        ? null
-                                        : (int m) {
-                                            setState(() {
-                                              _playgroundMinute = m;
-                                              _livePlaygroundMinute = m;
-                                            });
-                                          },
-                                  ),
-                          ),
-                          const SizedBox(height: OrionSpacing.space12),
-                          Text(
-                            'Selected: $_playgroundDisplay',
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
-                              color: scheme.onSurface,
-                            ),
-                          ),
-                        ],
-                      ),
+                    OrionShowcaseChoice<_PlaygroundDataset>(
+                      label: 'Dataset',
+                      selected: _dataset,
+                      values: _PlaygroundDataset.values,
+                      labelOf: (_PlaygroundDataset d) => switch (d) {
+                        _PlaygroundDataset.months => 'Months (12)',
+                        _PlaygroundDataset.minutes => 'Minutes (60)',
+                      },
+                      onChanged: (_PlaygroundDataset d) =>
+                          setState(() => _dataset = d),
                     ),
-                    const SizedBox(height: OrionSpacing.space16),
-                    OrionShowcaseControls(
+                    OrionShowcaseChoice<OrionWheelSelectionStyle>(
+                      label: 'Selection Indicator',
+                      selected: _selectionStyle,
+                      values: OrionWheelSelectionStyle.values,
+                      labelOf: (OrionWheelSelectionStyle s) => switch (s) {
+                        OrionWheelSelectionStyle.pill => 'Pill',
+                        OrionWheelSelectionStyle.hairlines => 'Hairlines',
+                        OrionWheelSelectionStyle.none => 'None',
+                      },
+                      onChanged: (OrionWheelSelectionStyle s) =>
+                          setState(() => _selectionStyle = s),
+                    ),
+                    OrionShowcaseChoice<int>(
+                      label: 'Visible Slots',
+                      selected: _visibleCount,
+                      values: const <int>[3, 5, 7],
+                      labelOf: (int c) => '$c Slots',
+                      onChanged: (int c) => setState(() => _visibleCount = c),
+                    ),
+                    OrionShowcaseFlagBar(
                       children: <Widget>[
-                        OrionShowcaseChoice<_PlaygroundDataset>(
-                          label: 'Dataset',
-                          selected: _dataset,
-                          values: _PlaygroundDataset.values,
-                          labelOf: (_PlaygroundDataset d) => switch (d) {
-                            _PlaygroundDataset.months => 'Months (12)',
-                            _PlaygroundDataset.minutes => 'Minutes (60)',
-                          },
-                          onChanged: (_PlaygroundDataset d) =>
-                              setState(() => _dataset = d),
-                        ),
-                        OrionShowcaseChoice<OrionWheelSelectionStyle>(
-                          label: 'Selection Indicator',
-                          selected: _selectionStyle,
-                          values: OrionWheelSelectionStyle.values,
-                          labelOf: (OrionWheelSelectionStyle s) => switch (s) {
-                            OrionWheelSelectionStyle.pill => 'Pill',
-                            OrionWheelSelectionStyle.hairlines => 'Hairlines',
-                            OrionWheelSelectionStyle.none => 'None',
-                          },
-                          onChanged: (OrionWheelSelectionStyle s) =>
-                              setState(() => _selectionStyle = s),
-                        ),
-                        OrionShowcaseChoice<int>(
-                          label: 'Visible Slots',
-                          selected: _visibleCount,
-                          values: const <int>[3, 5, 7],
-                          labelOf: (int c) => '$c Slots',
-                          onChanged: (int c) =>
-                              setState(() => _visibleCount = c),
-                        ),
                         OrionShowcaseToggle(
                           label: 'Infinite Looping',
                           value: _looping,
@@ -381,10 +307,10 @@ class _OrionWheelShowcaseScreenState extends State<OrionWheelShowcaseScreen> {
                     ),
                   ],
                 ),
+                code: _snippet,
               ),
             ),
-
-            const SizedBox(height: OrionSpacing.space20),
+            const SizedBox(height: OrionSpacing.space24),
 
             // 2. Looping Time Picker (Multi-Column Unified Loupe)
             OrionShowcaseSection(
@@ -393,24 +319,26 @@ class _OrionWheelShowcaseScreenState extends State<OrionWheelShowcaseScreen> {
                   'Three coordinated columns sharing one continuous selection bar with live onActiveChanged readout.',
               child: OrionShowcasePanel(
                 key: const ValueKey<String>('showcase-panel-time'),
-                code: '''
-Stack(
+                centerPreview: true,
+                minStageHeight: 0,
+                stagePadding: const EdgeInsets.all(OrionSpacing.space20),
+                code: '''Stack(
   alignment: Alignment.center,
   children: [
     // Shared translucent loupe bar across all columns
     Container(height: 40, decoration: BoxDecoration(...)),
     Row(
-      mainAxisSize: MainAxisSize.min,
       children: [
-        SizedBox(width: 68, child: OrionWheelPicker<int>(looping: true, ...)),
+        Expanded(child: OrionWheelPicker<int>(looping: true, ...)),
         const Text(':'),
-        SizedBox(width: 68, child: OrionWheelPicker<int>(looping: true, ...)),
-        SizedBox(width: 72, child: OrionWheelPicker<String>(...)),
+        Expanded(child: OrionWheelPicker<int>(looping: true, ...)),
+        Expanded(child: OrionWheelPicker<String>(...)),
       ],
     ),
   ],
-)''',
+);''',
                 preview: Column(
+                  mainAxisSize: MainAxisSize.min,
                   children: <Widget>[
                     Container(
                       padding: const EdgeInsets.symmetric(
@@ -418,7 +346,7 @@ Stack(
                         vertical: OrionSpacing.space4,
                       ),
                       decoration: BoxDecoration(
-                        color: scheme.primary.withValues(alpha: 0.10),
+                        color: scheme.primaryContainer,
                         borderRadius: BorderRadius.circular(
                           OrionRadii.radiusPill,
                         ),
@@ -433,205 +361,206 @@ Stack(
                           fontFeatures: const <FontFeature>[
                             FontFeature.tabularFigures(),
                           ],
-                          color: scheme.primary,
+                          color: scheme.onPrimaryContainer,
                         ),
                       ),
                     ),
                     const SizedBox(height: OrionSpacing.space12),
-                    Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: OrionSpacing.space12,
-                        vertical: OrionSpacing.space12,
-                      ),
-                      decoration: BoxDecoration(
-                        color: stageBg,
-                        borderRadius: BorderRadius.circular(
-                          OrionRadii.radius12,
-                        ),
-                        border: Border.all(color: stageBorder),
-                      ),
-                      child: Center(
-                        child: SizedBox(
-                          width: 244,
-                          child: Stack(
-                            alignment: Alignment.center,
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 256),
+                      child: Stack(
+                        alignment: Alignment.center,
+                        children: <Widget>[
+                          Positioned(
+                            left: 0,
+                            right: 0,
+                            height: 40,
+                            child: DecoratedBox(
+                              decoration: BoxDecoration(
+                                color: unifiedPillBg,
+                                borderRadius: BorderRadius.circular(
+                                  OrionRadii.radius8,
+                                ),
+                              ),
+                            ),
+                          ),
+                          Row(
                             children: <Widget>[
-                              Positioned(
-                                left: 0,
-                                right: 0,
-                                height: 40,
-                                child: DecoratedBox(
-                                  decoration: BoxDecoration(
-                                    color: unifiedPillBg,
-                                    borderRadius: BorderRadius.circular(
-                                      OrionRadii.radius8,
-                                    ),
+                              Expanded(
+                                child: OrionWheelPicker<int>(
+                                  items: _hourItems,
+                                  value: _hour,
+                                  looping: true,
+                                  semanticLabel: 'Hour',
+                                  style: OrionWheelPickerStyle.from(
+                                    selectionStyle:
+                                        OrionWheelSelectionStyle.none,
+                                    offAxisFraction: -0.35,
+                                  ),
+                                  onActiveChanged: (int v) =>
+                                      setState(() => _liveHour = v),
+                                  onChanged: _disabled
+                                      ? null
+                                      : (int v) => setState(() {
+                                          _hour = v;
+                                          _liveHour = v;
+                                        }),
+                                ),
+                              ),
+                              Padding(
+                                padding: const EdgeInsets.only(bottom: 2),
+                                child: Text(
+                                  ':',
+                                  style: TextStyle(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w700,
+                                    color: scheme.onSurface,
                                   ),
                                 ),
                               ),
-                              Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: <Widget>[
-                                  SizedBox(
-                                    width: 72,
-                                    child: OrionWheelPicker<int>(
-                                      items: _hourItems,
-                                      value: _hour,
-                                      looping: true,
-                                      semanticLabel: 'Hour',
-                                      style: OrionWheelPickerStyle.from(
-                                        selectionStyle:
-                                            OrionWheelSelectionStyle.none,
-                                        offAxisFraction: -0.35,
-                                      ),
-                                      onActiveChanged: (int v) =>
-                                          setState(() => _liveHour = v),
-                                      onChanged: _disabled
-                                          ? null
-                                          : (int v) => setState(() {
-                                              _hour = v;
-                                              _liveHour = v;
-                                            }),
-                                    ),
+                              Expanded(
+                                child: OrionWheelPicker<int>(
+                                  items: _minuteItems,
+                                  value: _minute,
+                                  looping: true,
+                                  semanticLabel: 'Minute',
+                                  style: OrionWheelPickerStyle.from(
+                                    selectionStyle:
+                                        OrionWheelSelectionStyle.none,
                                   ),
-                                  Padding(
-                                    padding: const EdgeInsets.only(bottom: 2),
-                                    child: Text(
-                                      ':',
-                                      style: TextStyle(
-                                        fontSize: 16,
-                                        fontWeight: FontWeight.w700,
-                                        color: scheme.onSurface,
-                                      ),
-                                    ),
+                                  onActiveChanged: (int v) =>
+                                      setState(() => _liveMinute = v),
+                                  onChanged: _disabled
+                                      ? null
+                                      : (int v) => setState(() {
+                                          _minute = v;
+                                          _liveMinute = v;
+                                        }),
+                                ),
+                              ),
+                              const SizedBox(width: 6),
+                              Expanded(
+                                child: OrionWheelPicker<String>(
+                                  items: _meridiemItems,
+                                  value: _meridiem,
+                                  semanticLabel: 'Period',
+                                  style: OrionWheelPickerStyle.from(
+                                    selectionStyle:
+                                        OrionWheelSelectionStyle.none,
+                                    offAxisFraction: 0.35,
                                   ),
-                                  SizedBox(
-                                    width: 72,
-                                    child: OrionWheelPicker<int>(
-                                      items: _minuteItems,
-                                      value: _minute,
-                                      looping: true,
-                                      semanticLabel: 'Minute',
-                                      style: OrionWheelPickerStyle.from(
-                                        selectionStyle:
-                                            OrionWheelSelectionStyle.none,
-                                      ),
-                                      onActiveChanged: (int v) =>
-                                          setState(() => _liveMinute = v),
-                                      onChanged: _disabled
-                                          ? null
-                                          : (int v) => setState(() {
-                                              _minute = v;
-                                              _liveMinute = v;
-                                            }),
-                                    ),
-                                  ),
-                                  const SizedBox(width: 8),
-                                  SizedBox(
-                                    width: 72,
-                                    child: OrionWheelPicker<String>(
-                                      items: _meridiemItems,
-                                      value: _meridiem,
-                                      semanticLabel: 'Period',
-                                      style: OrionWheelPickerStyle.from(
-                                        selectionStyle:
-                                            OrionWheelSelectionStyle.none,
-                                        offAxisFraction: 0.35,
-                                      ),
-                                      onActiveChanged: (String v) =>
-                                          setState(() => _liveMeridiem = v),
-                                      onChanged: _disabled
-                                          ? null
-                                          : (String v) => setState(() {
-                                              _meridiem = v;
-                                              _liveMeridiem = v;
-                                            }),
-                                    ),
-                                  ),
-                                ],
+                                  onActiveChanged: (String v) =>
+                                      setState(() => _liveMeridiem = v),
+                                  onChanged: _disabled
+                                      ? null
+                                      : (String v) => setState(() {
+                                          _meridiem = v;
+                                          _liveMeridiem = v;
+                                        }),
+                                ),
                               ),
                             ],
                           ),
-                        ),
+                        ],
                       ),
                     ),
                   ],
                 ),
               ),
             ),
-
-            const SizedBox(height: OrionSpacing.space20),
+            const SizedBox(height: OrionSpacing.space24),
 
             // 3. Dynamic Dependent Month + Day Wheels (Joined Pill Radii)
             OrionShowcaseSection(
               title: 'Dynamic Dependent Columns',
               subtitle:
                   'Joined selectionRadius pills with a Day column that safely clamps from 31 → 28 when rolling into February.',
-              card: true,
+              centerPreview: true,
+              code: '''Row(
+  children: [
+    Expanded(
+      flex: 15,
+      child: OrionWheelPicker<String>(
+        items: monthItems,
+        value: selectedMonth,
+        looping: true,
+        style: OrionWheelPickerStyle.from(
+          offAxisFraction: -0.25,
+          selectionRadius: const BorderRadius.horizontal(
+            left: Radius.circular(OrionRadii.radius8),
+          ),
+        ),
+        onChanged: onMonthChanged, // clamps day to daysInMonth
+      ),
+    ),
+    Expanded(
+      flex: 8,
+      child: OrionWheelPicker<int>(
+        items: dayItemsForMonth(selectedMonth),
+        value: selectedDay,
+        style: OrionWheelPickerStyle.from(
+          offAxisFraction: 0.25,
+          selectionRadius: const BorderRadius.horizontal(
+            right: Radius.circular(OrionRadii.radius8),
+          ),
+        ),
+        onChanged: onDayChanged,
+      ),
+    ),
+  ],
+);''',
               child: Column(
+                mainAxisSize: MainAxisSize.min,
                 children: <Widget>[
-                  Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: OrionSpacing.space12,
-                      vertical: OrionSpacing.space12,
-                    ),
-                    decoration: BoxDecoration(
-                      color: stageBg,
-                      borderRadius: BorderRadius.circular(OrionRadii.radius12),
-                      border: Border.all(color: stageBorder),
-                    ),
-                    child: Center(
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: <Widget>[
-                          SizedBox(
-                            width: 152,
-                            child: OrionWheelPicker<String>(
-                              items: _monthItems,
-                              value: _months[_dateMonth],
-                              looping: true,
-                              semanticLabel: 'Date Month',
-                              style: OrionWheelPickerStyle.from(
-                                offAxisFraction: -0.25,
-                                selectionRadius: const BorderRadius.horizontal(
-                                  left: Radius.circular(OrionRadii.radius8),
-                                ),
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 256),
+                    child: Row(
+                      children: <Widget>[
+                        Expanded(
+                          flex: 15,
+                          child: OrionWheelPicker<String>(
+                            items: _monthItems,
+                            value: _months[_dateMonth],
+                            looping: true,
+                            semanticLabel: 'Date Month',
+                            style: OrionWheelPickerStyle.from(
+                              offAxisFraction: -0.25,
+                              selectionRadius: const BorderRadius.horizontal(
+                                left: Radius.circular(OrionRadii.radius8),
                               ),
-                              onChanged: _disabled
-                                  ? null
-                                  : (String month) {
-                                      setState(() {
-                                        _dateMonth = _months.indexOf(month);
-                                        final int maxDay =
-                                            _daysInMonth[_dateMonth];
-                                        if (_dateDay > maxDay) {
-                                          _dateDay = maxDay;
-                                        }
-                                      });
-                                    },
                             ),
+                            onChanged: _disabled
+                                ? null
+                                : (String month) {
+                                    setState(() {
+                                      _dateMonth = _months.indexOf(month);
+                                      final int maxDay =
+                                          _daysInMonth[_dateMonth];
+                                      if (_dateDay > maxDay) {
+                                        _dateDay = maxDay;
+                                      }
+                                    });
+                                  },
                           ),
-                          SizedBox(
-                            width: 84,
-                            child: OrionWheelPicker<int>(
-                              items: _dayItemsForMonth(_dateMonth),
-                              value: _dateDay,
-                              semanticLabel: 'Date Day',
-                              style: OrionWheelPickerStyle.from(
-                                offAxisFraction: 0.25,
-                                selectionRadius: const BorderRadius.horizontal(
-                                  right: Radius.circular(OrionRadii.radius8),
-                                ),
+                        ),
+                        Expanded(
+                          flex: 8,
+                          child: OrionWheelPicker<int>(
+                            items: _dayItemsForMonth(_dateMonth),
+                            value: _dateDay,
+                            semanticLabel: 'Date Day',
+                            style: OrionWheelPickerStyle.from(
+                              offAxisFraction: 0.25,
+                              selectionRadius: const BorderRadius.horizontal(
+                                right: Radius.circular(OrionRadii.radius8),
                               ),
-                              onChanged: _disabled
-                                  ? null
-                                  : (int day) => setState(() => _dateDay = day),
                             ),
+                            onChanged: _disabled
+                                ? null
+                                : (int day) => setState(() => _dateDay = day),
                           ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
                   ),
                   const SizedBox(height: OrionSpacing.space12),
@@ -647,51 +576,46 @@ Stack(
                 ],
               ),
             ),
-
-            const SizedBox(height: OrionSpacing.space20),
+            const SizedBox(height: OrionSpacing.space24),
 
             // 4. Precision Hairlines & Dense Style
             OrionShowcaseSection(
               title: 'Precision Hairlines & Compact Drum',
               subtitle:
                   'Minimal top/bottom hairline rules with compact 36 pt row extent and 7 visible slots.',
-              card: true,
+              centerPreview: true,
+              code: '''OrionWheelPicker<int>(
+  items: repItems,
+  value: reps,
+  visibleItemCount: 7,
+  style: OrionWheelPickerStyle.from(
+    itemExtent: 36,
+    selectionStyle: OrionWheelSelectionStyle.hairlines,
+    selectedColor: scheme.primary,
+  ),
+  onChanged: (int value) => setState(() => reps = value),
+);''',
               child: Column(
+                mainAxisSize: MainAxisSize.min,
                 children: <Widget>[
-                  Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.symmetric(
-                      vertical: OrionSpacing.space12,
-                    ),
-                    decoration: BoxDecoration(
-                      color: stageBg,
-                      borderRadius: BorderRadius.circular(OrionRadii.radius12),
-                      border: Border.all(color: stageBorder),
-                    ),
-                    child: Center(
-                      child: SizedBox(
-                        width: 160,
-                        child: OrionWheelPicker<int>(
-                          items: <OrionWheelItem<int>>[
-                            for (int i = 1; i <= 30; i++)
-                              OrionWheelItem<int>(
-                                value: i,
-                                label: Text('$i reps'),
-                              ),
-                          ],
-                          value: _precisionReps,
-                          visibleItemCount: 7,
-                          semanticLabel: 'Repetitions',
-                          style: OrionWheelPickerStyle.from(
-                            itemExtent: 36,
-                            selectionStyle: OrionWheelSelectionStyle.hairlines,
-                            selectedColor: scheme.primary,
-                          ),
-                          onChanged: _disabled
-                              ? null
-                              : (int v) => setState(() => _precisionReps = v),
-                        ),
+                  SizedBox(
+                    width: 160,
+                    child: OrionWheelPicker<int>(
+                      items: <OrionWheelItem<int>>[
+                        for (int i = 1; i <= 30; i++)
+                          OrionWheelItem<int>(value: i, label: Text('$i reps')),
+                      ],
+                      value: _precisionReps,
+                      visibleItemCount: 7,
+                      semanticLabel: 'Repetitions',
+                      style: OrionWheelPickerStyle.from(
+                        itemExtent: 36,
+                        selectionStyle: OrionWheelSelectionStyle.hairlines,
+                        selectedColor: scheme.primary,
                       ),
+                      onChanged: _disabled
+                          ? null
+                          : (int v) => setState(() => _precisionReps = v),
                     ),
                   ),
                   const SizedBox(height: OrionSpacing.space12),

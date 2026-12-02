@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:orion_ui_example/showcase/orion_showcase_kit.dart';
 import 'package:orion_ui_example/showcase/orion_showcase_scaffold.dart';
@@ -5,10 +7,9 @@ import 'package:orion_ui/orion_ui.dart';
 
 /// Playground for [OrionButton].
 ///
-/// The three flags in the top controls card drive every section, the way the
-/// design-system benchmark drives its samples from one panel; the sections
-/// below are the reference matrices, and the playground last carries the
-/// focused specimen with its generated call behind the Code tab.
+/// The interactive Playground sits first with its shared state flags (`Disabled`,
+/// `Loading`, `Expanded`) driving both the hero specimen and the reference
+/// sections below.
 class OrionButtonShowcaseScreen extends StatefulWidget {
   const OrionButtonShowcaseScreen({super.key});
 
@@ -62,7 +63,7 @@ class _OrionButtonShowcaseScreenState extends State<OrionButtonShowcaseScreen> {
     Widget? leading,
     Widget? trailing,
     OrionButtonStyle? style,
-    VoidCallback? onPressed,
+    FutureOr<void> Function()? onPressed,
   }) {
     return OrionButton(
       label: label,
@@ -132,169 +133,73 @@ class _OrionButtonShowcaseScreenState extends State<OrionButtonShowcaseScreen> {
   Widget build(BuildContext context) {
     return OrionThemedScaffold(
       title: 'Orion Buttons',
-      builder: (context) {
+      description:
+          'Tactile, spring-driven button with async in-flight locking, rapid-tap debounce, and 3-layer style customization.',
+      builder: (BuildContext context) {
         final ThemeData theme = Theme.of(context);
         final ColorScheme scheme = theme.colorScheme;
-        final bool isDark = theme.brightness == Brightness.dark;
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Top Intro Header
-            Padding(
-              padding: const EdgeInsets.only(bottom: OrionSpacing.space20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: OrionSpacing.space8,
-                      vertical: OrionSpacing.space4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: isDark
-                          ? scheme.onSurface.withValues(alpha: 0.10)
-                          : scheme.onSurface.withValues(alpha: 0.05),
-                      borderRadius: BorderRadius.circular(
-                        OrionRadii.radiusPill,
-                      ),
-                      border: Border.all(
-                        color: scheme.outlineVariant,
-                        width: 1,
-                      ),
-                    ),
-                    child: Text(
-                      'PRIMITIVE • PHYSICS-DRIVEN',
-                      style: TextStyle(
-                        fontSize: 10,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 0.8,
-                        color: scheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: OrionSpacing.space8),
-                  Text(
-                    'Tactile, spring-driven button with async in-flight locking, rapid-tap debounce, and 3-layer style customization.',
-                    style: TextStyle(
-                      fontSize: 13.5,
-                      height: 1.4,
-                      color: scheme.onSurfaceVariant,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-
-            // Hero Playground (prominently at the top)
+          children: <Widget>[
+            // Hero Playground
             OrionShowcaseSection(
               title: 'Playground',
               subtitle:
                   'Live interactive specimen with configurable states, physics, and code generator',
               child: OrionShowcasePanel(
                 key: const ValueKey<String>('showcase-panel-playground'),
-                preview: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // Canvas Stage
-                    Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: OrionSpacing.space24,
-                        vertical: OrionSpacing.space32,
-                      ),
-                      decoration: BoxDecoration(
-                        color: scheme.surfaceContainerLowest,
-                        borderRadius: BorderRadius.circular(
-                          OrionRadii.radius12,
+                centerPreview: true,
+                preview: OrionButton(
+                  label: 'Deploy',
+                  loadingLabel: 'Deploying...',
+                  variant: _variant,
+                  size: _size,
+                  style: _playgroundStyle,
+                  isLoading: _loading,
+                  isExpanded: _expanded,
+                  onPressed: _disabled ? null : _runAsyncAction,
+                ),
+                caption: 'Hold and release to feel tactile spring physics',
+                controls: OrionShowcaseControls(
+                  children: <Widget>[
+                    OrionShowcaseFlagBar(
+                      children: <Widget>[
+                        OrionShowcaseToggle(
+                          label: 'Disabled',
+                          value: _disabled,
+                          onChanged: (bool value) =>
+                              setState(() => _disabled = value),
                         ),
-                        border: Border.all(
-                          color: scheme.outlineVariant,
-                          width: 1,
+                        OrionShowcaseToggle(
+                          label: 'Loading',
+                          value: _loading,
+                          onChanged: (bool value) =>
+                              setState(() => _loading = value),
                         ),
-                      ),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Center(
-                            child: OrionButton(
-                              label: 'Deploy',
-                              loadingLabel: 'Deploying...',
-                              variant: _variant,
-                              size: _size,
-                              style: _playgroundStyle,
-                              isLoading: _loading,
-                              isExpanded: _expanded,
-                              onPressed: _disabled ? null : _runAsyncAction,
-                            ),
-                          ),
-                          const SizedBox(height: OrionSpacing.space12),
-                          Text(
-                            'Hold and release to feel tactile spring physics',
-                            style: TextStyle(
-                              fontSize: 11.5,
-                              color: scheme.onSurfaceVariant.withValues(
-                                alpha: 0.7,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: OrionSpacing.space20),
-
-                    // State Flags Bar
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Expanded(
-                          child: OrionShowcaseToggle(
-                            label: 'Disabled',
-                            value: _disabled,
-                            onChanged: (value) =>
-                                setState(() => _disabled = value),
-                          ),
-                        ),
-                        Expanded(
-                          child: OrionShowcaseToggle(
-                            label: 'Loading',
-                            value: _loading,
-                            onChanged: (value) =>
-                                setState(() => _loading = value),
-                          ),
-                        ),
-                        Expanded(
-                          child: OrionShowcaseToggle(
-                            label: 'Expanded',
-                            value: _expanded,
-                            onChanged: (value) =>
-                                setState(() => _expanded = value),
-                          ),
+                        OrionShowcaseToggle(
+                          label: 'Expanded',
+                          value: _expanded,
+                          onChanged: (bool value) =>
+                              setState(() => _expanded = value),
                         ),
                       ],
                     ),
-                    const SizedBox(height: OrionSpacing.space16),
-
-                    // Variant Selector
                     OrionShowcaseChoice<OrionButtonVariant>(
                       label: 'Variant',
                       values: OrionButtonVariant.values,
                       selected: _variant,
                       labelOf: _variantLabel,
-                      onChanged: (value) => setState(() => _variant = value),
+                      onChanged: (OrionButtonVariant value) =>
+                          setState(() => _variant = value),
                     ),
-                    const SizedBox(height: OrionSpacing.space16),
-
-                    // Size Selector
                     OrionShowcaseChoice<OrionButtonSize>(
                       label: 'Size',
                       values: OrionButtonSize.values,
                       selected: _size,
                       labelOf: _sizeLabel,
-                      onChanged: (value) => setState(() => _size = value),
+                      onChanged: (OrionButtonSize value) =>
+                          setState(() => _size = value),
                     ),
-                    const SizedBox(height: OrionSpacing.space16),
-
-                    // Physics Tuners
                     OrionShowcaseValueSlider(
                       label: 'Press scale',
                       value: _pressScale,
@@ -302,20 +207,19 @@ class _OrionButtonShowcaseScreenState extends State<OrionButtonShowcaseScreen> {
                       max: 1,
                       step: 0.05,
                       display: _pressScale.toStringAsFixed(2),
-                      onChanged: (value) => setState(() => _pressScale = value),
+                      onChanged: (double value) =>
+                          setState(() => _pressScale = value),
                     ),
-                    const SizedBox(height: OrionSpacing.space16),
-
                     OrionShowcaseChoice<OrionSpringSpec>(
                       label: 'Press spring',
-                      values: const [
+                      values: const <OrionSpringSpec>[
                         OrionSpringSpec.snappy,
                         OrionSpringSpec.gentle,
                         OrionSpringSpec.immediate,
                       ],
                       selected: _pressSpring,
                       labelOf: _springLabel,
-                      onChanged: (value) =>
+                      onChanged: (OrionSpringSpec value) =>
                           setState(() => _pressSpring = value),
                     ),
                   ],
@@ -325,23 +229,46 @@ class _OrionButtonShowcaseScreenState extends State<OrionButtonShowcaseScreen> {
             ),
             const SizedBox(height: OrionSpacing.space24),
 
-            // Variants Card
+            // Variants
             OrionShowcaseSection(
               title: 'Variants',
               subtitle: 'Semantic role treatments mapping to theme ColorScheme',
-              card: true,
+              code: r'''
+Wrap(
+  spacing: 12,
+  runSpacing: 12,
+  children: [
+    OrionButton(label: 'Solid', onPressed: () {}),
+    OrionButton(
+      variant: OrionButtonVariant.bordered,
+      label: 'Bordered',
+      onPressed: () {},
+    ),
+    OrionButton(
+      variant: OrionButtonVariant.glow,
+      label: 'Glow',
+      onPressed: () {},
+    ),
+    OrionButton(
+      variant: OrionButtonVariant.flat,
+      label: 'Flat',
+      onPressed: () {},
+    ),
+  ],
+)''',
               child: Wrap(
                 spacing: OrionSpacing.space12,
                 runSpacing: OrionSpacing.space12,
-                children: [
-                  for (final variant in OrionButtonVariant.values)
+                children: <Widget>[
+                  for (final OrionButtonVariant variant
+                      in OrionButtonVariant.values)
                     _sample(variant: variant, label: _variantLabel(variant)),
                 ],
               ),
             ),
-            const SizedBox(height: OrionSpacing.space20),
+            const SizedBox(height: OrionSpacing.space24),
 
-            // Sizes Card
+            // Sizes
             OrionShowcaseSection(
               title: 'Sizes',
               subtitle:
@@ -349,8 +276,9 @@ class _OrionButtonShowcaseScreenState extends State<OrionButtonShowcaseScreen> {
               card: true,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  for (final size in OrionButtonSize.values) ...[
+                children: <Widget>[
+                  for (final OrionButtonSize size
+                      in OrionButtonSize.values) ...<Widget>[
                     OrionShowcaseLabeledRow(
                       label: _sizeLabel(size),
                       child: _sample(size: size, label: 'Continue'),
@@ -361,19 +289,25 @@ class _OrionButtonShowcaseScreenState extends State<OrionButtonShowcaseScreen> {
                 ],
               ),
             ),
-            const SizedBox(height: OrionSpacing.space20),
+            const SizedBox(height: OrionSpacing.space24),
 
-            // Icons Card
+            // Icons
             OrionShowcaseSection(
               title: 'Icons',
               subtitle:
                   'Composable leading and trailing slots; replaces with spinner when loading',
-              card: true,
+              code: r'''
+OrionButton(
+  leading: const Icon(Icons.rocket_launch, size: 16),
+  trailing: const Icon(Icons.arrow_forward, size: 16),
+  label: 'Launch',
+  onPressed: _launch,
+)''',
               child: Wrap(
                 spacing: OrionSpacing.space12,
                 runSpacing: OrionSpacing.space12,
                 crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
+                children: <Widget>[
                   _sample(
                     leading: const Icon(
                       Icons.download,
@@ -402,17 +336,32 @@ class _OrionButtonShowcaseScreenState extends State<OrionButtonShowcaseScreen> {
                 ],
               ),
             ),
-            const SizedBox(height: OrionSpacing.space20),
+            const SizedBox(height: OrionSpacing.space24),
 
-            // States Card
+            // States
             OrionShowcaseSection(
               title: 'States',
               subtitle:
                   'In-flight asynchronous action locking and opt-in rapid-tap debounce',
-              card: true,
+              code: r'''
+// Locks automatically until the returned Future completes:
+OrionButton(
+  leading: const Icon(Icons.download, size: 16),
+  label: 'Async action',
+  onPressed: () async {
+    await Future<void>.delayed(const Duration(milliseconds: 1200));
+  },
+);
+
+// Suppresses accidental double-taps:
+OrionButton(
+  debounce: true,
+  label: 'Debounced',
+  onPressed: _handleTap,
+);''',
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
+                children: <Widget>[
                   OrionShowcaseLabeledRow(
                     label: 'Async',
                     child: _sample(
@@ -443,9 +392,9 @@ class _OrionButtonShowcaseScreenState extends State<OrionButtonShowcaseScreen> {
                 ],
               ),
             ),
-            const SizedBox(height: OrionSpacing.space20),
+            const SizedBox(height: OrionSpacing.space24),
 
-            // Customization Card
+            // Customization
             OrionShowcaseSection(
               title: 'Customization',
               subtitle:
@@ -453,13 +402,14 @@ class _OrionButtonShowcaseScreenState extends State<OrionButtonShowcaseScreen> {
               card: true,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
+                children: <Widget>[
                   OrionShowcaseChoice<_ButtonSkin>(
                     label: 'Skin',
                     values: _ButtonSkin.values,
                     selected: _skin,
                     labelOf: _skinLabel,
-                    onChanged: (value) => setState(() => _skin = value),
+                    onChanged: (_ButtonSkin value) =>
+                        setState(() => _skin = value),
                   ),
                   const SizedBox(height: OrionSpacing.space20),
                   Center(

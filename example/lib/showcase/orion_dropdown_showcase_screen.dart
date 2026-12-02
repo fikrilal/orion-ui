@@ -266,181 +266,101 @@ class _OrionDropdownShowcaseScreenState
   Widget build(BuildContext context) {
     return OrionThemedScaffold(
       title: 'Orion Dropdown',
+      description:
+          'Single- and multi-select dropdown with full trigger-width popover or modal bottom-sheet presentation, in-panel combobox search, grouped sections, clearable values, and FormField validation.',
       builder: (BuildContext context) {
-        final ThemeData theme = Theme.of(context);
-        final ColorScheme scheme = theme.colorScheme;
-        final bool isDark = theme.brightness == Brightness.dark;
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            // Top Intro Header
-            Padding(
-              padding: const EdgeInsets.only(bottom: OrionSpacing.space20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: OrionSpacing.space8,
-                      vertical: OrionSpacing.space4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: isDark
-                          ? scheme.onSurface.withValues(alpha: 0.10)
-                          : scheme.onSurface.withValues(alpha: 0.05),
-                      borderRadius: BorderRadius.circular(
-                        OrionRadii.radiusPill,
-                      ),
-                      border: Border.all(
-                        color: scheme.outlineVariant,
-                        width: 1,
-                      ),
-                    ),
-                    child: Text(
-                      'FORM • SELECT & COMBOBOX',
-                      style: TextStyle(
-                        fontSize: 10,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 0.8,
-                        color: scheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: OrionSpacing.space8),
-                  Text(
-                    'Single- and multi-select dropdown with full trigger-width popover or modal bottom-sheet presentation, in-panel combobox search, grouped sections, clearable values, and FormField validation.',
-                    style: TextStyle(
-                      fontSize: 13,
-                      height: 1.45,
-                      color: scheme.onSurfaceVariant,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-
-            // Interactive Playground
+            // Playground
             OrionShowcaseSection(
-              title: 'Interactive Playground',
+              title: 'Playground',
               subtitle:
                   'Test variant, size, presentation (popover / sheet / auto), in-panel search, clearable, and loading states',
               child: OrionShowcasePanel(
                 key: const ValueKey<String>('showcase-panel-playground'),
-                code: _snippet,
-                preview: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                centerPreview: false,
+                preview: OrionDropdown<String>(
+                  key: const ValueKey<String>('showcase-dropdown-playground'),
+                  value: _environment,
+                  placeholder: 'Choose environment',
+                  variant: _variant,
+                  size: _size,
+                  presentation: _presentation,
+                  searchable: _searchable,
+                  clearable: _clearable,
+                  isLoading: _isLoading,
+                  enabled: !_disabled,
+                  error: _showError ? 'Pick an environment' : null,
+                  options: _environments,
+                  onChanged: (String value) =>
+                      setState(() => _environment = value),
+                  onCleared: () => setState(() => _environment = null),
+                ),
+                caption: 'Selected: ${_environment ?? 'none'}',
+                controls: OrionShowcaseControls(
                   children: <Widget>[
-                    Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.symmetric(
-                        vertical: OrionSpacing.space20,
-                        horizontal: OrionSpacing.space16,
-                      ),
-                      decoration: BoxDecoration(
-                        color: scheme.surfaceContainerLowest,
-                        borderRadius: BorderRadius.circular(
-                          OrionRadii.radius12,
-                        ),
-                        border: Border.all(color: scheme.outlineVariant),
-                      ),
-                      child: OrionDropdown<String>(
-                        key: const ValueKey<String>(
-                          'showcase-dropdown-playground',
-                        ),
-                        value: _environment,
-                        placeholder: 'Choose environment',
-                        variant: _variant,
-                        size: _size,
-                        presentation: _presentation,
-                        searchable: _searchable,
-                        clearable: _clearable,
-                        isLoading: _isLoading,
-                        enabled: !_disabled,
-                        error: _showError ? 'Pick an environment' : null,
-                        options: _environments,
-                        onChanged: (String value) =>
-                            setState(() => _environment = value),
-                        onCleared: () => setState(() => _environment = null),
-                      ),
+                    OrionShowcaseChoice<OrionDropdownVariant>(
+                      label: 'Variant',
+                      selected: _variant,
+                      values: OrionDropdownVariant.values,
+                      labelOf: (OrionDropdownVariant v) => switch (v) {
+                        OrionDropdownVariant.outline => 'Outline',
+                        OrionDropdownVariant.filled => 'Filled',
+                        OrionDropdownVariant.underline => 'Underline',
+                      },
+                      onChanged: (OrionDropdownVariant value) =>
+                          setState(() => _variant = value),
                     ),
-                    const SizedBox(height: OrionSpacing.space12),
-                    Text(
-                      'Selected: ${_environment ?? 'none'}',
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: scheme.primary,
-                      ),
+                    OrionShowcaseChoice<OrionDropdownSize>(
+                      label: 'Size',
+                      selected: _size,
+                      values: OrionDropdownSize.values,
+                      labelOf: (OrionDropdownSize s) => switch (s) {
+                        OrionDropdownSize.small => 'Small',
+                        OrionDropdownSize.medium => 'Medium',
+                        OrionDropdownSize.large => 'Large',
+                      },
+                      onChanged: (OrionDropdownSize value) =>
+                          setState(() => _size = value),
                     ),
-                    const SizedBox(height: OrionSpacing.space16),
-                    OrionShowcaseControls(
+                    OrionShowcaseChoice<OrionDropdownPresentation>(
+                      label: 'Presentation',
+                      selected: _presentation,
+                      values: OrionDropdownPresentation.values,
+                      labelOf: (OrionDropdownPresentation p) => switch (p) {
+                        OrionDropdownPresentation.auto => 'Auto',
+                        OrionDropdownPresentation.popover => 'Popover',
+                        OrionDropdownPresentation.sheet => 'Sheet',
+                      },
+                      onChanged: (OrionDropdownPresentation value) =>
+                          setState(() => _presentation = value),
+                    ),
+                    OrionShowcaseFlagBar(
                       children: <Widget>[
-                        OrionShowcaseChoice<OrionDropdownVariant>(
-                          label: 'Variant',
-                          selected: _variant,
-                          values: OrionDropdownVariant.values,
-                          labelOf: (OrionDropdownVariant v) =>
-                              v.name.toUpperCase(),
-                          onChanged: (OrionDropdownVariant value) =>
-                              setState(() => _variant = value),
+                        OrionShowcaseToggle(
+                          label: 'Searchable',
+                          value: _searchable,
+                          onChanged: (bool value) =>
+                              setState(() => _searchable = value),
                         ),
-                        OrionShowcaseChoice<OrionDropdownSize>(
-                          label: 'Size',
-                          selected: _size,
-                          values: OrionDropdownSize.values,
-                          labelOf: (OrionDropdownSize s) =>
-                              s.name.toUpperCase(),
-                          onChanged: (OrionDropdownSize value) =>
-                              setState(() => _size = value),
+                        OrionShowcaseToggle(
+                          label: 'Clearable',
+                          value: _clearable,
+                          onChanged: (bool value) =>
+                              setState(() => _clearable = value),
                         ),
-                        OrionShowcaseChoice<OrionDropdownPresentation>(
-                          label: 'Presentation',
-                          selected: _presentation,
-                          values: OrionDropdownPresentation.values,
-                          labelOf: (OrionDropdownPresentation p) =>
-                              p.name.toUpperCase(),
-                          onChanged: (OrionDropdownPresentation value) =>
-                              setState(() => _presentation = value),
+                        OrionShowcaseToggle(
+                          label: 'Loading',
+                          value: _isLoading,
+                          onChanged: (bool value) =>
+                              setState(() => _isLoading = value),
                         ),
-                        Row(
-                          children: <Widget>[
-                            Expanded(
-                              child: OrionShowcaseToggle(
-                                label: 'Searchable',
-                                value: _searchable,
-                                onChanged: (bool value) =>
-                                    setState(() => _searchable = value),
-                              ),
-                            ),
-                            Expanded(
-                              child: OrionShowcaseToggle(
-                                label: 'Clearable',
-                                value: _clearable,
-                                onChanged: (bool value) =>
-                                    setState(() => _clearable = value),
-                              ),
-                            ),
-                          ],
-                        ),
-                        Row(
-                          children: <Widget>[
-                            Expanded(
-                              child: OrionShowcaseToggle(
-                                label: 'Loading',
-                                value: _isLoading,
-                                onChanged: (bool value) =>
-                                    setState(() => _isLoading = value),
-                              ),
-                            ),
-                            Expanded(
-                              child: OrionShowcaseToggle(
-                                label: 'Disabled',
-                                value: _disabled,
-                                onChanged: (bool value) =>
-                                    setState(() => _disabled = value),
-                              ),
-                            ),
-                          ],
+                        OrionShowcaseToggle(
+                          label: 'Disabled',
+                          value: _disabled,
+                          onChanged: (bool value) =>
+                              setState(() => _disabled = value),
                         ),
                         OrionShowcaseToggle(
                           label: 'Error',
@@ -452,17 +372,29 @@ class _OrionDropdownShowcaseScreenState
                     ),
                   ],
                 ),
+                code: _snippet,
               ),
             ),
 
-            const SizedBox(height: OrionSpacing.space20),
+            const SizedBox(height: OrionSpacing.space24),
 
             // Multi-Select Section
             OrionShowcaseSection(
               title: 'Multi-Select & Inline Tags',
               subtitle:
                   'OrionDropdown.multi with checkboxes, grouped sections, inline tags, +N overflow, and Clear/Done footer',
-              card: true,
+              code: r'''
+OrionDropdown<String>.multi(
+  label: 'Tech stack',
+  placeholder: 'Select skills',
+  searchable: true,
+  clearable: true,
+  maxVisibleTags: 2,
+  options: _skillOptions,
+  values: _selectedSkills,
+  onValuesChanged: (Set<String> next) =>
+      setState(() => _selectedSkills = next),
+)''',
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
@@ -473,8 +405,11 @@ class _OrionDropdownShowcaseScreenState
                       OrionDropdownPresentation.popover,
                       OrionDropdownPresentation.sheet,
                     ],
-                    labelOf: (OrionDropdownPresentation p) =>
-                        p.name.toUpperCase(),
+                    labelOf: (OrionDropdownPresentation p) => switch (p) {
+                      OrionDropdownPresentation.auto => 'Auto',
+                      OrionDropdownPresentation.popover => 'Popover',
+                      OrionDropdownPresentation.sheet => 'Sheet',
+                    },
                     onChanged: (OrionDropdownPresentation value) =>
                         setState(() => _multiPresentation = value),
                   ),
@@ -496,36 +431,51 @@ class _OrionDropdownShowcaseScreenState
               ),
             ),
 
-            const SizedBox(height: OrionSpacing.space20),
+            const SizedBox(height: OrionSpacing.space24),
 
             // Grouped Searchable Bottom-Sheet Picker
             OrionShowcaseSection(
               title: 'Grouped Searchable Sheet Picker',
               subtitle:
                   'Bottom-sheet mode with group headers, search aliases (try "USA", "UK", "Nippon"), and trailing country codes',
-              card: true,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  OrionDropdown<String>(
-                    key: const ValueKey<String>('showcase-dropdown-countries'),
-                    label: 'Country / Region',
-                    placeholder: 'Find a country',
-                    searchPlaceholder: 'Search name, region, or code...',
-                    searchable: true,
-                    clearable: true,
-                    presentation: OrionDropdownPresentation.sheet,
-                    value: _country,
-                    options: _countries,
-                    onChanged: (String value) =>
-                        setState(() => _country = value),
-                    onCleared: () => setState(() => _country = null),
-                  ),
-                ],
+              code: r'''
+OrionDropdown<String>(
+  label: 'Country / Region',
+  placeholder: 'Find a country',
+  searchPlaceholder: 'Search name, region, or code...',
+  searchable: true,
+  clearable: true,
+  presentation: OrionDropdownPresentation.sheet,
+  value: _country,
+  options: const [
+    OrionDropdownOption(
+      value: 'jp',
+      label: 'Japan',
+      description: 'Tokyo (UTC+9)',
+      group: 'Asia',
+      searchTerms: ['Nippon', 'JP', 'Tokyo'],
+      trailing: Text('JP'),
+    ),
+  ],
+  onChanged: (String value) => setState(() => _country = value),
+  onCleared: () => setState(() => _country = null),
+)''',
+              child: OrionDropdown<String>(
+                key: const ValueKey<String>('showcase-dropdown-countries'),
+                label: 'Country / Region',
+                placeholder: 'Find a country',
+                searchPlaceholder: 'Search name, region, or code...',
+                searchable: true,
+                clearable: true,
+                presentation: OrionDropdownPresentation.sheet,
+                value: _country,
+                options: _countries,
+                onChanged: (String value) => setState(() => _country = value),
+                onCleared: () => setState(() => _country = null),
               ),
             ),
 
-            const SizedBox(height: OrionSpacing.space20),
+            const SizedBox(height: OrionSpacing.space24),
 
             // Adaptive Long List (16 Timezones)
             OrionShowcaseSection(
@@ -547,7 +497,7 @@ class _OrionDropdownShowcaseScreenState
               ),
             ),
 
-            const SizedBox(height: OrionSpacing.space20),
+            const SizedBox(height: OrionSpacing.space24),
 
             // Form States Specimen
             OrionShowcaseSection(

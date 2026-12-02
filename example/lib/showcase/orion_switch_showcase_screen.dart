@@ -42,6 +42,8 @@ class _OrionSwitchShowcaseScreenState extends State<OrionSwitchShowcaseScreen> {
   OrionSwitchStyle? _skinStyle(BuildContext context) {
     final ColorScheme scheme = Theme.of(context).colorScheme;
     const Color emerald = Color(0xFF16A34A);
+    final Color destructive = OrionColors.destructiveFill(scheme);
+    final Color onDestructive = OrionColors.onDestructiveFill(scheme);
     return switch (_skin) {
       _SwitchSkin.standard => null,
       _SwitchSkin.emerald => OrionSwitchStyle(
@@ -61,7 +63,9 @@ class _OrionSwitchShowcaseScreenState extends State<OrionSwitchShowcaseScreen> {
           Set<WidgetState> states,
         ) {
           if (states.contains(WidgetState.disabled)) {
-            return scheme.surface.withValues(alpha: 0.72);
+            return scheme.brightness == Brightness.dark
+                ? scheme.onSurface.withValues(alpha: 0.38)
+                : scheme.surface.withValues(alpha: 0.72);
           }
           return Colors.white;
         }),
@@ -73,8 +77,8 @@ class _OrionSwitchShowcaseScreenState extends State<OrionSwitchShowcaseScreen> {
         ) {
           if (states.contains(WidgetState.selected)) {
             return states.contains(WidgetState.disabled)
-                ? scheme.error.withValues(alpha: 0.38)
-                : scheme.error;
+                ? destructive.withValues(alpha: 0.38)
+                : destructive;
           }
           return states.contains(WidgetState.disabled)
               ? scheme.onSurface.withValues(alpha: 0.12)
@@ -84,15 +88,17 @@ class _OrionSwitchShowcaseScreenState extends State<OrionSwitchShowcaseScreen> {
           Set<WidgetState> states,
         ) {
           if (states.contains(WidgetState.disabled)) {
-            return scheme.surface.withValues(alpha: 0.72);
+            return scheme.brightness == Brightness.dark
+                ? scheme.onSurface.withValues(alpha: 0.38)
+                : scheme.surface.withValues(alpha: 0.72);
           }
           return states.contains(WidgetState.selected)
-              ? scheme.onError
+              ? onDestructive
               : (scheme.brightness == Brightness.dark
                     ? scheme.onSurface
                     : scheme.surface);
         }),
-        activeIconColor: scheme.error,
+        activeIconColor: destructive,
       ),
     };
   }
@@ -133,172 +139,90 @@ class _OrionSwitchShowcaseScreenState extends State<OrionSwitchShowcaseScreen> {
   Widget build(BuildContext context) {
     return OrionThemedScaffold(
       title: 'Orion Switch',
+      description:
+          'Tactile pill switch supporting tap, horizontal drag/flick with midpoint haptics, true stadium capsule elongation on hold, optional thumb icons, and clickable settings rows.',
       builder: (BuildContext context) {
-        final ThemeData theme = Theme.of(context);
-        final ColorScheme scheme = theme.colorScheme;
-        final bool isDark = theme.brightness == Brightness.dark;
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            // Top Intro Header
-            Padding(
-              padding: const EdgeInsets.only(bottom: OrionSpacing.space20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: OrionSpacing.space8,
-                      vertical: OrionSpacing.space4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: isDark
-                          ? scheme.onSurface.withValues(alpha: 0.10)
-                          : scheme.onSurface.withValues(alpha: 0.05),
-                      borderRadius: BorderRadius.circular(
-                        OrionRadii.radiusPill,
-                      ),
-                      border: Border.all(
-                        color: scheme.outlineVariant,
-                        width: 1,
-                      ),
-                    ),
-                    child: Text(
-                      'SELECTION • DRAG & CAPSULE PHYSICS',
-                      style: TextStyle(
-                        fontSize: 10,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 0.8,
-                        color: scheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: OrionSpacing.space8),
-                  Text(
-                    'Tactile pill switch supporting tap, horizontal drag/flick '
-                    'with midpoint haptics, true stadium capsule elongation on '
-                    'hold, optional thumb icons, and clickable settings rows.',
-                    style: TextStyle(
-                      fontSize: 13.5,
-                      height: 1.4,
-                      color: scheme.onSurfaceVariant,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-
-            // Interactive Playground
+            // Hero Playground
             OrionShowcaseSection(
-              title: 'Interactive Playground',
+              title: 'Playground',
               subtitle:
                   'Tap, hold to feel capsule elongation, or drag horizontally across the track',
               child: OrionShowcasePanel(
                 key: const ValueKey<String>('showcase-panel-playground'),
-                code: _snippet,
-                preview: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                centerPreview: true,
+                preview: OrionSwitch(
+                  value: _playgroundOn,
+                  size: _size,
+                  style: _skinStyle(context),
+                  activeIcon: _showIcons
+                      ? const Icon(Icons.check_rounded)
+                      : null,
+                  inactiveIcon: _showIcons
+                      ? const Icon(Icons.close_rounded)
+                      : null,
+                  semanticLabel: 'Notifications',
+                  tooltip: 'Tap or drag to toggle',
+                  onChanged: _disabled
+                      ? null
+                      : (bool value) => setState(() => _playgroundOn = value),
+                ),
+                caption: _disabled
+                    ? 'Disabled (${_playgroundOn ? 'On' : 'Off'})'
+                    : (_playgroundOn ? 'On' : 'Off'),
+                controls: OrionShowcaseControls(
                   children: <Widget>[
-                    Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: OrionSpacing.space16,
-                        vertical: OrionSpacing.space24,
-                      ),
-                      decoration: BoxDecoration(
-                        color: scheme.surfaceContainerLowest,
-                        borderRadius: BorderRadius.circular(
-                          OrionRadii.radius12,
-                        ),
-                        border: Border.all(
-                          color: scheme.outlineVariant,
-                          width: 1,
-                        ),
-                      ),
-                      child: Column(
-                        children: <Widget>[
-                          OrionSwitch(
-                            value: _playgroundOn,
-                            size: _size,
-                            style: _skinStyle(context),
-                            activeIcon: _showIcons
-                                ? const Icon(Icons.check_rounded)
-                                : null,
-                            inactiveIcon: _showIcons
-                                ? const Icon(Icons.close_rounded)
-                                : null,
-                            semanticLabel: 'Notifications',
-                            tooltip: 'Tap or drag to toggle',
-                            onChanged: _disabled
-                                ? null
-                                : (bool value) =>
-                                      setState(() => _playgroundOn = value),
-                          ),
-                          const SizedBox(height: OrionSpacing.space8),
-                          Text(
-                            _disabled
-                                ? 'Disabled (${_playgroundOn ? 'On' : 'Off'})'
-                                : (_playgroundOn ? 'On' : 'Off'),
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
-                              color: scheme.onSurfaceVariant,
-                            ),
-                          ),
-                        ],
-                      ),
+                    OrionShowcaseChoice<OrionSwitchSize>(
+                      label: 'Size',
+                      values: OrionSwitchSize.values,
+                      selected: _size,
+                      labelOf: _sizeLabel,
+                      onChanged: (OrionSwitchSize v) =>
+                          setState(() => _size = v),
                     ),
-                    const SizedBox(height: OrionSpacing.space16),
-                    OrionShowcaseControls(
+                    OrionShowcaseChoice<_SwitchSkin>(
+                      label: 'Skin',
+                      values: _SwitchSkin.values,
+                      selected: _skin,
+                      labelOf: _skinLabel,
+                      onChanged: (_SwitchSkin v) => setState(() => _skin = v),
+                    ),
+                    OrionShowcaseFlagBar(
                       children: <Widget>[
-                        OrionShowcaseChoice<OrionSwitchSize>(
-                          label: 'Size',
-                          values: OrionSwitchSize.values,
-                          selected: _size,
-                          labelOf: _sizeLabel,
-                          onChanged: (OrionSwitchSize v) =>
-                              setState(() => _size = v),
+                        OrionShowcaseToggle(
+                          label: 'Thumb Icons',
+                          value: _showIcons,
+                          onChanged: (bool v) => setState(() => _showIcons = v),
                         ),
-                        OrionShowcaseChoice<_SwitchSkin>(
-                          label: 'Skin',
-                          values: _SwitchSkin.values,
-                          selected: _skin,
-                          labelOf: _skinLabel,
-                          onChanged: (_SwitchSkin v) =>
-                              setState(() => _skin = v),
-                        ),
-                        Wrap(
-                          spacing: OrionSpacing.space24,
-                          runSpacing: OrionSpacing.space12,
-                          children: <Widget>[
-                            OrionShowcaseToggle(
-                              label: 'Thumb Icons',
-                              value: _showIcons,
-                              onChanged: (bool v) =>
-                                  setState(() => _showIcons = v),
-                            ),
-                            OrionShowcaseToggle(
-                              label: 'Disabled',
-                              value: _disabled,
-                              onChanged: (bool v) =>
-                                  setState(() => _disabled = v),
-                            ),
-                          ],
+                        OrionShowcaseToggle(
+                          label: 'Disabled',
+                          value: _disabled,
+                          onChanged: (bool v) => setState(() => _disabled = v),
                         ),
                       ],
                     ),
                   ],
                 ),
+                code: _snippet,
               ),
             ),
-            const SizedBox(height: OrionSpacing.space20),
+            const SizedBox(height: OrionSpacing.space24),
 
-            // Sizes & Thumb Icons Card
+            // Sizes & Thumb Icons
             OrionShowcaseSection(
               title: 'Sizes & Thumb Icons',
               subtitle:
                   'Small (40×24 with 44 pt hit target), Medium (52×32), Large (64×38), and undistorted capsule icons',
-              card: true,
+              code: r'''
+OrionSwitch(
+  size: OrionSwitchSize.large,
+  value: _darkMode,
+  activeIcon: const Icon(Icons.dark_mode_rounded),
+  inactiveIcon: const Icon(Icons.light_mode_rounded),
+  onChanged: (bool v) => setState(() => _darkMode = v),
+)''',
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
@@ -352,14 +276,28 @@ class _OrionSwitchShowcaseScreenState extends State<OrionSwitchShowcaseScreen> {
                 ],
               ),
             ),
-            const SizedBox(height: OrionSpacing.space20),
+            const SizedBox(height: OrionSpacing.space24),
 
             // Settings Rows (Label, Subtitle & Control Affinity)
             OrionShowcaseSection(
               title: 'Labeled Settings Rows',
               subtitle:
                   'Full-row tap targets with unified screen-reader semantics and trailing or leading placement',
-              card: true,
+              code: r'''
+OrionSwitch(
+  value: _pushNotifications,
+  label: 'Push notifications',
+  subtitle: 'Alerts for mentions, replies, and task updates',
+  onChanged: (bool v) => setState(() => _pushNotifications = v),
+);
+
+OrionSwitch(
+  value: _leadingLogs,
+  size: OrionSwitchSize.small,
+  controlAffinity: OrionSwitchControlAffinity.leading,
+  label: 'Include diagnostic logs',
+  onChanged: (bool v) => setState(() => _leadingLogs = v),
+);''',
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
@@ -402,7 +340,7 @@ class _OrionSwitchShowcaseScreenState extends State<OrionSwitchShowcaseScreen> {
                 ],
               ),
             ),
-            const SizedBox(height: OrionSpacing.space20),
+            const SizedBox(height: OrionSpacing.space24),
 
             // States Reference Matrix
             OrionShowcaseSection(

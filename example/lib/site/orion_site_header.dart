@@ -70,63 +70,78 @@ class OrionSiteHeader extends StatelessWidget {
                     const SizedBox(width: OrionSpacing.space8),
                   ],
 
-                  // Brand mark → Home
-                  OrionPressable(
-                    key: const ValueKey<String>('site-brand-home'),
-                    onTap: () => onNavigate(const OrionSiteRoute.home()),
-                    pressedScale: 0.97,
+                  Expanded(
                     child: Row(
-                      mainAxisSize: MainAxisSize.min,
                       children: <Widget>[
-                        Container(
-                          width: 24,
-                          height: 24,
-                          alignment: Alignment.center,
-                          decoration: BoxDecoration(
-                            color: scheme.primary,
-                            borderRadius: BorderRadius.circular(
-                              OrionRadii.radius6,
+                        // Brand mark → Home
+                        Flexible(
+                          child: OrionPressable(
+                            key: const ValueKey<String>('site-brand-home'),
+                            onTap: () =>
+                                onNavigate(const OrionSiteRoute.home()),
+                            pressedScale: 0.97,
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: <Widget>[
+                                Container(
+                                  width: 24,
+                                  height: 24,
+                                  alignment: Alignment.center,
+                                  decoration: BoxDecoration(
+                                    color: scheme.primary,
+                                    borderRadius: BorderRadius.circular(
+                                      OrionRadii.radius6,
+                                    ),
+                                  ),
+                                  child: Icon(
+                                    Icons.auto_awesome_rounded,
+                                    size: 14,
+                                    color: scheme.onPrimary,
+                                  ),
+                                ),
+                                const SizedBox(width: OrionSpacing.space8),
+                                Flexible(
+                                  child: Text(
+                                    'orion/ui',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.w700,
+                                      letterSpacing: -0.4,
+                                      color: scheme.onSurface,
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
-                          child: Icon(
-                            Icons.auto_awesome_rounded,
-                            size: 14,
-                            color: scheme.onPrimary,
-                          ),
                         ),
-                        const SizedBox(width: OrionSpacing.space8),
-                        Text(
-                          'orion/ui',
-                          style: TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: -0.4,
-                            color: scheme.onSurface,
+                        if (!compact) ...<Widget>[
+                          const SizedBox(width: OrionSpacing.space20),
+                          _NavLink(
+                            key: const ValueKey<String>('site-nav-docs'),
+                            label: 'Docs',
+                            active: route.isDocs,
+                            onTap: () =>
+                                onNavigate(const OrionSiteRoute.docs()),
                           ),
-                        ),
+                          const SizedBox(width: OrionSpacing.space4),
+                          _NavLink(
+                            key: const ValueKey<String>('site-nav-components'),
+                            label: 'Components',
+                            active:
+                                route.section == OrionSiteSection.components,
+                            onTap: () => onNavigate(
+                              const OrionSiteRoute.componentsIndex(),
+                            ),
+                          ),
+                        ],
                       ],
                     ),
                   ),
 
-                  if (!compact) ...<Widget>[
-                    const SizedBox(width: OrionSpacing.space20),
-                    _NavLink(
-                      key: const ValueKey<String>('site-nav-docs'),
-                      label: 'Docs',
-                      active: route.isDocs,
-                      onTap: () => onNavigate(const OrionSiteRoute.docs()),
-                    ),
-                    const SizedBox(width: OrionSpacing.space4),
-                    _NavLink(
-                      key: const ValueKey<String>('site-nav-components'),
-                      label: 'Components',
-                      active: route.section == OrionSiteSection.components,
-                      onTap: () =>
-                          onNavigate(const OrionSiteRoute.componentsIndex()),
-                    ),
-                  ],
-
-                  const Spacer(),
+                  const SizedBox(width: OrionSpacing.space8),
 
                   // Quick Search trigger (Command Palette)
                   if (!compact)
@@ -142,16 +157,22 @@ class OrionSiteHeader extends StatelessWidget {
                       onTap: onOpenSearch,
                     ),
 
-                  const SizedBox(width: OrionSpacing.space8),
-                  _HeaderVerticalRule(color: scheme.outlineVariant),
-                  const SizedBox(width: OrionSpacing.space8),
+                  if (!compact) ...<Widget>[
+                    const SizedBox(width: OrionSpacing.space8),
+                    _HeaderVerticalRule(color: scheme.outlineVariant),
+                    const SizedBox(width: OrionSpacing.space8),
+                  ] else
+                    const SizedBox(width: OrionSpacing.space8),
 
                   // Brand Accent Popover
                   OrionShowcaseAccentButton(controller: themeController),
 
-                  const SizedBox(width: OrionSpacing.space8),
-                  _HeaderVerticalRule(color: scheme.outlineVariant),
-                  const SizedBox(width: OrionSpacing.space8),
+                  if (!compact) ...<Widget>[
+                    const SizedBox(width: OrionSpacing.space8),
+                    _HeaderVerticalRule(color: scheme.outlineVariant),
+                    const SizedBox(width: OrionSpacing.space8),
+                  ] else
+                    const SizedBox(width: OrionSpacing.space8),
 
                   // Light / Dark mode switcher
                   _HeaderIconButton(

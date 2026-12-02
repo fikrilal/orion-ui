@@ -87,76 +87,41 @@ class _OrionCalendarShowcaseScreenState
   }
 
   String get _snippet {
-    if (_mode == _CalendarDemoMode.single) {
-      return '''OrionCalendar(
-  value: _selectedDate,
-  onChanged: (DateTime day) => setState(() => _selectedDate = day),
-);''';
-    }
-    return '''OrionCalendar.range(
-  rangeValue: _range,
-  onRangeChanged: (DateTimeRange? range) => setState(() => _range = range),
-);''';
+    final List<String> lines = <String>[
+      _mode == _CalendarDemoMode.single
+          ? 'OrionCalendar('
+          : 'OrionCalendar.range(',
+      if (_mode == _CalendarDemoMode.single)
+        '  value: _selectedDate,'
+      else
+        '  rangeValue: _range,',
+      if (_blockWeekends)
+        '  selectableDayPredicate: (DateTime day) =>\n'
+            '      day.weekday != DateTime.saturday &&\n'
+            '      day.weekday != DateTime.sunday,',
+      if (_mode == _CalendarDemoMode.single)
+        '  onChanged: (DateTime day) => setState(() => _selectedDate = day),'
+      else
+        '  onRangeChanged: (DateTimeRange? range) =>\n'
+            '      setState(() => _range = range),',
+      ');',
+    ];
+    return lines.join('\n');
   }
 
   @override
   Widget build(BuildContext context) {
     return OrionThemedScaffold(
       title: 'Orion Calendar',
+      description:
+          'Swipeable month grid with inline month/year quick-jump, Today shortcut, Airbnb-style continuous range strips, and Wise-style modal picker sheets with quick presets.',
       builder: (BuildContext context) {
         final ThemeData theme = Theme.of(context);
         final ColorScheme scheme = theme.colorScheme;
-        final bool isDark = theme.brightness == Brightness.dark;
         final MaterialLocalizations loc = MaterialLocalizations.of(context);
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
-            // Intro header
-            Padding(
-              padding: const EdgeInsets.only(bottom: OrionSpacing.space20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: OrionSpacing.space8,
-                      vertical: OrionSpacing.space4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: isDark
-                          ? scheme.onSurface.withValues(alpha: 0.10)
-                          : scheme.onSurface.withValues(alpha: 0.05),
-                      borderRadius: BorderRadius.circular(
-                        OrionRadii.radiusPill,
-                      ),
-                      border: Border.all(
-                        color: scheme.outlineVariant,
-                        width: 1,
-                      ),
-                    ),
-                    child: Text(
-                      'INPUT • SINGLE, RANGE & PICKER SHEETS',
-                      style: TextStyle(
-                        fontSize: 10,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 0.8,
-                        color: scheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: OrionSpacing.space8),
-                  Text(
-                    'Swipeable month grid with inline month/year quick-jump, Today shortcut, Airbnb-style continuous range strips, and Wise-style modal picker sheets with quick presets.',
-                    style: TextStyle(
-                      fontSize: 13.5,
-                      height: 1.4,
-                      color: scheme.onSurfaceVariant,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-
             // Hero Playground
             OrionShowcaseSection(
               title: 'Playground',
@@ -164,34 +129,27 @@ class _OrionCalendarShowcaseScreenState
                   'Swipe horizontally across dates or tap the Month Year pill to jump years',
               child: OrionShowcasePanel(
                 key: const ValueKey<String>('showcase-panel-playground'),
+                centerPreview: false,
+                minStageHeight: 0,
+                stagePadding: const EdgeInsets.all(OrionSpacing.space20),
                 preview: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: <Widget>[
-                    Container(
-                      padding: const EdgeInsets.all(OrionSpacing.space16),
-                      decoration: BoxDecoration(
-                        color: scheme.surfaceContainerLowest,
-                        borderRadius: BorderRadius.circular(
-                          OrionRadii.radius16,
-                        ),
-                        border: Border.all(color: scheme.outlineVariant),
-                      ),
-                      child: _mode == _CalendarDemoMode.single
-                          ? OrionCalendar(
-                              key: const Key('showcase-calendar-inline'),
-                              value: _singleDate,
-                              selectableDayPredicate: _predicate,
-                              onChanged: (DateTime day) =>
-                                  setState(() => _singleDate = day),
-                            )
-                          : OrionCalendar.range(
-                              key: const Key('showcase-calendar-range'),
-                              rangeValue: _rangeDate,
-                              selectableDayPredicate: _predicate,
-                              onRangeChanged: (DateTimeRange? range) =>
-                                  setState(() => _rangeDate = range),
-                            ),
-                    ),
+                    _mode == _CalendarDemoMode.single
+                        ? OrionCalendar(
+                            key: const Key('showcase-calendar-inline'),
+                            value: _singleDate,
+                            selectableDayPredicate: _predicate,
+                            onChanged: (DateTime day) =>
+                                setState(() => _singleDate = day),
+                          )
+                        : OrionCalendar.range(
+                            key: const Key('showcase-calendar-range'),
+                            rangeValue: _rangeDate,
+                            selectableDayPredicate: _predicate,
+                            onRangeChanged: (DateTimeRange? range) =>
+                                setState(() => _rangeDate = range),
+                          ),
                     const SizedBox(height: OrionSpacing.space12),
                     Text(
                       _mode == _CalendarDemoMode.single
@@ -205,7 +163,10 @@ class _OrionCalendarShowcaseScreenState
                         fontWeight: FontWeight.w500,
                       ),
                     ),
-                    const SizedBox(height: OrionSpacing.space16),
+                  ],
+                ),
+                controls: OrionShowcaseControls(
+                  children: <Widget>[
                     OrionShowcaseChoice<_CalendarDemoMode>(
                       label: 'Selection mode',
                       values: _CalendarDemoMode.values,
@@ -215,12 +176,15 @@ class _OrionCalendarShowcaseScreenState
                       onChanged: (_CalendarDemoMode m) =>
                           setState(() => _mode = m),
                     ),
-                    const SizedBox(height: OrionSpacing.space16),
-                    OrionShowcaseToggle(
-                      label: 'Block weekends (strikethrough)',
-                      value: _blockWeekends,
-                      onChanged: (bool value) =>
-                          setState(() => _blockWeekends = value),
+                    OrionShowcaseFlagBar(
+                      children: <Widget>[
+                        OrionShowcaseToggle(
+                          label: 'Block weekends (strikethrough)',
+                          value: _blockWeekends,
+                          onChanged: (bool value) =>
+                              setState(() => _blockWeekends = value),
+                        ),
+                      ],
                     ),
                   ],
                 ),
@@ -229,35 +193,59 @@ class _OrionCalendarShowcaseScreenState
             ),
             const SizedBox(height: OrionSpacing.space24),
 
-            // Modal Date Picker Sheets
+            // Single Date Picker Sheet
             OrionShowcaseSection(
-              title: 'Modal Date Picker Sheets',
+              title: 'Single Date Picker Sheet',
               subtitle:
-                  'Floating OrionBottomSheet with live summary bar and validation',
-              card: true,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: <Widget>[
-                  OrionTextField(
-                    key: const Key('showcase-calendar-single-field'),
-                    controller: _singleField,
-                    readOnly: true,
-                    label: 'Single date',
-                    hint: 'Select transfer date',
-                    suffix: const Icon(Icons.calendar_today_outlined, size: 18),
-                    onTap: () => _openSingleSheet(context),
-                  ),
-                  const SizedBox(height: OrionSpacing.space16),
-                  OrionTextField(
-                    key: const Key('showcase-calendar-range-field'),
-                    controller: _rangeField,
-                    readOnly: true,
-                    label: 'Date range',
-                    hint: 'Select statement period',
-                    suffix: const Icon(Icons.date_range_rounded, size: 18),
-                    onTap: () => _openRangeSheet(context),
-                  ),
-                ],
+                  'Floating OrionBottomSheet picker with Clear/Confirm footer and day predicates',
+              code: '''final DateTime? picked = await showOrionDatePickerSheet(
+  context: context,
+  initialDate: _selectedDate ?? DateTime.now(),
+  firstDate: DateTime(2020, 1, 1),
+  lastDate: DateTime(2030, 12, 31),
+  title: 'Schedule transfer',
+  resetLabel: 'Clear',
+  confirmLabel: 'Confirm',
+);''',
+              child: OrionTextField(
+                key: const Key('showcase-calendar-single-field'),
+                controller: _singleField,
+                readOnly: true,
+                label: 'Single date',
+                hint: 'Select transfer date',
+                suffix: const Icon(Icons.calendar_today_outlined, size: 18),
+                onTap: () => _openSingleSheet(context),
+              ),
+            ),
+            const SizedBox(height: OrionSpacing.space24),
+
+            // Date Range Picker Sheet
+            OrionShowcaseSection(
+              title: 'Date Range Picker Sheet',
+              subtitle:
+                  'Modal range sheet with live From / To summary bar and min/max span validation',
+              code:
+                  '''final DateTimeRange? picked = await showOrionDateRangePickerSheet(
+  context: context,
+  initialRange: _selectedRange,
+  firstDate: DateTime(2020, 1, 1),
+  lastDate: DateTime(2030, 12, 31),
+  minRangeDays: 2,
+  maxRangeDays: 60,
+  title: 'Filter statement',
+  startLabel: 'From',
+  endLabel: 'To',
+  constraintMessage: 'Select between 2 and 60 days.',
+  confirmLabel: 'Apply range',
+);''',
+              child: OrionTextField(
+                key: const Key('showcase-calendar-range-field'),
+                controller: _rangeField,
+                readOnly: true,
+                label: 'Date range',
+                hint: 'Select statement period',
+                suffix: const Icon(Icons.date_range_rounded, size: 18),
+                onTap: () => _openRangeSheet(context),
               ),
             ),
           ],

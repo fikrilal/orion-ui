@@ -5,10 +5,10 @@ import 'package:orion_ui/orion_ui.dart';
 
 /// Playground for [OrionNavigationBar].
 ///
-/// The Visible and Disabled flags in the top controls card drive every sample;
-/// the sections below hold the destination matrix, the page-change sample,
-/// 5-tab dense stress layouts, customization skins (including frosted and
-/// docked), and the playground with live code generation.
+/// The hero Playground hosts the skin selector plus shared Visible and Disabled
+/// flags that drive every specimen below: destination badges, 5-tab expanding
+/// layout with disabled items, live PageView drag tracking with frosted glass,
+/// and docked full-width chrome.
 class OrionNavigationShowcaseScreen extends StatefulWidget {
   const OrionNavigationShowcaseScreen({super.key});
 
@@ -78,10 +78,16 @@ class _OrionNavigationShowcaseScreenState
       ];
 
   final PageController _pages = PageController();
-  late final AnimationController _jump = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 320),
-  );
+  late final AnimationController _jump;
+
+  @override
+  void initState() {
+    super.initState();
+    _jump = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 320),
+    );
+  }
 
   // Flags: shared by every sample on the page.
   bool _visible = true;
@@ -137,6 +143,9 @@ class _OrionNavigationShowcaseScreenState
       _userDrag = false;
     });
     if ((index - from).abs() > 1) {
+      if (!_pages.hasClients) {
+        return;
+      }
       setState(() {
         _jumpFrom = from;
         _jumpTo = index;
@@ -145,16 +154,20 @@ class _OrionNavigationShowcaseScreenState
         if (!mounted) {
           return;
         }
-        _pages.jumpToPage(index);
+        if (_pages.hasClients) {
+          _pages.jumpToPage(index);
+        }
         setState(() => _jumpFrom = null);
       });
       return;
     }
-    _pages.animateToPage(
-      index,
-      duration: const Duration(milliseconds: 300),
-      curve: Curves.easeOut,
-    );
+    if (_pages.hasClients) {
+      _pages.animateToPage(
+        index,
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeOut,
+      );
+    }
   }
 
   OrionNavigationBarVariant get _skinVariant => _skin == _BarSkin.docked
@@ -247,8 +260,20 @@ class _OrionNavigationShowcaseScreenState
     ];
     if (_skin == _BarSkin.docked) {
       lines.add('  variant: OrionNavigationBarVariant.docked,');
+      lines.add('  useSafeArea: false,');
     } else if (_skin == _BarSkin.frosted) {
       lines.add('  style: OrionNavigationBarStyle.from(frosted: true),');
+    } else if (_skin == _BarSkin.filled) {
+      lines.addAll(<String>[
+        '  style: OrionNavigationBarStyle(',
+        '    selectionColor: WidgetStatePropertyAll(scheme.primary),',
+        '    destinationColor: WidgetStateProperty.resolveWith(',
+        '      (states) => states.contains(WidgetState.selected)',
+        '          ? scheme.onPrimary',
+        '          : scheme.onSurfaceVariant,',
+        '    ),',
+        '  ),',
+      ]);
     } else if (_skin == _BarSkin.icons) {
       lines.add(
         '  style: OrionNavigationBarStyle.from(labelMode: OrionNavigationLabelMode.none),',
@@ -278,7 +303,7 @@ class _OrionNavigationShowcaseScreenState
     final ThemeData theme = Theme.of(context);
     final ColorScheme scheme = theme.colorScheme;
     return ColoredBox(
-      color: scheme.surface,
+      color: scheme.surfaceContainerLow,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(
           OrionSpacing.space24,
@@ -333,85 +358,66 @@ class _OrionNavigationShowcaseScreenState
   Widget build(BuildContext context) {
     return OrionThemedScaffold(
       title: 'Orion Navigation',
-      builder: (context) {
-        final theme = Theme.of(context);
-        final scheme = theme.colorScheme;
-        final isDark = theme.brightness == Brightness.dark;
+      description:
+          'Floating or docked navigation bar with sliding pill, selectedIcon cross-fade, count/dot badges, frosted glass, and pager drag tracking.',
+      builder: (BuildContext context) {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Top Intro Header
-            Padding(
-              padding: const EdgeInsets.only(bottom: OrionSpacing.space20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: OrionSpacing.space8,
-                      vertical: OrionSpacing.space4,
+          children: <Widget>[
+            // Hero Playground
+            OrionShowcaseSection(
+              title: 'Playground',
+              subtitle:
+                  'Switch floating, docked, frosted, filled, and label modes with shared visibility and disabled flags',
+              child: OrionShowcasePanel(
+                key: const ValueKey<String>('showcase-panel-playground'),
+                centerPreview: false,
+                minStageHeight: 0,
+                stagePadding: const EdgeInsets.symmetric(
+                  horizontal: OrionSpacing.space16,
+                  vertical: OrionSpacing.space24,
+                ),
+                preview: _sampleBar(
+                  variant: _skinVariant,
+                  useSafeArea: false,
+                  style: _skinStyle(context),
+                ),
+                caption:
+                    'Active destination: ${_destinations[_index].label} — Visible and Disabled flags apply to every specimen below.',
+                controls: OrionShowcaseControls(
+                  children: <Widget>[
+                    OrionShowcaseChoice<_BarSkin>(
+                      label: 'Skin',
+                      values: _BarSkin.values,
+                      selected: _skin,
+                      labelOf: _skinLabel,
+                      onChanged: (_BarSkin value) =>
+                          setState(() => _skin = value),
                     ),
-                    decoration: BoxDecoration(
-                      color: isDark
-                          ? scheme.onSurface.withValues(alpha: 0.10)
-                          : scheme.onSurface.withValues(alpha: 0.05),
-                      borderRadius: BorderRadius.circular(
-                        OrionRadii.radiusPill,
-                      ),
-                      border: Border.all(
-                        color: scheme.outlineVariant,
-                        width: 1,
-                      ),
-                    ),
-                    child: Text(
-                      'SURFACE CAPSULE • DOCKED • TRAVEL SPRING',
-                      style: TextStyle(
-                        fontSize: 10,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 0.8,
-                        color: scheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: OrionSpacing.space8),
-                  Text(
-                    'Floating or docked navigation bar with sliding pill, selectedIcon cross-fade, count/dot badges, frosted glass, and pager drag tracking.',
-                    style: TextStyle(
-                      fontSize: 13.5,
-                      height: 1.4,
-                      color: scheme.onSurfaceVariant,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-
-            OrionShowcaseControls(
-              children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      child: OrionShowcaseToggle(
-                        label: 'Visible',
-                        value: _visible,
-                        onChanged: (value) => setState(() => _visible = value),
-                      ),
-                    ),
-                    Expanded(
-                      child: OrionShowcaseToggle(
-                        label: 'Disabled',
-                        value: _disabled,
-                        onChanged: (value) => setState(() => _disabled = value),
-                      ),
+                    OrionShowcaseFlagBar(
+                      children: <Widget>[
+                        OrionShowcaseToggle(
+                          label: 'Visible',
+                          value: _visible,
+                          onChanged: (bool value) =>
+                              setState(() => _visible = value),
+                        ),
+                        OrionShowcaseToggle(
+                          label: 'Disabled',
+                          value: _disabled,
+                          onChanged: (bool value) =>
+                              setState(() => _disabled = value),
+                        ),
+                      ],
                     ),
                   ],
                 ),
-              ],
+                code: _snippet,
+              ),
             ),
             const SizedBox(height: OrionSpacing.space24),
 
-            // Destinations Card
+            // Destinations
             OrionShowcaseSection(
               title: 'Destinations',
               subtitle:
@@ -419,14 +425,43 @@ class _OrionNavigationShowcaseScreenState
               card: true,
               child: _sampleBar(),
             ),
-            const SizedBox(height: OrionSpacing.space20),
+            const SizedBox(height: OrionSpacing.space24),
 
-            // 5-Tab Expanding + Disabled Item Card
+            // 5-Tab Expanding + Disabled Item
             OrionShowcaseSection(
               title: '5 Destinations & Disabled Tab',
               subtitle:
                   'Adaptive expanding layout with 99+ cap, status dot, and per-destination enabled: false',
-              card: true,
+              code: '''OrionNavigationBar(
+  destinations: const [
+    OrionNavigationDestination(
+      icon: Icon(Icons.home_outlined),
+      selectedIcon: Icon(Icons.home),
+      label: 'Home',
+    ),
+    OrionNavigationDestination(
+      icon: Icon(Icons.inbox_outlined),
+      selectedIcon: Icon(Icons.inbox),
+      label: 'Inbox',
+      badgeCount: 128, // renders 99+
+    ),
+    OrionNavigationDestination(
+      icon: Icon(Icons.lock_outline),
+      label: 'Pro',
+      enabled: false,
+    ),
+    OrionNavigationDestination(
+      icon: Icon(Icons.person_outline),
+      label: 'Profile',
+      badgeDot: true,
+    ),
+  ],
+  selectedIndex: _selected,
+  style: OrionNavigationBarStyle.from(
+    labelMode: OrionNavigationLabelMode.selected,
+  ),
+  onChanged: (index) => setState(() => _selected = index),
+)''',
               child: OrionNavigationBar(
                 destinations: _fiveDestinations,
                 selectedIndex: _fiveIndex,
@@ -439,133 +474,146 @@ class _OrionNavigationShowcaseScreenState
                     : (int index) => setState(() => _fiveIndex = index),
               ),
             ),
-            const SizedBox(height: OrionSpacing.space20),
+            const SizedBox(height: OrionSpacing.space24),
 
-            // Page change Card
+            // Page change & Frosted glass
             OrionShowcaseSection(
-              title: 'Page change & Frosted glass',
+              title: 'Page Change & Frosted Glass',
               subtitle:
                   'Live PageView tracking fractional dragPosition with translucent BackdropFilter capsule',
-              card: true,
-              child: SizedBox(
-                height: 380,
-                child: LayoutBuilder(
-                  builder: (BuildContext context, BoxConstraints constraints) {
-                    final double width = constraints.maxWidth;
-                    return Stack(
-                      children: <Widget>[
-                        NotificationListener<ScrollNotification>(
-                          onNotification: (ScrollNotification notification) {
-                            _onScroll(notification);
-                            return false;
-                          },
-                          child: PageView(
-                            controller: _pages,
-                            onPageChanged: (int index) =>
-                                setState(() => _index = index),
+              stagePadding: const EdgeInsets.all(OrionSpacing.space12),
+              code: '''Stack(
+  children: [
+    NotificationListener<ScrollNotification>(
+      onNotification: _handleScroll,
+      child: PageView(
+        controller: _pageController,
+        onPageChanged: (index) => setState(() => _index = index),
+        children: pages,
+      ),
+    ),
+    Align(
+      alignment: Alignment.bottomCenter,
+      child: OrionNavigationBar(
+        destinations: _destinations,
+        selectedIndex: _index,
+        dragPosition: _dragPosition,
+        style: OrionNavigationBarStyle.from(frosted: true),
+        onChanged: _goTo,
+      ),
+    ),
+  ],
+)''',
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(OrionRadii.radius8),
+                child: SizedBox(
+                  height: 380,
+                  child: LayoutBuilder(
+                    builder:
+                        (BuildContext context, BoxConstraints constraints) {
+                          final double width = constraints.maxWidth;
+                          return Stack(
                             children: <Widget>[
-                              for (var i = 0; i < _destinations.length; i++)
-                                _page(context, i),
-                            ],
-                          ),
-                        ),
-                        if (_jumpFrom != null)
-                          Positioned.fill(
-                            child: AnimatedBuilder(
-                              animation: _jump,
-                              builder: (BuildContext context, Widget? child) {
-                                final double t = Curves.easeInOutCubic
-                                    .transform(_jump.value);
-                                final double direction = _jumpTo > _jumpFrom!
-                                    ? 1
-                                    : -1;
-                                return ClipRect(
-                                  child: Stack(
-                                    fit: StackFit.expand,
-                                    children: <Widget>[
-                                      Transform.translate(
-                                        offset: Offset(
-                                          -width * t * direction,
-                                          0,
-                                        ),
-                                        child: _page(context, _jumpFrom!),
-                                      ),
-                                      Transform.translate(
-                                        offset: Offset(
-                                          width * (1 - t) * direction,
-                                          0,
-                                        ),
-                                        child: _page(context, _jumpTo),
-                                      ),
-                                    ],
-                                  ),
-                                );
-                              },
-                            ),
-                          ),
-                        Align(
-                          alignment: Alignment.bottomCenter,
-                          child: Padding(
-                            padding: const EdgeInsets.fromLTRB(
-                              OrionSpacing.space24,
-                              0,
-                              OrionSpacing.space24,
-                              OrionSpacing.space16,
-                            ),
-                            child: _sampleBar(
-                              style: OrionNavigationBarStyle.from(
-                                frosted: true,
+                              NotificationListener<ScrollNotification>(
+                                onNotification:
+                                    (ScrollNotification notification) {
+                                      _onScroll(notification);
+                                      return false;
+                                    },
+                                child: PageView(
+                                  controller: _pages,
+                                  onPageChanged: (int index) =>
+                                      setState(() => _index = index),
+                                  children: <Widget>[
+                                    for (
+                                      var i = 0;
+                                      i < _destinations.length;
+                                      i++
+                                    )
+                                      _page(context, i),
+                                  ],
+                                ),
                               ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    );
-                  },
+                              if (_jumpFrom != null)
+                                Positioned.fill(
+                                  child: AnimatedBuilder(
+                                    animation: _jump,
+                                    builder:
+                                        (BuildContext context, Widget? child) {
+                                          final double t = Curves.easeInOutCubic
+                                              .transform(_jump.value);
+                                          final double direction =
+                                              _jumpTo > _jumpFrom! ? 1 : -1;
+                                          return ClipRect(
+                                            child: Stack(
+                                              fit: StackFit.expand,
+                                              children: <Widget>[
+                                                Transform.translate(
+                                                  offset: Offset(
+                                                    -width * t * direction,
+                                                    0,
+                                                  ),
+                                                  child: _page(
+                                                    context,
+                                                    _jumpFrom!,
+                                                  ),
+                                                ),
+                                                Transform.translate(
+                                                  offset: Offset(
+                                                    width * (1 - t) * direction,
+                                                    0,
+                                                  ),
+                                                  child: _page(
+                                                    context,
+                                                    _jumpTo,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          );
+                                        },
+                                  ),
+                                ),
+                              Align(
+                                alignment: Alignment.bottomCenter,
+                                child: Padding(
+                                  padding: const EdgeInsets.fromLTRB(
+                                    OrionSpacing.space24,
+                                    0,
+                                    OrionSpacing.space24,
+                                    OrionSpacing.space16,
+                                  ),
+                                  child: _sampleBar(
+                                    style: OrionNavigationBarStyle.from(
+                                      frosted: true,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          );
+                        },
+                  ),
                 ),
               ),
             ),
-            const SizedBox(height: OrionSpacing.space20),
+            const SizedBox(height: OrionSpacing.space24),
 
-            // Customization Card
+            // Docked Variant
             OrionShowcaseSection(
-              title: 'Customization',
+              title: 'Docked Variant',
               subtitle:
-                  'Floating & docked variants, frosted glass, inverted badges, and label modes',
-              card: true,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  OrionShowcaseChoice<_BarSkin>(
-                    label: 'Skin',
-                    values: _BarSkin.values,
-                    selected: _skin,
-                    labelOf: _skinLabel,
-                    onChanged: (value) => setState(() => _skin = value),
-                  ),
-                  const SizedBox(height: OrionSpacing.space24),
-                  _sampleBar(
-                    variant: _skinVariant,
-                    useSafeArea: false,
-                    style: _skinStyle(context),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: OrionSpacing.space20),
-
-            // Playground Card
-            OrionShowcaseSection(
-              title: 'Playground',
-              subtitle: 'Interactive bar specimen with live code generator',
-              child: OrionShowcasePanel(
-                key: const ValueKey<String>('showcase-panel-playground'),
-                preview: _sampleBar(
-                  variant: _skinVariant,
-                  useSafeArea: false,
-                  style: _skinStyle(context),
-                ),
-                code: _snippet,
+                  'Full-width edge-to-edge navigation bar anchored flush to the bottom chrome',
+              code: '''OrionNavigationBar(
+  destinations: _destinations,
+  selectedIndex: _selected,
+  variant: OrionNavigationBarVariant.docked,
+  useSafeArea: false,
+  onChanged: (index) => setState(() => _selected = index),
+)''',
+              child: _sampleBar(
+                variant: OrionNavigationBarVariant.docked,
+                useSafeArea: false,
               ),
             ),
           ],

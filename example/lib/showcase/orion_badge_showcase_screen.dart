@@ -5,9 +5,9 @@ import 'package:orion_ui/orion_ui.dart';
 
 /// Playground for [OrionBadge].
 ///
-/// The variants, sizes and content modes are wordless reference matrices; the
-/// playground last drives one badge through the axes, and its count stepper is
-/// the pop's stage. The generated call sits behind the Code tab.
+/// The hero playground at the top drives one badge through its variant, size,
+/// and content axes with a live count stepper behind the Code tab, followed by
+/// reference sections for variants, sizes, and content modes.
 class OrionBadgeShowcaseScreen extends StatefulWidget {
   const OrionBadgeShowcaseScreen({super.key});
 
@@ -90,160 +90,87 @@ class _OrionBadgeShowcaseScreenState extends State<OrionBadgeShowcaseScreen> {
   Widget build(BuildContext context) {
     return OrionThemedScaffold(
       title: 'Orion Badges',
-      builder: (context) {
-        final ThemeData theme = Theme.of(context);
-        final ColorScheme scheme = theme.colorScheme;
-        final bool isDark = theme.brightness == Brightness.dark;
+      description:
+          'Small pill-shaped label, decorative status dot, or tabular count badge. Numbers morph and pop on immediate spring physics.',
+      builder: (BuildContext context) {
+        final ColorScheme scheme = Theme.of(context).colorScheme;
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Top Intro Header
-            Padding(
-              padding: const EdgeInsets.only(bottom: OrionSpacing.space20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: OrionSpacing.space8,
-                      vertical: OrionSpacing.space4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: isDark
-                          ? scheme.onSurface.withValues(alpha: 0.10)
-                          : scheme.onSurface.withValues(alpha: 0.05),
-                      borderRadius: BorderRadius.circular(
-                        OrionRadii.radiusPill,
-                      ),
-                      border: Border.all(
-                        color: scheme.outlineVariant,
-                        width: 1,
-                      ),
-                    ),
-                    child: Text(
-                      'INDICATOR • IMMEDIATE SPRING',
-                      style: TextStyle(
-                        fontSize: 10,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 0.8,
-                        color: scheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: OrionSpacing.space8),
-                  Text(
-                    'Small pill-shaped label, decorative status dot, or tabular count badge. Numbers morph and pop on immediate spring physics.',
-                    style: TextStyle(
-                      fontSize: 13.5,
-                      height: 1.4,
-                      color: scheme.onSurfaceVariant,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-
-            // Hero Playground (top)
+          children: <Widget>[
+            // Hero Playground
             OrionShowcaseSection(
               title: 'Playground',
               subtitle:
                   'Interactive badge workbench with live count stepper and spring physics preview',
               child: OrionShowcasePanel(
                 key: const ValueKey<String>('showcase-panel-playground'),
-                preview: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: OrionSpacing.space24,
-                        vertical: OrionSpacing.space24,
-                      ),
-                      decoration: BoxDecoration(
-                        color: scheme.surfaceContainerLowest,
-                        borderRadius: BorderRadius.circular(
-                          OrionRadii.radius12,
-                        ),
-                        border: Border.all(
-                          color: scheme.outlineVariant,
-                          width: 1,
-                        ),
-                      ),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Center(child: _playgroundBadge()),
-                          const SizedBox(height: OrionSpacing.space12),
-                          Text(
-                            _mode == _BadgeMode.count
-                                ? 'Step count to trigger immediate spring pop'
-                                : 'Live rendered badge preview',
-                            style: TextStyle(
-                              fontSize: 11.5,
-                              color: scheme.onSurfaceVariant.withValues(
-                                alpha: 0.7,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: OrionSpacing.space20),
-
+                centerPreview: true,
+                preview: _playgroundBadge(),
+                caption: _mode == _BadgeMode.count
+                    ? 'Step count to trigger immediate spring pop'
+                    : 'Live rendered badge preview',
+                controls: OrionShowcaseControls(
+                  children: <Widget>[
                     OrionShowcaseChoice<OrionBadgeVariant>(
                       label: 'Variant',
                       values: OrionBadgeVariant.values,
                       selected: _variant,
                       labelOf: _variantLabel,
-                      onChanged: (value) => setState(() => _variant = value),
+                      onChanged: (OrionBadgeVariant value) =>
+                          setState(() => _variant = value),
                     ),
-                    const SizedBox(height: OrionSpacing.space16),
-
-                    OrionShowcaseChoice<OrionBadgeSize>(
-                      label: 'Size',
-                      values: OrionBadgeSize.values,
-                      selected: _size,
-                      labelOf: _sizeLabel,
-                      onChanged: (value) => setState(() => _size = value),
-                    ),
-                    const SizedBox(height: OrionSpacing.space16),
-
+                    if (_mode != _BadgeMode.dot)
+                      OrionShowcaseChoice<OrionBadgeSize>(
+                        label: 'Size',
+                        values: OrionBadgeSize.values,
+                        selected: _size,
+                        labelOf: _sizeLabel,
+                        onChanged: (OrionBadgeSize value) =>
+                            setState(() => _size = value),
+                      ),
                     OrionShowcaseChoice<_BadgeMode>(
                       label: 'Content',
                       values: _BadgeMode.values,
                       selected: _mode,
                       labelOf: _modeLabel,
-                      onChanged: (value) => setState(() => _mode = value),
+                      onChanged: (_BadgeMode value) =>
+                          setState(() => _mode = value),
                     ),
-                    if (_mode == _BadgeMode.count) ...[
-                      const SizedBox(height: OrionSpacing.space16),
-                      Row(
-                        children: [
+                    if (_mode == _BadgeMode.count)
+                      Wrap(
+                        spacing: OrionSpacing.space8,
+                        runSpacing: OrionSpacing.space8,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: <Widget>[
                           OrionButton(
                             size: OrionButtonSize.small,
+                            semanticLabel: 'Decrement count',
                             onPressed: _count > 0
                                 ? () => setState(() => _count--)
                                 : null,
                             child: const Icon(Icons.remove, size: 18),
                           ),
-                          const SizedBox(width: OrionSpacing.space8),
                           OrionButton(
                             size: OrionButtonSize.small,
+                            semanticLabel: 'Increment count',
                             onPressed: () => setState(() => _count++),
                             child: const Icon(Icons.add, size: 18),
                           ),
-                          const SizedBox(width: OrionSpacing.space12),
-                          Text(
-                            'Count: $_count',
-                            style: TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w600,
-                              color: scheme.onSurface,
+                          Padding(
+                            padding: const EdgeInsets.only(
+                              left: OrionSpacing.space4,
+                            ),
+                            child: Text(
+                              'Count: $_count',
+                              style: TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
+                                color: scheme.onSurface,
+                              ),
                             ),
                           ),
                         ],
                       ),
-                    ],
                   ],
                 ),
                 code: _snippet,
@@ -251,17 +178,21 @@ class _OrionBadgeShowcaseScreenState extends State<OrionBadgeShowcaseScreen> {
             ),
             const SizedBox(height: OrionSpacing.space24),
 
-            // Variants Card
+            // Variants Section
             OrionShowcaseSection(
               title: 'Variants',
               subtitle:
                   'Color roles mapped to theme ColorScheme, plus an outline role',
-              card: true,
+              code: '''const OrionBadge(label: 'Neutral')
+const OrionBadge(label: 'Primary', variant: OrionBadgeVariant.primary)
+const OrionBadge(label: 'Secondary', variant: OrionBadgeVariant.secondary)
+const OrionBadge(label: 'Error', variant: OrionBadgeVariant.error)
+const OrionBadge(label: 'Outline', variant: OrionBadgeVariant.outline)''',
               child: Wrap(
                 spacing: OrionSpacing.space12,
                 runSpacing: OrionSpacing.space12,
                 crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
+                children: <Widget>[
                   for (final OrionBadgeVariant variant
                       in OrionBadgeVariant.values)
                     OrionBadge(
@@ -271,7 +202,7 @@ class _OrionBadgeShowcaseScreenState extends State<OrionBadgeShowcaseScreen> {
                 ],
               ),
             ),
-            const SizedBox(height: OrionSpacing.space20),
+            const SizedBox(height: OrionSpacing.space24),
 
             // Sizes Card
             OrionShowcaseSection(
@@ -283,25 +214,29 @@ class _OrionBadgeShowcaseScreenState extends State<OrionBadgeShowcaseScreen> {
                 spacing: OrionSpacing.space12,
                 runSpacing: OrionSpacing.space12,
                 crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
+                children: <Widget>[
                   for (final OrionBadgeSize size in OrionBadgeSize.values)
                     OrionBadge(size: size, child: Text(_sizeLabel(size))),
                 ],
               ),
             ),
-            const SizedBox(height: OrionSpacing.space20),
+            const SizedBox(height: OrionSpacing.space24),
 
-            // Content Modes Card
+            // Content Modes Section
             OrionShowcaseSection(
               title: 'Content',
               subtitle:
                   'Text labels, tabular figures, capped maxCount ("99+"), and bare dots',
-              card: true,
+              code: '''const OrionBadge(label: 'Label')
+const OrionBadge.count(value: 12)
+const OrionBadge.count(value: 128, maxCount: 99)
+OrionBadge.dot(variant: OrionBadgeVariant.primary)
+OrionBadge.dot(variant: OrionBadgeVariant.error)''',
               child: Wrap(
                 spacing: OrionSpacing.space12,
                 runSpacing: OrionSpacing.space12,
                 crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
+                children: <Widget>[
                   const OrionBadge(child: Text('Label')),
                   const OrionBadge.count(value: 3),
                   const OrionBadge.count(value: 12),

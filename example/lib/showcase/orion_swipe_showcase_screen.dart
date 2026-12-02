@@ -214,85 +214,168 @@ class _OrionSwipeShowcaseScreenState extends State<OrionSwipeShowcaseScreen> {
   Widget build(BuildContext context) {
     return OrionThemedScaffold(
       title: 'Orion Swipe',
+      description:
+          'Bidirectional swipe actions with reversible elastic drag, opt-in full-swipe commit morph, zero-bleed rounded cards, floating pill gaps, programmatic controller, and scroll-aware scope.',
       builder: (BuildContext context) {
         final ThemeData theme = Theme.of(context);
         final ColorScheme scheme = theme.colorScheme;
-        final bool isDark = theme.brightness == Brightness.dark;
+        final Widget playgroundRow = OrionSwipeActionRow(
+          enabled: !_disabled,
+          leadingFullSwipe: _playgroundFullSwipe,
+          trailingFullSwipe: _playgroundFullSwipe,
+          style: OrionSwipeStyle(
+            motion: _playgroundMotion,
+            borderRadius: _playgroundStyle == _CardStyle.flush
+                ? BorderRadius.circular(OrionRadii.radius12)
+                : BorderRadius.zero,
+            actionGap: _playgroundStyle == _CardStyle.pills
+                ? OrionSpacing.space8
+                : 0.0,
+            actionRadius: _playgroundStyle == _CardStyle.pills
+                ? BorderRadius.circular(OrionRadii.radius12)
+                : BorderRadius.zero,
+          ),
+          leading: _playgroundLeading
+              ? <OrionSwipeAction>[
+                  OrionSwipeAction(
+                    icon: const Icon(Icons.push_pin_outlined),
+                    label: 'Pin',
+                    background: const Color(0xFF4F46E5),
+                    onPressed: () =>
+                        setState(() => _playgroundLastAction = 'Pin'),
+                  ),
+                ]
+              : const <OrionSwipeAction>[],
+          trailing: <OrionSwipeAction>[
+            OrionSwipeAction(
+              icon: const Icon(Icons.archive_outlined),
+              label: 'Archive',
+              background: scheme.secondary,
+              onPressed: () =>
+                  setState(() => _playgroundLastAction = 'Archive'),
+            ),
+            OrionSwipeAction(
+              icon: const Icon(Icons.delete_outline),
+              label: 'Delete',
+              onPressed: () => setState(() => _playgroundLastAction = 'Delete'),
+            ),
+          ],
+          onSideChanged: (OrionSwipeSide? side) =>
+              setState(() => _playgroundSide = side),
+          child: _SimpleRowCard(
+            title: 'Playground row',
+            subtitle: _playgroundSide == null
+                ? 'Closed • Last action: $_playgroundLastAction'
+                : '${_playgroundSide!.name} open • Last action: $_playgroundLastAction',
+            bordered: _playgroundStyle == _CardStyle.pills,
+          ),
+        );
+
         return OrionSwipeScope(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              // Top Intro Header
-              Padding(
-                padding: const EdgeInsets.only(bottom: OrionSpacing.space20),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: OrionSpacing.space8,
-                        vertical: OrionSpacing.space4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: isDark
-                            ? scheme.onSurface.withValues(alpha: 0.10)
-                            : scheme.onSurface.withValues(alpha: 0.05),
-                        borderRadius: BorderRadius.circular(
-                          OrionRadii.radiusPill,
-                        ),
-                        border: Border.all(
-                          color: scheme.outlineVariant,
-                          width: 1,
-                        ),
-                      ),
-                      child: Text(
-                        'GESTURE • FULL-SWIPE & ELASTIC REVEAL',
-                        style: TextStyle(
-                          fontSize: 10,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 0.8,
-                          color: scheme.onSurfaceVariant,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: OrionSpacing.space8),
-                    Text(
-                      'Bidirectional swipe actions with reversible elastic drag, opt-in full-swipe commit morph, zero-bleed rounded cards, floating pill gaps, programmatic controller, and scroll-aware scope.',
-                      style: TextStyle(
-                        fontSize: 13.5,
-                        height: 1.4,
-                        color: scheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-
-              OrionShowcaseControls(
-                children: <Widget>[
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+              // Hero Playground
+              OrionShowcaseSection(
+                title: 'Playground',
+                subtitle:
+                    'Configure motion, card pill spacing, full-swipe commit, and leading actions',
+                child: OrionShowcasePanel(
+                  key: const ValueKey<String>('showcase-panel-playground'),
+                  centerPreview: false,
+                  minStageHeight: 0,
+                  stagePadding: const EdgeInsets.all(OrionSpacing.space20),
+                  preview: _playgroundStyle == _CardStyle.flush
+                      ? DecoratedBox(
+                          position: DecorationPosition.foreground,
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(
+                              OrionRadii.radius12,
+                            ),
+                            border: Border.all(color: scheme.outlineVariant),
+                          ),
+                          child: playgroundRow,
+                        )
+                      : playgroundRow,
+                  controls: OrionShowcaseControls(
                     children: <Widget>[
-                      Expanded(
-                        child: OrionShowcaseToggle(
-                          label: 'Disabled',
-                          value: _disabled,
-                          onChanged: (bool value) =>
-                              setState(() => _disabled = value),
-                        ),
+                      OrionShowcaseChoice<OrionSwipeMotion>(
+                        label: 'Motion',
+                        values: OrionSwipeMotion.values,
+                        selected: _playgroundMotion,
+                        labelOf: _motionLabel,
+                        onChanged: (OrionSwipeMotion value) =>
+                            setState(() => _playgroundMotion = value),
+                      ),
+                      OrionShowcaseChoice<_CardStyle>(
+                        label: 'Style',
+                        values: _CardStyle.values,
+                        selected: _playgroundStyle,
+                        labelOf: _cardStyleLabel,
+                        onChanged: (_CardStyle value) =>
+                            setState(() => _playgroundStyle = value),
+                      ),
+                      OrionShowcaseFlagBar(
+                        children: <Widget>[
+                          OrionShowcaseToggle(
+                            label: 'Full swipe',
+                            value: _playgroundFullSwipe,
+                            onChanged: (bool value) =>
+                                setState(() => _playgroundFullSwipe = value),
+                          ),
+                          OrionShowcaseToggle(
+                            label: 'Leading',
+                            value: _playgroundLeading,
+                            onChanged: (bool value) =>
+                                setState(() => _playgroundLeading = value),
+                          ),
+                          OrionShowcaseToggle(
+                            label: 'Disabled',
+                            value: _disabled,
+                            onChanged: (bool value) =>
+                                setState(() => _disabled = value),
+                          ),
+                        ],
                       ),
                     ],
                   ),
-                ],
+                  code: _snippet,
+                ),
               ),
               const SizedBox(height: OrionSpacing.space24),
 
-              // Section 1: Live Inbox (Full-Swipe Commit + Dual Sides + Undo)
+              // Live Inbox (Full-Swipe Commit + Dual Sides + Undo)
               OrionShowcaseSection(
                 title: 'Live Inbox — Full Swipe & Scope',
                 subtitle:
                     'Pull past ~60% to arm & commit Pin or Delete; pull back to disarm. Scrolls or outside taps close automatically.',
-                card: true,
+                code: '''OrionSwipeScope(
+  child: OrionSwipeActionRow(
+    leadingFullSwipe: true,
+    trailingFullSwipe: true,
+    leading: [
+      OrionSwipeAction(
+        icon: const Icon(Icons.push_pin_outlined),
+        label: 'Pin',
+        background: const Color(0xFF4F46E5),
+        onPressed: onPin,
+      ),
+    ],
+    trailing: [
+      OrionSwipeAction(
+        icon: const Icon(Icons.archive_outlined),
+        label: 'Archive',
+        onPressed: onArchive,
+      ),
+      OrionSwipeAction(
+        icon: const Icon(Icons.delete_outline),
+        label: 'Delete',
+        onPressed: onDelete,
+      ),
+    ],
+    child: messageRow,
+  ),
+);''',
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
@@ -320,16 +403,17 @@ class _OrionSwipeShowcaseScreenState extends State<OrionSwipeShowcaseScreen> {
                         ),
                       )
                     else
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(
-                          OrionRadii.radius12,
+                      DecoratedBox(
+                        position: DecorationPosition.foreground,
+                        decoration: BoxDecoration(
+                          border: Border.all(color: scheme.outlineVariant),
+                          borderRadius: BorderRadius.circular(
+                            OrionRadii.radius12,
+                          ),
                         ),
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(
-                            border: Border.all(color: scheme.outlineVariant),
-                            borderRadius: BorderRadius.circular(
-                              OrionRadii.radius12,
-                            ),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(
+                            OrionRadii.radius12,
                           ),
                           child: Column(
                             children: <Widget>[
@@ -426,14 +510,34 @@ class _OrionSwipeShowcaseScreenState extends State<OrionSwipeShowcaseScreen> {
                   ],
                 ),
               ),
-              const SizedBox(height: OrionSpacing.space20),
+              const SizedBox(height: OrionSpacing.space24),
 
-              // Section 2: Floating Pill Cards + autoClose: false
+              // Floating Pill Cards + autoClose: false
               OrionShowcaseSection(
                 title: 'Floating Pill Cards',
                 subtitle:
                     'Zero corner bleed behind rounded cards, floating action pills (actionGap: 8), and autoClose: false Mute toggle',
-                card: true,
+                code: '''OrionSwipeActionRow(
+  style: OrionSwipeStyle(
+    actionGap: OrionSpacing.space8,
+    actionRadius: BorderRadius.circular(OrionRadii.radius12),
+  ),
+  trailing: [
+    OrionSwipeAction(
+      icon: const Icon(Icons.notifications_off_outlined),
+      label: 'Mute',
+      background: const Color(0xFFD97706),
+      autoClose: false,
+      onPressed: toggleMute,
+    ),
+    OrionSwipeAction(
+      icon: const Icon(Icons.star_outline),
+      label: 'Star',
+      onPressed: toggleStar,
+    ),
+  ],
+  child: cardWidget,
+);''',
                 child: OrionSwipeActionRow(
                   enabled: !_disabled,
                   style: OrionSwipeStyle(
@@ -503,9 +607,9 @@ class _OrionSwipeShowcaseScreenState extends State<OrionSwipeShowcaseScreen> {
                   ),
                 ),
               ),
-              const SizedBox(height: OrionSpacing.space20),
+              const SizedBox(height: OrionSpacing.space24),
 
-              // Section 3: Motion Styles
+              // Motion Styles
               OrionShowcaseSection(
                 title: 'Motion Styles',
                 subtitle:
@@ -523,81 +627,112 @@ class _OrionSwipeShowcaseScreenState extends State<OrionSwipeShowcaseScreen> {
                           setState(() => _motion = value),
                     ),
                     const SizedBox(height: OrionSpacing.space16),
-                    OrionSwipeActionRow(
-                      enabled: !_disabled,
-                      style: OrionSwipeStyle(
-                        motion: _motion,
+                    DecoratedBox(
+                      position: DecorationPosition.foreground,
+                      decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(
                           OrionRadii.radius12,
                         ),
+                        border: Border.all(color: scheme.outlineVariant),
                       ),
-                      trailing: <OrionSwipeAction>[
-                        OrionSwipeAction(
-                          icon: const Icon(Icons.share_outlined),
-                          label: 'Share',
-                          background: const Color(0xFF0284C7),
-                          onPressed: () {},
+                      child: OrionSwipeActionRow(
+                        enabled: !_disabled,
+                        style: OrionSwipeStyle(
+                          motion: _motion,
+                          borderRadius: BorderRadius.circular(
+                            OrionRadii.radius12,
+                          ),
                         ),
-                        OrionSwipeAction(
-                          icon: const Icon(Icons.delete_outline),
-                          label: 'Delete',
-                          onPressed: () {},
+                        trailing: <OrionSwipeAction>[
+                          OrionSwipeAction(
+                            icon: const Icon(Icons.share_outlined),
+                            label: 'Share',
+                            background: const Color(0xFF0284C7),
+                            onPressed: () {},
+                          ),
+                          OrionSwipeAction(
+                            icon: const Icon(Icons.delete_outline),
+                            label: 'Delete',
+                            onPressed: () {},
+                          ),
+                        ],
+                        child: _SimpleRowCard(
+                          bordered: false,
+                          title: '${_motionLabel(_motion)} reveal',
+                          subtitle:
+                              'Swipe left slowly to observe ${_motion.name} choreography',
                         ),
-                      ],
-                      child: _SimpleRowCard(
-                        title: '${_motionLabel(_motion)} reveal',
-                        subtitle:
-                            'Swipe left slowly to observe ${_motion.name} choreography',
                       ),
                     ),
                   ],
                 ),
               ),
-              const SizedBox(height: OrionSpacing.space20),
+              const SizedBox(height: OrionSpacing.space24),
 
-              // Section 4: Programmatic Controller
+              // Programmatic Controller
               OrionShowcaseSection(
                 title: 'Programmatic Controller',
                 subtitle:
                     'Drive openLeading(), openTrailing(), and close() via OrionSwipeController',
-                card: true,
+                code: '''final controller = OrionSwipeController();
+
+OrionSwipeActionRow(
+  controller: controller,
+  leading: [pinAction],
+  trailing: [archiveAction, deleteAction],
+  child: rowCard,
+);
+
+// Trigger programmatically:
+controller.openTrailing();
+controller.close();''',
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
-                    OrionSwipeActionRow(
-                      controller: _controller,
-                      enabled: !_disabled,
-                      style: OrionSwipeStyle(
+                    DecoratedBox(
+                      position: DecorationPosition.foreground,
+                      decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(
                           OrionRadii.radius12,
                         ),
+                        border: Border.all(color: scheme.outlineVariant),
                       ),
-                      leading: <OrionSwipeAction>[
-                        OrionSwipeAction(
-                          icon: const Icon(Icons.push_pin_outlined),
-                          label: 'Pin',
-                          background: const Color(0xFF4F46E5),
-                          onPressed: () {},
+                      child: OrionSwipeActionRow(
+                        controller: _controller,
+                        enabled: !_disabled,
+                        style: OrionSwipeStyle(
+                          borderRadius: BorderRadius.circular(
+                            OrionRadii.radius12,
+                          ),
                         ),
-                      ],
-                      trailing: <OrionSwipeAction>[
-                        OrionSwipeAction(
-                          icon: const Icon(Icons.archive_outlined),
-                          label: 'Archive',
-                          background: scheme.secondary,
-                          onPressed: () {},
+                        leading: <OrionSwipeAction>[
+                          OrionSwipeAction(
+                            icon: const Icon(Icons.push_pin_outlined),
+                            label: 'Pin',
+                            background: const Color(0xFF4F46E5),
+                            onPressed: () {},
+                          ),
+                        ],
+                        trailing: <OrionSwipeAction>[
+                          OrionSwipeAction(
+                            icon: const Icon(Icons.archive_outlined),
+                            label: 'Archive',
+                            background: scheme.secondary,
+                            onPressed: () {},
+                          ),
+                          OrionSwipeAction(
+                            icon: const Icon(Icons.delete_outline),
+                            label: 'Delete',
+                            onPressed: () {},
+                          ),
+                        ],
+                        child: _SimpleRowCard(
+                          bordered: false,
+                          title: 'Controlled row',
+                          subtitle: _controllerSide == null
+                              ? 'State: closed'
+                              : 'State: ${_controllerSide!.name} open',
                         ),
-                        OrionSwipeAction(
-                          icon: const Icon(Icons.delete_outline),
-                          label: 'Delete',
-                          onPressed: () {},
-                        ),
-                      ],
-                      child: _SimpleRowCard(
-                        title: 'Controlled row',
-                        subtitle: _controllerSide == null
-                            ? 'State: closed'
-                            : 'State: ${_controllerSide!.name} open',
                       ),
                     ),
                     const SizedBox(height: OrionSpacing.space12),
@@ -630,117 +765,6 @@ class _OrionSwipeShowcaseScreenState extends State<OrionSwipeShowcaseScreen> {
                       ],
                     ),
                   ],
-                ),
-              ),
-              const SizedBox(height: OrionSpacing.space20),
-
-              // Section 5: Playground
-              OrionShowcaseSection(
-                title: 'Playground',
-                subtitle:
-                    'Configure motion, card pill spacing, full-swipe commit, and leading actions',
-                child: OrionShowcasePanel(
-                  key: const ValueKey<String>('showcase-panel-playground'),
-                  preview: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      OrionShowcaseChoice<OrionSwipeMotion>(
-                        label: 'Motion',
-                        values: OrionSwipeMotion.values,
-                        selected: _playgroundMotion,
-                        labelOf: _motionLabel,
-                        onChanged: (OrionSwipeMotion value) =>
-                            setState(() => _playgroundMotion = value),
-                      ),
-                      const SizedBox(height: OrionSpacing.space12),
-                      OrionShowcaseChoice<_CardStyle>(
-                        label: 'Style',
-                        values: _CardStyle.values,
-                        selected: _playgroundStyle,
-                        labelOf: _cardStyleLabel,
-                        onChanged: (_CardStyle value) =>
-                            setState(() => _playgroundStyle = value),
-                      ),
-                      const SizedBox(height: OrionSpacing.space12),
-                      Row(
-                        children: <Widget>[
-                          Expanded(
-                            child: OrionShowcaseToggle(
-                              label: 'Full swipe',
-                              value: _playgroundFullSwipe,
-                              onChanged: (bool value) =>
-                                  setState(() => _playgroundFullSwipe = value),
-                            ),
-                          ),
-                          Expanded(
-                            child: OrionShowcaseToggle(
-                              label: 'Leading',
-                              value: _playgroundLeading,
-                              onChanged: (bool value) =>
-                                  setState(() => _playgroundLeading = value),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: OrionSpacing.space20),
-                      OrionSwipeActionRow(
-                        enabled: !_disabled,
-                        leadingFullSwipe: _playgroundFullSwipe,
-                        trailingFullSwipe: _playgroundFullSwipe,
-                        style: OrionSwipeStyle(
-                          motion: _playgroundMotion,
-                          borderRadius: _playgroundStyle == _CardStyle.flush
-                              ? BorderRadius.circular(OrionRadii.radius12)
-                              : BorderRadius.zero,
-                          actionGap: _playgroundStyle == _CardStyle.pills
-                              ? OrionSpacing.space8
-                              : 0.0,
-                          actionRadius: _playgroundStyle == _CardStyle.pills
-                              ? BorderRadius.circular(OrionRadii.radius12)
-                              : BorderRadius.zero,
-                        ),
-                        leading: _playgroundLeading
-                            ? <OrionSwipeAction>[
-                                OrionSwipeAction(
-                                  icon: const Icon(Icons.push_pin_outlined),
-                                  label: 'Pin',
-                                  background: const Color(0xFF4F46E5),
-                                  onPressed: () => setState(
-                                    () => _playgroundLastAction = 'Pin',
-                                  ),
-                                ),
-                              ]
-                            : const <OrionSwipeAction>[],
-                        trailing: <OrionSwipeAction>[
-                          OrionSwipeAction(
-                            icon: const Icon(Icons.archive_outlined),
-                            label: 'Archive',
-                            background: scheme.secondary,
-                            onPressed: () => setState(
-                              () => _playgroundLastAction = 'Archive',
-                            ),
-                          ),
-                          OrionSwipeAction(
-                            icon: const Icon(Icons.delete_outline),
-                            label: 'Delete',
-                            onPressed: () => setState(
-                              () => _playgroundLastAction = 'Delete',
-                            ),
-                          ),
-                        ],
-                        onSideChanged: (OrionSwipeSide? side) =>
-                            setState(() => _playgroundSide = side),
-                        child: _SimpleRowCard(
-                          title: 'Playground row',
-                          subtitle: _playgroundSide == null
-                              ? 'Closed • Last action: $_playgroundLastAction'
-                              : '${_playgroundSide!.name} open • Last action: $_playgroundLastAction',
-                          bordered: _playgroundStyle == _CardStyle.pills,
-                        ),
-                      ),
-                    ],
-                  ),
-                  code: _snippet,
                 ),
               ),
             ],

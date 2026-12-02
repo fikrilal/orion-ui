@@ -5,10 +5,9 @@ import 'package:orion_ui/orion_ui.dart';
 
 /// Playground for [OrionRadio] and [OrionRadioGroup].
 ///
-/// The `Disabled` and `Error` flags in the top controls card drive every
-/// sample; the sections below showcase card groups, plain & horizontal groups,
-/// size steps, side-by-side comparison with [OrionCheckbox], state-aware
-/// customization skins, and an interactive playground with live code output.
+/// The interactive Playground sits first with shared `Disabled` and `Error`
+/// flags driving both the focused group and the reference sections below (card
+/// groups, horizontal strip, size steps, checkbox comparison, and custom skins).
 class OrionRadioShowcaseScreen extends StatefulWidget {
   const OrionRadioShowcaseScreen({super.key});
 
@@ -49,10 +48,27 @@ class _OrionRadioShowcaseScreenState extends State<OrionRadioShowcaseScreen> {
   OrionRadioStyle? _skinStyle(ColorScheme scheme) {
     final Color muted = scheme.onSurface.withValues(alpha: 0.12);
     final Color mutedDot = scheme.onSurface.withValues(alpha: 0.38);
+    final Color destructive = OrionColors.destructiveFill(scheme);
+    final Color onDestructive = OrionColors.onDestructiveFill(scheme);
 
     return switch (_skin) {
       _RadioSkin.standard => null,
       _RadioSkin.filled => OrionRadioStyle(
+        ringColor: WidgetStateProperty.resolveWith<Color?>((
+          Set<WidgetState> states,
+        ) {
+          if (states.contains(WidgetState.disabled)) {
+            return muted;
+          }
+          if (states.contains(WidgetState.selected)) {
+            return states.contains(WidgetState.error)
+                ? destructive
+                : scheme.primary;
+          }
+          return states.contains(WidgetState.error)
+              ? scheme.error
+              : scheme.outline;
+        }),
         fillColor: WidgetStateProperty.resolveWith<Color?>((
           Set<WidgetState> states,
         ) {
@@ -63,7 +79,7 @@ class _OrionRadioShowcaseScreenState extends State<OrionRadioShowcaseScreen> {
             return muted;
           }
           return states.contains(WidgetState.error)
-              ? scheme.error
+              ? destructive
               : scheme.primary;
         }),
         dotColor: WidgetStateProperty.resolveWith<Color?>((
@@ -73,7 +89,7 @@ class _OrionRadioShowcaseScreenState extends State<OrionRadioShowcaseScreen> {
             return mutedDot;
           }
           return states.contains(WidgetState.error)
-              ? scheme.onError
+              ? onDestructive
               : scheme.onPrimary;
         }),
       ),
@@ -160,83 +176,93 @@ class _OrionRadioShowcaseScreenState extends State<OrionRadioShowcaseScreen> {
   Widget build(BuildContext context) {
     return OrionThemedScaffold(
       title: 'Orion Radio',
+      description:
+          'Exclusive single-choice radio and typed radio group. Clickable labels, selectable cards, crisp spring travel, pointer hover halos, and WAI-ARIA arrow-key navigation.',
       builder: (BuildContext context) {
         final ThemeData theme = Theme.of(context);
         final ColorScheme scheme = theme.colorScheme;
-        final bool isDark = theme.brightness == Brightness.dark;
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            // Top Intro Header
-            Padding(
-              padding: const EdgeInsets.only(bottom: OrionSpacing.space20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: OrionSpacing.space8,
-                      vertical: OrionSpacing.space4,
+            // Hero Playground
+            OrionShowcaseSection(
+              title: 'Playground',
+              subtitle:
+                  'Interactive OrionRadioGroup with live controls and generated usage snippet',
+              child: OrionShowcasePanel(
+                key: const ValueKey<String>('showcase-panel-playground'),
+                centerPreview: true,
+                preview: OrionRadioGroup<_ThemeOption>(
+                  variant: _playgroundVariant,
+                  direction: _playgroundDirection,
+                  size: _playgroundSize,
+                  value: _playgroundChoice,
+                  enabled: !_disabled,
+                  error: _error ? 'Please pick a theme' : null,
+                  onChanged: (_ThemeOption next) =>
+                      setState(() => _playgroundChoice = next),
+                  options: const <OrionRadioOption<_ThemeOption>>[
+                    OrionRadioOption<_ThemeOption>(
+                      value: _ThemeOption.light,
+                      label: 'Light',
                     ),
-                    decoration: BoxDecoration(
-                      color: isDark
-                          ? scheme.onSurface.withValues(alpha: 0.10)
-                          : scheme.onSurface.withValues(alpha: 0.05),
-                      borderRadius: BorderRadius.circular(
-                        OrionRadii.radiusPill,
-                      ),
-                      border: Border.all(
-                        color: scheme.outlineVariant,
-                        width: 1,
-                      ),
+                    OrionRadioOption<_ThemeOption>(
+                      value: _ThemeOption.system,
+                      label: 'System',
                     ),
-                    child: Text(
-                      'SELECTION • CRISP SPRING',
-                      style: TextStyle(
-                        fontSize: 10,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 0.8,
-                        color: scheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: OrionSpacing.space8),
-                  Text(
-                    'Exclusive single-choice radio and typed radio group. Clickable labels, selectable cards, crisp spring travel, pointer hover halos, and WAI-ARIA arrow-key navigation.',
-                    style: TextStyle(
-                      fontSize: 13.5,
-                      height: 1.4,
-                      color: scheme.onSurfaceVariant,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-
-            OrionShowcaseControls(
-              children: <Widget>[
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Expanded(
-                      child: OrionShowcaseToggle(
-                        label: 'Disabled',
-                        value: _disabled,
-                        onChanged: (bool value) =>
-                            setState(() => _disabled = value),
-                      ),
-                    ),
-                    Expanded(
-                      child: OrionShowcaseToggle(
-                        label: 'Error',
-                        value: _error,
-                        onChanged: (bool value) =>
-                            setState(() => _error = value),
-                      ),
+                    OrionRadioOption<_ThemeOption>(
+                      value: _ThemeOption.dark,
+                      label: 'Dark',
                     ),
                   ],
                 ),
-              ],
+                caption: 'Disabled and Error flags below drive every section',
+                controls: OrionShowcaseControls(
+                  children: <Widget>[
+                    OrionShowcaseFlagBar(
+                      children: <Widget>[
+                        OrionShowcaseToggle(
+                          label: 'Disabled',
+                          value: _disabled,
+                          onChanged: (bool value) =>
+                              setState(() => _disabled = value),
+                        ),
+                        OrionShowcaseToggle(
+                          label: 'Error',
+                          value: _error,
+                          onChanged: (bool value) =>
+                              setState(() => _error = value),
+                        ),
+                      ],
+                    ),
+                    OrionShowcaseChoice<OrionRadioGroupVariant>(
+                      label: 'Variant',
+                      values: OrionRadioGroupVariant.values,
+                      selected: _playgroundVariant,
+                      labelOf: _variantLabel,
+                      onChanged: (OrionRadioGroupVariant value) =>
+                          setState(() => _playgroundVariant = value),
+                    ),
+                    OrionShowcaseChoice<Axis>(
+                      label: 'Direction',
+                      values: Axis.values,
+                      selected: _playgroundDirection,
+                      labelOf: _directionLabel,
+                      onChanged: (Axis value) =>
+                          setState(() => _playgroundDirection = value),
+                    ),
+                    OrionShowcaseChoice<OrionRadioSize>(
+                      label: 'Size',
+                      values: OrionRadioSize.values,
+                      selected: _playgroundSize,
+                      labelOf: _sizeLabel,
+                      onChanged: (OrionRadioSize value) =>
+                          setState(() => _playgroundSize = value),
+                    ),
+                  ],
+                ),
+                code: _snippet,
+              ),
             ),
             const SizedBox(height: OrionSpacing.space24),
 
@@ -245,7 +271,28 @@ class _OrionRadioShowcaseScreenState extends State<OrionRadioShowcaseScreen> {
               title: 'Radio Group — Cards',
               subtitle:
                   'Typed OrionRadioGroup with selectable cards, captions, and trailing prices',
-              card: true,
+              code: r'''
+OrionRadioGroup<BillingPlan>(
+  label: 'Billing cycle',
+  helper: 'Switch or cancel anytime',
+  variant: OrionRadioGroupVariant.card,
+  value: _plan,
+  onChanged: (BillingPlan next) => setState(() => _plan = next),
+  options: const [
+    OrionRadioOption(
+      value: BillingPlan.monthly,
+      label: 'Monthly',
+      subtitle: 'Flexible month-to-month billing',
+      trailing: Text(r'$12/mo'),
+    ),
+    OrionRadioOption(
+      value: BillingPlan.yearly,
+      label: 'Yearly',
+      subtitle: 'Billed annually — save 31%',
+      trailing: Text(r'$99/yr'),
+    ),
+  ],
+)''',
               child: OrionRadioGroup<_BillingPlan>(
                 label: 'Billing cycle',
                 helper: 'Switch or cancel anytime',
@@ -294,14 +341,25 @@ class _OrionRadioShowcaseScreenState extends State<OrionRadioShowcaseScreen> {
                 ],
               ),
             ),
-            const SizedBox(height: OrionSpacing.space20),
+            const SizedBox(height: OrionSpacing.space24),
 
             // Horizontal Plain Group
             OrionShowcaseSection(
               title: 'Horizontal Group',
               subtitle:
                   'Wrapping horizontal strip with clickable labels and arrow-key navigation',
-              card: true,
+              code: r'''
+OrionRadioGroup<Density>(
+  label: 'Interface density',
+  direction: Axis.horizontal,
+  value: _density,
+  onChanged: (Density next) => setState(() => _density = next),
+  options: const [
+    OrionRadioOption(value: Density.compact, label: 'Compact'),
+    OrionRadioOption(value: Density.balanced, label: 'Balanced'),
+    OrionRadioOption(value: Density.spacious, label: 'Spacious'),
+  ],
+)''',
               child: OrionRadioGroup<_Density>(
                 label: 'Interface density',
                 direction: Axis.horizontal,
@@ -325,9 +383,9 @@ class _OrionRadioShowcaseScreenState extends State<OrionRadioShowcaseScreen> {
                 ],
               ),
             ),
-            const SizedBox(height: OrionSpacing.space20),
+            const SizedBox(height: OrionSpacing.space24),
 
-            // Sizes Card
+            // Sizes
             OrionShowcaseSection(
               title: 'Sizes',
               subtitle:
@@ -353,9 +411,9 @@ class _OrionRadioShowcaseScreenState extends State<OrionRadioShowcaseScreen> {
                 ],
               ),
             ),
-            const SizedBox(height: OrionSpacing.space20),
+            const SizedBox(height: OrionSpacing.space24),
 
-            // Next to a checkbox Card
+            // Next to a checkbox
             OrionShowcaseSection(
               title: 'Next to a Checkbox',
               subtitle:
@@ -366,8 +424,10 @@ class _OrionRadioShowcaseScreenState extends State<OrionRadioShowcaseScreen> {
                 runSpacing: OrionSpacing.space8,
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: <Widget>[
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
+                  Wrap(
+                    spacing: OrionSpacing.space12,
+                    runSpacing: OrionSpacing.space4,
+                    crossAxisAlignment: WrapCrossAlignment.center,
                     children: <Widget>[
                       OrionRadio(
                         value: _compareRadio == 0,
@@ -377,7 +437,6 @@ class _OrionRadioShowcaseScreenState extends State<OrionRadioShowcaseScreen> {
                             ? null
                             : (_) => setState(() => _compareRadio = 0),
                       ),
-                      const SizedBox(width: OrionSpacing.space12),
                       OrionRadio(
                         value: _compareRadio == 1,
                         label: 'Choice B',
@@ -400,9 +459,9 @@ class _OrionRadioShowcaseScreenState extends State<OrionRadioShowcaseScreen> {
                 ],
               ),
             ),
-            const SizedBox(height: OrionSpacing.space20),
+            const SizedBox(height: OrionSpacing.space24),
 
-            // Customization Card
+            // Customization
             OrionShowcaseSection(
               title: 'Customization',
               subtitle:
@@ -433,74 +492,6 @@ class _OrionRadioShowcaseScreenState extends State<OrionRadioShowcaseScreen> {
                     ],
                   ),
                 ],
-              ),
-            ),
-            const SizedBox(height: OrionSpacing.space20),
-
-            // Playground Card
-            OrionShowcaseSection(
-              title: 'Playground',
-              subtitle:
-                  'Interactive OrionRadioGroup with live generated usage snippet',
-              child: OrionShowcasePanel(
-                key: const ValueKey<String>('showcase-panel-playground'),
-                preview: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    OrionShowcaseChoice<OrionRadioGroupVariant>(
-                      label: 'Variant',
-                      values: OrionRadioGroupVariant.values,
-                      selected: _playgroundVariant,
-                      labelOf: _variantLabel,
-                      onChanged: (OrionRadioGroupVariant value) =>
-                          setState(() => _playgroundVariant = value),
-                    ),
-                    const SizedBox(height: OrionSpacing.space12),
-                    OrionShowcaseChoice<Axis>(
-                      label: 'Direction',
-                      values: Axis.values,
-                      selected: _playgroundDirection,
-                      labelOf: _directionLabel,
-                      onChanged: (Axis value) =>
-                          setState(() => _playgroundDirection = value),
-                    ),
-                    const SizedBox(height: OrionSpacing.space12),
-                    OrionShowcaseChoice<OrionRadioSize>(
-                      label: 'Size',
-                      values: OrionRadioSize.values,
-                      selected: _playgroundSize,
-                      labelOf: _sizeLabel,
-                      onChanged: (OrionRadioSize value) =>
-                          setState(() => _playgroundSize = value),
-                    ),
-                    const SizedBox(height: OrionSpacing.space20),
-                    OrionRadioGroup<_ThemeOption>(
-                      variant: _playgroundVariant,
-                      direction: _playgroundDirection,
-                      size: _playgroundSize,
-                      value: _playgroundChoice,
-                      enabled: !_disabled,
-                      error: _error ? 'Please pick a theme' : null,
-                      onChanged: (_ThemeOption next) =>
-                          setState(() => _playgroundChoice = next),
-                      options: const <OrionRadioOption<_ThemeOption>>[
-                        OrionRadioOption<_ThemeOption>(
-                          value: _ThemeOption.light,
-                          label: 'Light',
-                        ),
-                        OrionRadioOption<_ThemeOption>(
-                          value: _ThemeOption.system,
-                          label: 'System',
-                        ),
-                        OrionRadioOption<_ThemeOption>(
-                          value: _ThemeOption.dark,
-                          label: 'Dark',
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-                code: _snippet,
               ),
             ),
           ],

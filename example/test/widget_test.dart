@@ -6,6 +6,7 @@ import 'package:orion_ui/orion_ui.dart';
 import 'package:orion_ui_example/main.dart';
 import 'package:orion_ui_example/showcase/orion_avatar_showcase_screen.dart';
 import 'package:orion_ui_example/showcase/orion_showcase_scaffold.dart';
+import 'package:orion_ui_example/showcase/orion_showcase_screen.dart';
 import 'package:orion_ui_example/showcase/orion_skeleton_showcase_screen.dart';
 import 'package:orion_ui_example/site/orion_site_route.dart';
 
@@ -381,6 +382,129 @@ void main() {
       expect(sizes[2].width, closeTo(sizes[3].width, 0.5));
       expect(sizes[2].height, closeTo(sizes[3].height, 0.5));
       expect(sizes[0].height, closeTo(sizes[2].height, 0.5));
+    },
+  );
+
+  testWidgets(
+    'All 26 component showcases render Playground, toggle Code tab, and stay overflow-free on desktop dark and narrow mobile',
+    (WidgetTester tester) async {
+      addTearDown(tester.view.reset);
+      final void Function(FlutterErrorDetails)? prevOnError =
+          FlutterError.onError;
+      final List<FlutterErrorDetails> capturedErrors = <FlutterErrorDetails>[];
+      FlutterError.onError = (FlutterErrorDetails details) {
+        capturedErrors.add(details);
+        prevOnError?.call(details);
+      };
+      addTearDown(() => FlutterError.onError = prevOnError);
+
+      // 1. Desktop Dark mode across all 26 component pages.
+      tester.view.physicalSize = const Size(1280, 900);
+      tester.view.devicePixelRatio = 1.0;
+
+      for (final OrionShowcaseEntry entry in OrionShowcaseEntry.entries) {
+        capturedErrors.clear();
+        await tester.pumpWidget(
+          OrionShowcaseApp(
+            key: ValueKey<String>('desktop-${entry.slug}'),
+            initialRoute: OrionSiteRoute.component(entry.slug),
+          ),
+        );
+        await tester.pump(const Duration(milliseconds: 200));
+        expect(
+          tester.takeException(),
+          isNull,
+          reason:
+              '${entry.slug} threw on desktop light:\n'
+              '${capturedErrors.map((FlutterErrorDetails d) => '${d.exception}\n${d.stack}').join('\n---\n')}',
+        );
+
+        // Toggle to Dark mode and verify Playground + Code tab switch.
+        await tester.tap(
+          find.byKey(const ValueKey<String>('site-theme-toggle')),
+        );
+        await tester.pump(const Duration(milliseconds: 200));
+        expect(
+          tester.takeException(),
+          isNull,
+          reason: '${entry.slug} threw on desktop dark',
+        );
+        expect(
+          find.text('Playground'),
+          findsOneWidget,
+          reason: '${entry.slug} should have a single Playground section',
+        );
+        final Finder playground = find.byKey(
+          const ValueKey<String>('showcase-panel-playground'),
+        );
+        expect(
+          playground,
+          findsOneWidget,
+          reason: '${entry.slug} missing showcase-panel-playground key',
+        );
+        expect(
+          find.byType(IntrinsicHeight),
+          findsNothing,
+          reason: '${entry.slug} must not use IntrinsicHeight',
+        );
+
+        await tester.tap(
+          find.descendant(of: playground, matching: find.text('Code')),
+        );
+        await tester.pump(const Duration(milliseconds: 100));
+        expect(
+          find.descendant(
+            of: playground,
+            matching: find.byKey(const ValueKey<String>('showcase-copy-code')),
+          ),
+          findsOneWidget,
+          reason: '${entry.slug} Code tab did not render copyable snippet',
+        );
+        await tester.tap(
+          find.descendant(of: playground, matching: find.text('Preview')),
+        );
+        await tester.pump(const Duration(milliseconds: 100));
+        expect(
+          tester.takeException(),
+          isNull,
+          reason: '${entry.slug} threw toggling Code/Preview',
+        );
+      }
+
+      // 2. Narrow mobile (360x640, 1.2x text scale) across all 26 screens.
+      tester.view.physicalSize = const Size(360, 640);
+      tester.view.devicePixelRatio = 1.0;
+
+      final List<String> mobileFailures = <String>[];
+      for (final OrionShowcaseEntry entry in OrionShowcaseEntry.entries) {
+        capturedErrors.clear();
+        await tester.pumpWidget(
+          MediaQuery(
+            key: ValueKey<String>('mobile-${entry.slug}'),
+            data: const MediaQueryData(
+              size: Size(360, 640),
+              textScaler: TextScaler.linear(1.2),
+            ),
+            child: OrionShowcaseApp(
+              initialRoute: OrionSiteRoute.component(entry.slug),
+            ),
+          ),
+        );
+        await tester.pump(const Duration(milliseconds: 200));
+        final Object? err = tester.takeException();
+        if (err != null) {
+          final String firstErr = capturedErrors.isEmpty
+              ? '$err'
+              : capturedErrors
+                    .map(
+                      (FlutterErrorDetails d) =>
+                          '${d.exceptionAsString()} @ ${d.informationCollector?.call().take(3).join(' ')}',
+                    )
+                    .join(' || ');
+          mobileFailures.add('${entry.slug}: $firstErr');
+        }
+      }
+      expect(mobileFailures, isEmpty, reason: mobileFailures.join('\n\n'));
     },
   );
 

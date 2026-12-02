@@ -74,231 +74,95 @@ class _OrionTooltipShowcaseScreenState
   Widget build(BuildContext context) {
     return OrionThemedScaffold(
       title: 'Orion Tooltip',
+      description:
+          'Anchor-aware tooltips with spring physics, single-active warm window handoff, safe-area & mobile cross-axis fallback, keyboard focus support, and inverted or surface card tones.',
       builder: (BuildContext context) {
-        final ThemeData theme = Theme.of(context);
-        final ColorScheme scheme = theme.colorScheme;
-        final bool isDark = theme.brightness == Brightness.dark;
-        final Color stageBg = isDark
-            ? scheme.surfaceContainerLowest
-            : scheme.surfaceContainerHighest.withValues(alpha: 0.45);
-        final Color stageBorder = scheme.outlineVariant;
+        final ColorScheme scheme = Theme.of(context).colorScheme;
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            // Top Intro Header
-            Padding(
-              padding: const EdgeInsets.only(bottom: OrionSpacing.space20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: OrionSpacing.space8,
-                      vertical: OrionSpacing.space4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: isDark
-                          ? scheme.onSurface.withValues(alpha: 0.10)
-                          : scheme.onSurface.withValues(alpha: 0.05),
-                      borderRadius: BorderRadius.circular(
-                        OrionRadii.radiusPill,
-                      ),
-                      border: Border.all(
-                        color: scheme.outlineVariant,
-                        width: 1,
-                      ),
-                    ),
-                    child: Text(
-                      'MICRO-CONTEXTUAL • TOOLTIPS',
-                      style: TextStyle(
-                        fontSize: 10,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 0.8,
-                        color: scheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: OrionSpacing.space8),
-                  Text(
-                    'Anchor-aware tooltips with spring physics, single-active warm '
-                    'window handoff, safe-area & mobile cross-axis fallback, keyboard '
-                    'focus support, and inverted or surface card tones.',
-                    style: TextStyle(
-                      fontSize: 13,
-                      height: 1.45,
-                      color: scheme.onSurfaceVariant,
-                    ),
-                  ),
-                  const SizedBox(height: OrionSpacing.space12),
-                  // Reactive Warm Window Status Pill (zero polling)
-                  ValueListenableBuilder<bool>(
-                    valueListenable: OrionTooltipWarmCoordinator.listenable,
-                    builder: (BuildContext context, bool isWarm, _) {
-                      return Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: OrionSpacing.space12,
-                          vertical: OrionSpacing.space4,
-                        ),
-                        decoration: BoxDecoration(
-                          color: isWarm
-                              ? scheme.primary.withValues(alpha: 0.12)
-                              : scheme.surfaceContainerHighest,
-                          borderRadius: BorderRadius.circular(
-                            OrionRadii.radiusPill,
-                          ),
-                          border: Border.all(
-                            color: isWarm
-                                ? scheme.primary.withValues(alpha: 0.35)
-                                : scheme.outlineVariant,
-                          ),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: <Widget>[
-                            Container(
-                              width: 7,
-                              height: 7,
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                color: isWarm
-                                    ? scheme.primary
-                                    : scheme.onSurfaceVariant.withValues(
-                                        alpha: 0.45,
-                                      ),
-                              ),
-                            ),
-                            const SizedBox(width: OrionSpacing.space8),
-                            Text(
-                              isWarm
-                                  ? 'Warm Window Active (0ms Handoff)'
-                                  : 'Warm Window Cold (250ms Delay)',
-                              style: TextStyle(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w600,
-                                color: isWarm
-                                    ? scheme.primary
-                                    : scheme.onSurfaceVariant,
-                              ),
-                            ),
-                          ],
-                        ),
-                      );
-                    },
-                  ),
-                ],
-              ),
-            ),
-
-            // 1. Hero Interactive Playground
+            // 1. Hero Playground
             OrionShowcaseSection(
-              title: 'Interactive Playground',
+              title: 'Playground',
               subtitle:
                   'Test placements (including mobile cross-axis fallback), inverted vs surface tones, tap over buttons, arrow, and frosted glass.',
               child: OrionShowcasePanel(
                 key: const ValueKey<String>('showcase-panel-playground'),
+                centerPreview: true,
                 code: _snippet,
-                preview: Column(
+                preview: OrionTooltip(
+                  message: 'Quick action tooltip with spring glide',
+                  placement: _placement,
+                  tone: _tone,
+                  triggerMode: _triggerMode,
+                  showArrow: _showArrow,
+                  style: _frosted
+                      ? OrionTooltipStyle.from(frosted: true)
+                      : null,
+                  child: OrionButton(
+                    variant: OrionButtonVariant.solid,
+                    onPressed: () {
+                      setState(() => _playgroundPresses++);
+                    },
+                    leading: const Icon(Icons.touch_app_rounded, size: 16),
+                    child: const Text('Hover or Press Me'),
+                  ),
+                ),
+                caption: _playgroundPresses > 0
+                    ? '$_playgroundHint • Pressed $_playgroundPresses×'
+                    : _playgroundHint,
+                controls: OrionShowcaseControls(
                   children: <Widget>[
-                    Container(
-                      width: double.infinity,
-                      height: 176,
-                      padding: const EdgeInsets.all(OrionSpacing.space16),
-                      decoration: BoxDecoration(
-                        color: stageBg,
-                        borderRadius: BorderRadius.circular(
-                          OrionRadii.radius12,
-                        ),
-                        border: Border.all(color: stageBorder),
-                      ),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: <Widget>[
-                          OrionTooltip(
-                            message: 'Quick action tooltip with spring glide',
-                            placement: _placement,
-                            tone: _tone,
-                            triggerMode: _triggerMode,
-                            showArrow: _showArrow,
-                            style: _frosted
-                                ? OrionTooltipStyle.from(frosted: true)
-                                : null,
-                            child: OrionButton(
-                              variant: OrionButtonVariant.solid,
-                              onPressed: () {
-                                setState(() => _playgroundPresses++);
-                              },
-                              leading: const Icon(
-                                Icons.touch_app_rounded,
-                                size: 16,
-                              ),
-                              child: const Text('Hover or Press Me'),
-                            ),
-                          ),
-                          const SizedBox(height: OrionSpacing.space12),
-                          Text(
-                            _playgroundPresses > 0
-                                ? '$_playgroundHint • Pressed $_playgroundPresses×'
-                                : _playgroundHint,
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              fontSize: 11,
-                              color: scheme.onSurfaceVariant,
-                            ),
-                          ),
-                        ],
-                      ),
+                    OrionShowcaseChoice<OrionTooltipPlacement>(
+                      label: 'Placement',
+                      selected: _placement,
+                      values: const <OrionTooltipPlacement>[
+                        OrionTooltipPlacement.top,
+                        OrionTooltipPlacement.bottom,
+                        OrionTooltipPlacement.left,
+                        OrionTooltipPlacement.right,
+                        OrionTooltipPlacement.start,
+                        OrionTooltipPlacement.end,
+                      ],
+                      labelOf: (OrionTooltipPlacement p) =>
+                          p.name[0].toUpperCase() + p.name.substring(1),
+                      onChanged: (OrionTooltipPlacement p) =>
+                          setState(() => _placement = p),
                     ),
-                    const SizedBox(height: OrionSpacing.space16),
-                    OrionShowcaseControls(
+                    OrionShowcaseChoice<OrionTooltipTone>(
+                      label: 'Tone',
+                      selected: _tone,
+                      values: const <OrionTooltipTone>[
+                        OrionTooltipTone.inverted,
+                        OrionTooltipTone.surface,
+                      ],
+                      labelOf: (OrionTooltipTone t) => switch (t) {
+                        OrionTooltipTone.inverted => 'Inverted',
+                        OrionTooltipTone.surface => 'Surface',
+                      },
+                      onChanged: (OrionTooltipTone t) =>
+                          setState(() => _tone = t),
+                    ),
+                    OrionShowcaseChoice<OrionTooltipTriggerMode>(
+                      label: 'Trigger Mode',
+                      selected: _triggerMode,
+                      values: const <OrionTooltipTriggerMode>[
+                        OrionTooltipTriggerMode.hoverAndLongPress,
+                        OrionTooltipTriggerMode.tap,
+                        OrionTooltipTriggerMode.longPress,
+                      ],
+                      labelOf: (OrionTooltipTriggerMode m) => switch (m) {
+                        OrionTooltipTriggerMode.hoverAndLongPress =>
+                          'Hover / Hold',
+                        OrionTooltipTriggerMode.tap => 'Tap',
+                        OrionTooltipTriggerMode.longPress => 'Long-Press',
+                        _ => m.name,
+                      },
+                      onChanged: (OrionTooltipTriggerMode m) =>
+                          setState(() => _triggerMode = m),
+                    ),
+                    OrionShowcaseFlagBar(
                       children: <Widget>[
-                        OrionShowcaseChoice<OrionTooltipPlacement>(
-                          label: 'Placement',
-                          selected: _placement,
-                          values: const <OrionTooltipPlacement>[
-                            OrionTooltipPlacement.top,
-                            OrionTooltipPlacement.bottom,
-                            OrionTooltipPlacement.left,
-                            OrionTooltipPlacement.right,
-                            OrionTooltipPlacement.start,
-                            OrionTooltipPlacement.end,
-                          ],
-                          labelOf: (OrionTooltipPlacement p) =>
-                              p.name[0].toUpperCase() + p.name.substring(1),
-                          onChanged: (OrionTooltipPlacement p) =>
-                              setState(() => _placement = p),
-                        ),
-                        OrionShowcaseChoice<OrionTooltipTone>(
-                          label: 'Tone',
-                          selected: _tone,
-                          values: const <OrionTooltipTone>[
-                            OrionTooltipTone.inverted,
-                            OrionTooltipTone.surface,
-                          ],
-                          labelOf: (OrionTooltipTone t) => switch (t) {
-                            OrionTooltipTone.inverted => 'Inverted',
-                            OrionTooltipTone.surface => 'Surface',
-                          },
-                          onChanged: (OrionTooltipTone t) =>
-                              setState(() => _tone = t),
-                        ),
-                        OrionShowcaseChoice<OrionTooltipTriggerMode>(
-                          label: 'Trigger Mode',
-                          selected: _triggerMode,
-                          values: const <OrionTooltipTriggerMode>[
-                            OrionTooltipTriggerMode.hoverAndLongPress,
-                            OrionTooltipTriggerMode.tap,
-                            OrionTooltipTriggerMode.longPress,
-                          ],
-                          labelOf: (OrionTooltipTriggerMode m) => switch (m) {
-                            OrionTooltipTriggerMode.hoverAndLongPress =>
-                              'Hover / Hold',
-                            OrionTooltipTriggerMode.tap => 'Tap',
-                            OrionTooltipTriggerMode.longPress => 'Long-Press',
-                            _ => m.name,
-                          },
-                          onChanged: (OrionTooltipTriggerMode m) =>
-                              setState(() => _triggerMode = m),
-                        ),
                         OrionShowcaseToggle(
                           label: 'Caret Arrow',
                           value: _showArrow,
@@ -315,8 +179,7 @@ class _OrionTooltipShowcaseScreenState
                 ),
               ),
             ),
-
-            const SizedBox(height: OrionSpacing.space20),
+            const SizedBox(height: OrionSpacing.space24),
 
             // 2. Warm Window Toolbar Specimen
             OrionShowcaseSection(
@@ -325,61 +188,119 @@ class _OrionTooltipShowcaseScreenState
                   'Hover across icons on desktop for 0ms single-active handoff (no overlap), or long-press on mobile.',
               child: OrionShowcasePanel(
                 key: const ValueKey<String>('showcase-panel-toolbar'),
-                code: '''
-Row(
+                centerPreview: true,
+                minStageHeight: 0,
+                stagePadding: const EdgeInsets.all(OrionSpacing.space20),
+                code: '''Wrap(
+  spacing: OrionSpacing.space8,
+  runSpacing: OrionSpacing.space8,
+  alignment: WrapAlignment.center,
   children: [
-    OrionTooltip(message: 'Bold (Ctrl+B)', child: IconButton(...)),
-    OrionTooltip(message: 'Italic (Ctrl+I)', child: IconButton(...)),
-    OrionTooltip(message: 'Underline (Ctrl+U)', child: IconButton(...)),
-    OrionTooltip(message: 'Strikethrough', child: IconButton(...)),
-    OrionTooltip(message: 'Code snippet', child: IconButton(...)),
+    OrionTooltip(message: 'Bold (⌘B)', child: IconButton(...)),
+    OrionTooltip(message: 'Italic (⌘I)', child: IconButton(...)),
+    OrionTooltip(message: 'Underline (⌘U)', child: IconButton(...)),
+    OrionTooltip(message: 'Strike (⇧⌘X)', child: IconButton(...)),
+    OrionTooltip(message: 'Code (⌘E)', child: IconButton(...)),
   ],
 )''',
-                preview: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: OrionSpacing.space12,
-                    vertical: OrionSpacing.space8,
-                  ),
-                  decoration: BoxDecoration(
-                    color: stageBg,
-                    borderRadius: BorderRadius.circular(OrionRadii.radius12),
-                    border: Border.all(color: stageBorder),
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                    children: <Widget>[
-                      _ToolbarTooltipButton(
-                        label: 'Bold',
-                        shortcut: '⌘B',
-                        icon: Icons.format_bold_rounded,
-                      ),
-                      _ToolbarTooltipButton(
-                        label: 'Italic',
-                        shortcut: '⌘I',
-                        icon: Icons.format_italic_rounded,
-                      ),
-                      _ToolbarTooltipButton(
-                        label: 'Underline',
-                        shortcut: '⌘U',
-                        icon: Icons.format_underlined_rounded,
-                      ),
-                      _ToolbarTooltipButton(
-                        label: 'Strike',
-                        shortcut: '⇧⌘X',
-                        icon: Icons.strikethrough_s_rounded,
-                      ),
-                      _ToolbarTooltipButton(
-                        label: 'Code',
-                        shortcut: '⌘E',
-                        icon: Icons.code_rounded,
-                      ),
-                    ],
-                  ),
+                preview: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    // Reactive Warm Window Status Pill (zero polling)
+                    ValueListenableBuilder<bool>(
+                      valueListenable: OrionTooltipWarmCoordinator.listenable,
+                      builder: (BuildContext context, bool isWarm, _) {
+                        return Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: OrionSpacing.space12,
+                            vertical: OrionSpacing.space4,
+                          ),
+                          decoration: BoxDecoration(
+                            color: isWarm
+                                ? scheme.primaryContainer
+                                : scheme.surfaceContainerHighest,
+                            borderRadius: BorderRadius.circular(
+                              OrionRadii.radiusPill,
+                            ),
+                            border: Border.all(
+                              color: isWarm
+                                  ? scheme.primary.withValues(alpha: 0.35)
+                                  : scheme.outlineVariant,
+                            ),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: <Widget>[
+                              Container(
+                                width: 7,
+                                height: 7,
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: isWarm
+                                      ? scheme.onPrimaryContainer
+                                      : scheme.onSurfaceVariant.withValues(
+                                          alpha: 0.45,
+                                        ),
+                                ),
+                              ),
+                              const SizedBox(width: OrionSpacing.space8),
+                              Flexible(
+                                child: Text(
+                                  isWarm
+                                      ? 'Warm Window Active (0ms Handoff)'
+                                      : 'Warm Window Cold (250ms Delay)',
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w600,
+                                    color: isWarm
+                                        ? scheme.onPrimaryContainer
+                                        : scheme.onSurfaceVariant,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        );
+                      },
+                    ),
+                    const SizedBox(height: OrionSpacing.space16),
+                    const Wrap(
+                      spacing: OrionSpacing.space8,
+                      runSpacing: OrionSpacing.space8,
+                      alignment: WrapAlignment.center,
+                      children: <Widget>[
+                        _ToolbarTooltipButton(
+                          label: 'Bold',
+                          shortcut: '⌘B',
+                          icon: Icons.format_bold_rounded,
+                        ),
+                        _ToolbarTooltipButton(
+                          label: 'Italic',
+                          shortcut: '⌘I',
+                          icon: Icons.format_italic_rounded,
+                        ),
+                        _ToolbarTooltipButton(
+                          label: 'Underline',
+                          shortcut: '⌘U',
+                          icon: Icons.format_underlined_rounded,
+                        ),
+                        _ToolbarTooltipButton(
+                          label: 'Strike',
+                          shortcut: '⇧⌘X',
+                          icon: Icons.strikethrough_s_rounded,
+                        ),
+                        _ToolbarTooltipButton(
+                          label: 'Code',
+                          shortcut: '⌘E',
+                          icon: Icons.code_rounded,
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
               ),
             ),
-
-            const SizedBox(height: OrionSpacing.space20),
+            const SizedBox(height: OrionSpacing.space24),
 
             // 3. Rich Contextual Bubbles (Surface Card + Inverted Shortcut)
             OrionShowcaseSection(
@@ -388,8 +309,10 @@ Row(
                   'Surface tone gives rich profiles and multi-line details a bordered card; inverted tone auto-styles uncolored icons and text.',
               child: OrionShowcasePanel(
                 key: const ValueKey<String>('showcase-panel-rich'),
-                code: '''
-OrionTooltip(
+                centerPreview: true,
+                minStageHeight: 0,
+                stagePadding: const EdgeInsets.all(OrionSpacing.space20),
+                code: '''OrionTooltip(
   message: 'Jane Doe profile',
   tone: OrionTooltipTone.surface,
   triggerMode: OrionTooltipTriggerMode.tap,
@@ -503,8 +426,7 @@ OrionTooltip(
                 ),
               ),
             ),
-
-            const SizedBox(height: OrionSpacing.space20),
+            const SizedBox(height: OrionSpacing.space24),
 
             // 4. Edge Collision & Programmatic Controller
             OrionShowcaseSection(
@@ -513,8 +435,10 @@ OrionTooltip(
                   'Edge triggers keep the caret aligned inside rounded corners, and manual controllers stay pinned until explicitly toggled.',
               child: OrionShowcasePanel(
                 key: const ValueKey<String>('showcase-panel-edge-manual'),
-                code: '''
-OrionTooltip(
+                centerPreview: false,
+                minStageHeight: 0,
+                stagePadding: const EdgeInsets.all(OrionSpacing.space20),
+                code: '''OrionTooltip(
   controller: controller,
   triggerMode: OrionTooltipTriggerMode.manual,
   dismissOnTapOutside: false,
@@ -523,83 +447,94 @@ OrionTooltip(
 )''',
                 preview: Column(
                   children: <Widget>[
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: <Widget>[
-                        OrionTooltip(
-                          message:
-                              'Clamped cleanly to the left viewport edge with safe caret inset',
-                          triggerMode: OrionTooltipTriggerMode.tap,
-                          placement: OrionTooltipPlacement.top,
-                          child: OrionButton(
-                            size: OrionButtonSize.small,
-                            variant: OrionButtonVariant.bordered,
-                            onPressed: () {},
-                            child: const Text('Left Edge'),
+                    SizedBox(
+                      width: double.infinity,
+                      child: Wrap(
+                        alignment: WrapAlignment.spaceBetween,
+                        spacing: OrionSpacing.space8,
+                        runSpacing: OrionSpacing.space8,
+                        children: <Widget>[
+                          OrionTooltip(
+                            message:
+                                'Clamped cleanly to the left viewport edge with safe caret inset',
+                            triggerMode: OrionTooltipTriggerMode.tap,
+                            placement: OrionTooltipPlacement.top,
+                            child: OrionButton(
+                              size: OrionButtonSize.small,
+                              variant: OrionButtonVariant.bordered,
+                              onPressed: () {},
+                              label: 'Left Edge',
+                            ),
                           ),
-                        ),
-                        OrionTooltip(
-                          message:
-                              'Clamped cleanly to the right viewport edge with safe caret inset',
-                          triggerMode: OrionTooltipTriggerMode.tap,
-                          placement: OrionTooltipPlacement.top,
-                          child: OrionButton(
-                            size: OrionButtonSize.small,
-                            variant: OrionButtonVariant.bordered,
-                            onPressed: () {},
-                            child: const Text('Right Edge'),
+                          OrionTooltip(
+                            message:
+                                'Clamped cleanly to the right viewport edge with safe caret inset',
+                            triggerMode: OrionTooltipTriggerMode.tap,
+                            placement: OrionTooltipPlacement.top,
+                            child: OrionButton(
+                              size: OrionButtonSize.small,
+                              variant: OrionButtonVariant.bordered,
+                              onPressed: () {},
+                              label: 'Right Edge',
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                     const SizedBox(height: OrionSpacing.space16),
                     AnimatedBuilder(
                       animation: _manualController,
                       builder: (BuildContext context, _) {
                         final bool isOpen = _manualController.isOpen;
-                        return Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: <Widget>[
-                            OrionTooltip(
-                              controller: _manualController,
-                              triggerMode: OrionTooltipTriggerMode.manual,
-                              dismissOnTapOutside: false,
-                              tone: OrionTooltipTone.surface,
-                              message:
-                                  'Pinned manually — stays open until toggled or Escape',
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: OrionSpacing.space12,
-                                  vertical: OrionSpacing.space8,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: stageBg,
-                                  borderRadius: BorderRadius.circular(
-                                    OrionRadii.radius8,
+                        return SizedBox(
+                          width: double.infinity,
+                          child: Wrap(
+                            alignment: WrapAlignment.spaceBetween,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            spacing: OrionSpacing.space8,
+                            runSpacing: OrionSpacing.space8,
+                            children: <Widget>[
+                              OrionTooltip(
+                                controller: _manualController,
+                                triggerMode: OrionTooltipTriggerMode.manual,
+                                dismissOnTapOutside: false,
+                                tone: OrionTooltipTone.surface,
+                                message:
+                                    'Pinned manually — stays open until toggled or Escape',
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: OrionSpacing.space12,
+                                    vertical: OrionSpacing.space8,
                                   ),
-                                  border: Border.all(color: stageBorder),
-                                ),
-                                child: Text(
-                                  'Anchor Target',
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w500,
-                                    color: scheme.onSurface,
+                                  decoration: BoxDecoration(
+                                    color: scheme.surfaceContainerHighest,
+                                    borderRadius: BorderRadius.circular(
+                                      OrionRadii.radius8,
+                                    ),
+                                    border: Border.all(
+                                      color: scheme.outlineVariant,
+                                    ),
+                                  ),
+                                  child: Text(
+                                    'Anchor Target',
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w500,
+                                      color: scheme.onSurface,
+                                    ),
                                   ),
                                 ),
                               ),
-                            ),
-                            OrionButton(
-                              size: OrionButtonSize.small,
-                              variant: isOpen
-                                  ? OrionButtonVariant.solid
-                                  : OrionButtonVariant.bordered,
-                              onPressed: _manualController.toggle,
-                              child: Text(
-                                isOpen ? 'Hide Manual' : 'Show Manual',
+                              OrionButton(
+                                size: OrionButtonSize.small,
+                                variant: isOpen
+                                    ? OrionButtonVariant.solid
+                                    : OrionButtonVariant.bordered,
+                                onPressed: _manualController.toggle,
+                                label: isOpen ? 'Hide Manual' : 'Show Manual',
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         );
                       },
                     ),

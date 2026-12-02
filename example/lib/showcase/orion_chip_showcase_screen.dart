@@ -135,84 +135,89 @@ class _OrionChipShowcaseScreenState extends State<OrionChipShowcaseScreen> {
   Widget build(BuildContext context) {
     return OrionThemedScaffold(
       title: 'Orion Chip',
+      description:
+          'Selectable pill with crisp spring travel, optional checkmark, leading/trailing slots, removal, and managed OrionChipGroup.',
       builder: (BuildContext context) {
         final ThemeData theme = Theme.of(context);
         final ColorScheme scheme = theme.colorScheme;
-        final bool isDark = theme.brightness == Brightness.dark;
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            // Top Intro Header
-            Padding(
-              padding: const EdgeInsets.only(bottom: OrionSpacing.space20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: OrionSpacing.space8,
-                      vertical: OrionSpacing.space4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: isDark
-                          ? scheme.onSurface.withValues(alpha: 0.10)
-                          : scheme.onSurface.withValues(alpha: 0.05),
-                      borderRadius: BorderRadius.circular(
-                        OrionRadii.radiusPill,
-                      ),
-                      border: Border.all(
-                        color: scheme.outlineVariant,
-                        width: 1,
-                      ),
-                    ),
-                    child: Text(
-                      'SELECTION • CHIPS & GROUPS',
-                      style: TextStyle(
-                        fontSize: 10,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 0.8,
-                        color: scheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: OrionSpacing.space8),
-                  Text(
-                    'Selectable pill with crisp spring travel, optional checkmark, leading/trailing slots, removal, and managed OrionChipGroup.',
-                    style: TextStyle(
-                      fontSize: 13.5,
-                      height: 1.4,
-                      color: scheme.onSurfaceVariant,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-
-            OrionShowcaseControls(
-              children: <Widget>[
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+            // Hero Playground
+            OrionShowcaseSection(
+              title: 'Playground',
+              subtitle:
+                  'Configure size, checkmark, and disabled state with live code generator',
+              child: OrionShowcasePanel(
+                key: const ValueKey<String>('showcase-panel-playground'),
+                centerPreview: true,
+                preview: Wrap(
+                  spacing: OrionSpacing.space8,
+                  runSpacing: OrionSpacing.space8,
+                  alignment: WrapAlignment.center,
                   children: <Widget>[
-                    Expanded(
-                      child: OrionShowcaseToggle(
-                        label: 'Disabled',
-                        value: _disabled,
-                        onChanged: (bool value) =>
-                            setState(() => _disabled = value),
+                    for (final String label in const <String>[
+                      'Today',
+                      'This week',
+                      'All',
+                    ])
+                      OrionChip(
+                        text: label,
+                        selected: _playgroundValue == label,
+                        size: _size,
+                        showCheckmark: _showCheckmark,
+                        onSelected: _disabled
+                            ? null
+                            : (_) => setState(() => _playgroundValue = label),
                       ),
+                  ],
+                ),
+                controls: OrionShowcaseControls(
+                  children: <Widget>[
+                    OrionShowcaseChoice<OrionChipSize>(
+                      label: 'Size',
+                      values: OrionChipSize.values,
+                      selected: _size,
+                      labelOf: _sizeLabel,
+                      onChanged: (OrionChipSize value) =>
+                          setState(() => _size = value),
+                    ),
+                    OrionShowcaseFlagBar(
+                      children: <Widget>[
+                        OrionShowcaseToggle(
+                          label: 'Show checkmark',
+                          value: _showCheckmark,
+                          onChanged: (bool value) =>
+                              setState(() => _showCheckmark = value),
+                        ),
+                        OrionShowcaseToggle(
+                          label: 'Disabled',
+                          value: _disabled,
+                          onChanged: (bool value) =>
+                              setState(() => _disabled = value),
+                        ),
+                      ],
                     ),
                   ],
                 ),
-              ],
+                code: _snippet,
+              ),
             ),
             const SizedBox(height: OrionSpacing.space24),
 
-            // Multi-select OrionChipGroup Card
+            // Multi-select OrionChipGroup Section
             OrionShowcaseSection(
               title: 'Filter Group (Multi-Select)',
               subtitle:
                   'OrionChipGroup with leading icons, summary count, clear action, and wrap/scroll layout',
-              card: true,
+              code: '''OrionChipGroup<String>(
+  items: filterItems,
+  selectedValues: _selectedFilters,
+  showClearAction: true,
+  selectedCountLabelBuilder: (int count) => '\$count selected',
+  onSelectionChanged: (Set<String> next) =>
+      setState(() => _selectedFilters = next),
+);''',
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
@@ -239,14 +244,21 @@ class _OrionChipShowcaseScreenState extends State<OrionChipShowcaseScreen> {
                 ],
               ),
             ),
-            const SizedBox(height: OrionSpacing.space20),
+            const SizedBox(height: OrionSpacing.space24),
 
-            // Single-select Choice Group Card
+            // Single-select Choice Group Section
             OrionShowcaseSection(
               title: 'Choice Group (Single-Select)',
               subtitle:
                   'Defaults to showCheckmark: false for zero horizontal reflow jitter',
-              card: true,
+              code: '''OrionChipGroup<String>(
+  items: rangeItems,
+  selectedValues: _selectedRange,
+  selectionMode: OrionChipSelectionMode.single,
+  allowDeselect: false,
+  onSelectionChanged: (Set<String> next) =>
+      setState(() => _selectedRange = next),
+);''',
               child: OrionChipGroup<String>(
                 items: _rangeItems,
                 selectedValues: _selectedRange,
@@ -257,13 +269,18 @@ class _OrionChipShowcaseScreenState extends State<OrionChipShowcaseScreen> {
                     setState(() => _selectedRange = next),
               ),
             ),
-            const SizedBox(height: OrionSpacing.space20),
+            const SizedBox(height: OrionSpacing.space24),
 
-            // Removable Tags Card
+            // Removable Tags Section
             OrionShowcaseSection(
               title: 'Removable Tags',
               subtitle: 'Input chips with onDeleted and plain text shorthand',
-              card: true,
+              code: '''OrionChip(
+  text: tag,
+  selected: false,
+  onSelected: null,
+  onDeleted: () => setState(() => _tags.remove(tag)),
+);''',
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
@@ -306,7 +323,7 @@ class _OrionChipShowcaseScreenState extends State<OrionChipShowcaseScreen> {
                 ],
               ),
             ),
-            const SizedBox(height: OrionSpacing.space20),
+            const SizedBox(height: OrionSpacing.space24),
 
             // Sizes Card
             OrionShowcaseSection(
@@ -328,7 +345,7 @@ class _OrionChipShowcaseScreenState extends State<OrionChipShowcaseScreen> {
                 ],
               ),
             ),
-            const SizedBox(height: OrionSpacing.space20),
+            const SizedBox(height: OrionSpacing.space24),
 
             // Customization Card
             OrionShowcaseSection(
@@ -357,59 +374,6 @@ class _OrionChipShowcaseScreenState extends State<OrionChipShowcaseScreen> {
                         : (bool value) => setState(() => _skinned = value),
                   ),
                 ],
-              ),
-            ),
-            const SizedBox(height: OrionSpacing.space20),
-
-            // Playground Card
-            OrionShowcaseSection(
-              title: 'Playground',
-              subtitle: 'Configure size and checkmark with live code generator',
-              child: OrionShowcasePanel(
-                key: const ValueKey<String>('showcase-panel-playground'),
-                preview: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    OrionShowcaseChoice<OrionChipSize>(
-                      label: 'Size',
-                      values: OrionChipSize.values,
-                      selected: _size,
-                      labelOf: _sizeLabel,
-                      onChanged: (OrionChipSize value) =>
-                          setState(() => _size = value),
-                    ),
-                    const SizedBox(height: OrionSpacing.space12),
-                    OrionShowcaseToggle(
-                      label: 'Show checkmark',
-                      value: _showCheckmark,
-                      onChanged: (bool value) =>
-                          setState(() => _showCheckmark = value),
-                    ),
-                    const SizedBox(height: OrionSpacing.space16),
-                    Wrap(
-                      spacing: OrionSpacing.space8,
-                      runSpacing: OrionSpacing.space8,
-                      children: <Widget>[
-                        for (final String label in const <String>[
-                          'Today',
-                          'This week',
-                          'All',
-                        ])
-                          OrionChip(
-                            text: label,
-                            selected: _playgroundValue == label,
-                            size: _size,
-                            showCheckmark: _showCheckmark,
-                            onSelected: _disabled
-                                ? null
-                                : (_) =>
-                                      setState(() => _playgroundValue = label),
-                          ),
-                      ],
-                    ),
-                  ],
-                ),
-                code: _snippet,
               ),
             ),
           ],

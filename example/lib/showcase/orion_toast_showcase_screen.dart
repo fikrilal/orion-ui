@@ -210,6 +210,8 @@ class _OrionToastShowcaseScreenState extends State<OrionToastShowcaseScreen> {
         '    onPressed: () {},',
         '  ),',
       ],
+      if (_skin == _ToastSkin.frosted)
+        '  style: OrionToastStyle.from(frosted: true),',
       if (!_dismissible) '  dismissible: false,',
       '  onDismissed: (reason) {},',
       ');',
@@ -221,10 +223,9 @@ class _OrionToastShowcaseScreenState extends State<OrionToastShowcaseScreen> {
   Widget build(BuildContext context) {
     return OrionThemedScaffold(
       title: 'Orion Toast',
+      description:
+          'Uniform-width stacked toasts with dual-axis swipe (horizontal or toward edge), tap-to-pin expansion on mobile, calm anchor-edge exits, keyboard lift, and morphing promise lifecycles.',
       builder: (BuildContext context) {
-        final ThemeData theme = Theme.of(context);
-        final ColorScheme scheme = theme.colorScheme;
-        final bool isDark = theme.brightness == Brightness.dark;
         return OrionToaster(
           controller: _controller,
           position: _position,
@@ -234,204 +235,105 @@ class _OrionToastShowcaseScreenState extends State<OrionToastShowcaseScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              // Top Intro Header
-              Padding(
-                padding: const EdgeInsets.only(bottom: OrionSpacing.space20),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: OrionSpacing.space8,
-                        vertical: OrionSpacing.space4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: isDark
-                            ? scheme.onSurface.withValues(alpha: 0.10)
-                            : scheme.onSurface.withValues(alpha: 0.05),
-                        borderRadius: BorderRadius.circular(
-                          OrionRadii.radiusPill,
-                        ),
-                        border: Border.all(
-                          color: scheme.outlineVariant,
-                          width: 1,
-                        ),
-                      ),
-                      child: Text(
-                        'NOTIFICATION • PERSPECTIVE STACK',
-                        style: TextStyle(
-                          fontSize: 10,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 0.8,
-                          color: scheme.onSurfaceVariant,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: OrionSpacing.space8),
-                    Text(
-                      'Uniform-width stacked toasts with dual-axis swipe '
-                      '(horizontal or toward edge), tap-to-pin expansion on '
-                      'mobile, calm anchor-edge exits, keyboard lift, and '
-                      'morphing promise lifecycles.',
-                      style: TextStyle(
-                        fontSize: 13.5,
-                        height: 1.4,
-                        color: scheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-
               // Hero Playground
               OrionShowcaseSection(
-                title: 'Interactive Playground',
+                title: 'Playground',
                 subtitle:
                     'Configure status, anchor, skin, close button, and countdown bar',
                 child: OrionShowcasePanel(
                   key: const ValueKey<String>('showcase-panel-playground'),
+                  centerPreview: true,
                   code: _snippet,
-                  preview: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                  preview: Wrap(
+                    spacing: OrionSpacing.space8,
+                    runSpacing: OrionSpacing.space8,
+                    alignment: WrapAlignment.center,
                     children: <Widget>[
-                      Container(
-                        width: double.infinity,
-                        padding: const EdgeInsets.all(OrionSpacing.space16),
-                        decoration: BoxDecoration(
-                          color: scheme.surfaceContainerLowest,
-                          borderRadius: BorderRadius.circular(
-                            OrionRadii.radius12,
-                          ),
-                          border: Border.all(
-                            color: scheme.outlineVariant,
-                            width: 1,
-                          ),
-                        ),
-                        child: Column(
-                          children: <Widget>[
-                            Wrap(
-                              spacing: OrionSpacing.space8,
-                              runSpacing: OrionSpacing.space8,
-                              alignment: WrapAlignment.center,
-                              children: <Widget>[
-                                OrionButton(
-                                  size: OrionButtonSize.small,
-                                  onPressed: _fireToast,
-                                  leading: const Icon(
-                                    Icons.bolt_rounded,
-                                    size: 16,
-                                  ),
-                                  child: const Text('Fire Toast'),
-                                ),
-                                OrionButton(
-                                  size: OrionButtonSize.small,
-                                  variant: OrionButtonVariant.bordered,
-                                  onPressed: _fireBurst,
-                                  leading: const Icon(
-                                    Icons.layers_rounded,
-                                    size: 16,
-                                  ),
-                                  child: const Text('Burst ×3'),
-                                ),
-                                OrionButton(
-                                  size: OrionButtonSize.small,
-                                  variant: OrionButtonVariant.flat,
-                                  onPressed: () => _controller.dismiss(),
-                                  child: const Text('Dismiss Top'),
-                                ),
-                                OrionButton(
-                                  size: OrionButtonSize.small,
-                                  variant: OrionButtonVariant.flat,
-                                  onPressed: _controller.clear,
-                                  child: const Text('Clear All'),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: OrionSpacing.space12),
-                            Text(
-                              _position.isTop
-                                  ? 'Anchored top: swipe sideways or UP to dismiss; tap stack to pin open.'
-                                  : 'Anchored bottom: swipe sideways or DOWN to dismiss; tap stack to pin open.',
-                              textAlign: TextAlign.center,
-                              style: TextStyle(
-                                fontSize: 11.5,
-                                color: scheme.onSurfaceVariant,
-                              ),
-                            ),
-                            const SizedBox(height: OrionSpacing.space4),
-                            Text(
-                              _lastEvent,
-                              textAlign: TextAlign.center,
-                              style: TextStyle(
-                                fontSize: 11.5,
-                                fontWeight: FontWeight.w600,
-                                color: scheme.primary,
-                              ),
-                            ),
-                          ],
-                        ),
+                      OrionButton(
+                        size: OrionButtonSize.small,
+                        onPressed: _fireToast,
+                        leading: const Icon(Icons.bolt_rounded, size: 16),
+                        child: const Text('Fire Toast'),
                       ),
-                      const SizedBox(height: OrionSpacing.space16),
-                      OrionShowcaseControls(
+                      OrionButton(
+                        size: OrionButtonSize.small,
+                        variant: OrionButtonVariant.bordered,
+                        onPressed: _fireBurst,
+                        leading: const Icon(Icons.layers_rounded, size: 16),
+                        child: const Text('Burst ×3'),
+                      ),
+                      OrionButton(
+                        size: OrionButtonSize.small,
+                        variant: OrionButtonVariant.flat,
+                        onPressed: () => _controller.dismiss(),
+                        child: const Text('Dismiss Top'),
+                      ),
+                      OrionButton(
+                        size: OrionButtonSize.small,
+                        variant: OrionButtonVariant.flat,
+                        onPressed: _controller.clear,
+                        child: const Text('Clear All'),
+                      ),
+                    ],
+                  ),
+                  caption:
+                      '$_lastEvent\n${_position.isTop ? 'Anchored top: swipe sideways or UP to dismiss; tap stack to pin open.' : 'Anchored bottom: swipe sideways or DOWN to dismiss; tap stack to pin open.'}',
+                  controls: OrionShowcaseControls(
+                    children: <Widget>[
+                      OrionShowcaseChoice<OrionToastStatus>(
+                        label: 'Status',
+                        values: OrionToastStatus.values,
+                        selected: _status,
+                        labelOf: _statusLabel,
+                        onChanged: (OrionToastStatus val) =>
+                            setState(() => _status = val),
+                      ),
+                      OrionShowcaseChoice<OrionToastPosition>(
+                        label: 'Position',
+                        values: const <OrionToastPosition>[
+                          OrionToastPosition.topCenter,
+                          OrionToastPosition.bottomCenter,
+                          OrionToastPosition.topRight,
+                          OrionToastPosition.bottomRight,
+                        ],
+                        selected: _position,
+                        labelOf: _positionLabel,
+                        onChanged: (OrionToastPosition val) =>
+                            setState(() => _position = val),
+                      ),
+                      OrionShowcaseChoice<_ToastSkin>(
+                        label: 'Skin',
+                        values: _ToastSkin.values,
+                        selected: _skin,
+                        labelOf: _skinLabel,
+                        onChanged: (_ToastSkin val) =>
+                            setState(() => _skin = val),
+                      ),
+                      OrionShowcaseFlagBar(
                         children: <Widget>[
-                          OrionShowcaseChoice<OrionToastStatus>(
-                            label: 'Status',
-                            values: OrionToastStatus.values,
-                            selected: _status,
-                            labelOf: _statusLabel,
-                            onChanged: (OrionToastStatus val) =>
-                                setState(() => _status = val),
+                          OrionShowcaseToggle(
+                            label: 'Action',
+                            value: _hasAction,
+                            onChanged: (bool v) =>
+                                setState(() => _hasAction = v),
                           ),
-                          OrionShowcaseChoice<OrionToastPosition>(
-                            label: 'Position',
-                            values: const <OrionToastPosition>[
-                              OrionToastPosition.topCenter,
-                              OrionToastPosition.bottomCenter,
-                              OrionToastPosition.topRight,
-                              OrionToastPosition.bottomRight,
-                            ],
-                            selected: _position,
-                            labelOf: _positionLabel,
-                            onChanged: (OrionToastPosition val) =>
-                                setState(() => _position = val),
+                          OrionShowcaseToggle(
+                            label: 'Close ×',
+                            value: _showCloseButton,
+                            onChanged: (bool v) =>
+                                setState(() => _showCloseButton = v),
                           ),
-                          OrionShowcaseChoice<_ToastSkin>(
-                            label: 'Skin',
-                            values: _ToastSkin.values,
-                            selected: _skin,
-                            labelOf: _skinLabel,
-                            onChanged: (_ToastSkin val) =>
-                                setState(() => _skin = val),
+                          OrionShowcaseToggle(
+                            label: 'Progress',
+                            value: _showProgressBar,
+                            onChanged: (bool v) =>
+                                setState(() => _showProgressBar = v),
                           ),
-                          Wrap(
-                            spacing: OrionSpacing.space20,
-                            runSpacing: OrionSpacing.space12,
-                            children: <Widget>[
-                              OrionShowcaseToggle(
-                                label: 'Action',
-                                value: _hasAction,
-                                onChanged: (bool v) =>
-                                    setState(() => _hasAction = v),
-                              ),
-                              OrionShowcaseToggle(
-                                label: 'Close ×',
-                                value: _showCloseButton,
-                                onChanged: (bool v) =>
-                                    setState(() => _showCloseButton = v),
-                              ),
-                              OrionShowcaseToggle(
-                                label: 'Progress',
-                                value: _showProgressBar,
-                                onChanged: (bool v) =>
-                                    setState(() => _showProgressBar = v),
-                              ),
-                              OrionShowcaseToggle(
-                                label: 'Swipeable',
-                                value: _dismissible,
-                                onChanged: (bool v) =>
-                                    setState(() => _dismissible = v),
-                              ),
-                            ],
+                          OrionShowcaseToggle(
+                            label: 'Swipeable',
+                            value: _dismissible,
+                            onChanged: (bool v) =>
+                                setState(() => _dismissible = v),
                           ),
                         ],
                       ),
@@ -439,14 +341,24 @@ class _OrionToastShowcaseScreenState extends State<OrionToastShowcaseScreen> {
                   ),
                 ),
               ),
-              const SizedBox(height: OrionSpacing.space20),
+              const SizedBox(height: OrionSpacing.space24),
 
-              // Promise Lifecycles Card
+              // Promise Lifecycles
               OrionShowcaseSection(
                 title: 'Promise Lifecycles',
                 subtitle:
                     'Smooth AnimatedSwitcher morphing with separate successAction and errorAction',
-                card: true,
+                code: '''await OrionToast.promise<String>(
+  deployRelease(),
+  loading: 'Deploying release...',
+  loadingDescription: 'Building and verifying bundle checksums',
+  success: (version) => 'Deployed \$version',
+  successDescription: (_) => 'Zero errors across 3 regions.',
+  error: (_) => 'Deployment failed',
+  errorDescription: (_) => 'Gateway timed out.',
+  successAction: OrionToastAction(label: 'View', onPressed: openLogs),
+  errorAction: OrionToastAction(label: 'Retry', onPressed: retryDeploy),
+);''',
                 child: Wrap(
                   spacing: OrionSpacing.space8,
                   runSpacing: OrionSpacing.space8,
@@ -467,14 +379,22 @@ class _OrionToastShowcaseScreenState extends State<OrionToastShowcaseScreen> {
                   ],
                 ),
               ),
-              const SizedBox(height: OrionSpacing.space20),
+              const SizedBox(height: OrionSpacing.space24),
 
-              // Keyboard Lift Card
+              // Keyboard Lift
               OrionShowcaseSection(
                 title: 'Keyboard-Aware Lift',
                 subtitle:
                     'Focus the field to open the soft keyboard, then fire a bottom toast to see it stay above the IME',
-                card: true,
+                code: '''OrionTextField(
+  controller: _controller,
+  hint: 'Tap here to open keyboard...',
+  onSubmitted: (value) {
+    OrionToast.success(
+      value.trim().isEmpty ? 'Submitted cleanly' : 'Sent: \${value.trim()}',
+    );
+  },
+)''',
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[

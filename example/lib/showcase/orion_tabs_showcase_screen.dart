@@ -62,189 +62,111 @@ class _OrionTabsShowcaseScreenState extends State<OrionTabsShowcaseScreen> {
   Widget build(BuildContext context) {
     return OrionThemedScaffold(
       title: 'Orion Tabs',
+      description:
+          'Top-level view navigation tabs powered by velocity-driven spring physics, indicator-synced ink cross-fades, baseline hairline dividers, scroll edge fades, and real-time PageView synchronization.',
       builder: (BuildContext context) {
-        final ThemeData theme = Theme.of(context);
-        final ColorScheme scheme = theme.colorScheme;
-        final bool isDark = theme.brightness == Brightness.dark;
+        final ColorScheme scheme = Theme.of(context).colorScheme;
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            // Top Intro Header
-            Padding(
-              padding: const EdgeInsets.only(bottom: OrionSpacing.space20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: OrionSpacing.space8,
-                      vertical: OrionSpacing.space4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: isDark
-                          ? scheme.onSurface.withValues(alpha: 0.10)
-                          : scheme.onSurface.withValues(alpha: 0.05),
-                      borderRadius: BorderRadius.circular(
-                        OrionRadii.radiusPill,
-                      ),
-                      border: Border.all(
-                        color: scheme.outlineVariant,
-                        width: 1,
-                      ),
-                    ),
-                    child: Text(
-                      'NAVIGATION • TABS',
-                      style: TextStyle(
-                        fontSize: 10,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 0.8,
-                        color: scheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: OrionSpacing.space8),
-                  Text(
-                    'Top-level view navigation tabs powered by velocity-driven '
-                    'spring physics, indicator-synced ink cross-fades, baseline '
-                    'hairline dividers, scroll edge fades, and real-time '
-                    'PageView synchronization.',
-                    style: TextStyle(
-                      fontSize: 13,
-                      height: 1.45,
-                      color: scheme.onSurfaceVariant,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-
-            // Hero Interactive Stage Card
+            // Hero Playground
             OrionShowcaseSection(
-              title: 'Interactive Playground',
+              title: 'Playground',
               subtitle:
                   'Compare underline and pill indicators, baseline dividers, disabled skipping, and scroll edge fades',
               child: OrionShowcasePanel(
-                key: const ValueKey<String>('showcase-panel-tabs-playground'),
+                key: const ValueKey<String>('showcase-panel-playground'),
+                centerPreview: false,
+                minStageHeight: 0,
+                stagePadding: const EdgeInsets.symmetric(
+                  horizontal: OrionSpacing.space16,
+                  vertical: OrionSpacing.space24,
+                ),
                 code: _snippet,
-                preview: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                preview: OrionTabs<String>(
+                  value: _selectedHeroTab,
+                  variant: _variant,
+                  distribution: _distribution,
+                  showDivider: _showDivider,
+                  fadeEdges: _fadeEdges,
+                  onChanged: (String val) =>
+                      setState(() => _selectedHeroTab = val),
+                  tabs: const <OrionTab<String>>[
+                    OrionTab<String>(
+                      value: 'overview',
+                      label: 'Overview',
+                      icon: Icon(Icons.dashboard_rounded),
+                    ),
+                    OrionTab<String>(value: 'activity', label: 'Activity'),
+                    OrionTab<String>(
+                      value: 'pulls',
+                      label: 'Pulls',
+                      semanticLabel: 'Pull requests, 12 open',
+                      badge: OrionBadge.count(value: 12),
+                    ),
+                    OrionTab<String>(
+                      value: 'issues',
+                      label: 'Issues',
+                      semanticLabel: 'Issues, 4 open',
+                      badge: OrionBadge.count(value: 4),
+                    ),
+                    OrionTab<String>(
+                      value: 'billing',
+                      label: 'Billing',
+                      disabled: true,
+                      tooltip: 'Requires admin role',
+                    ),
+                    OrionTab<String>(
+                      value: 'settings',
+                      label: 'Settings',
+                      icon: Icon(Icons.settings_rounded),
+                    ),
+                  ],
+                ),
+                caption:
+                    'Selected tab: $_selectedHeroTab — Billing is disabled and skipped by taps and keyboard navigation.',
+                controls: OrionShowcaseControls(
                   children: <Widget>[
-                    Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.symmetric(
-                        vertical: OrionSpacing.space16,
-                        horizontal: OrionSpacing.space8,
-                      ),
-                      decoration: BoxDecoration(
-                        color: scheme.surfaceContainerLowest,
-                        borderRadius: BorderRadius.circular(
-                          OrionRadii.radius12,
-                        ),
-                        border: Border.all(color: scheme.outlineVariant),
-                      ),
-                      child: Center(
-                        child: OrionTabs<String>(
-                          value: _selectedHeroTab,
-                          variant: _variant,
-                          distribution: _distribution,
-                          showDivider: _showDivider,
-                          fadeEdges: _fadeEdges,
-                          onChanged: (String val) =>
-                              setState(() => _selectedHeroTab = val),
-                          tabs: const <OrionTab<String>>[
-                            OrionTab<String>(
-                              value: 'overview',
-                              label: 'Overview',
-                              icon: Icon(Icons.dashboard_rounded),
-                            ),
-                            OrionTab<String>(
-                              value: 'activity',
-                              label: 'Activity',
-                            ),
-                            OrionTab<String>(
-                              value: 'pulls',
-                              label: 'Pulls',
-                              semanticLabel: 'Pull requests, 12 open',
-                              badge: OrionBadge.count(value: 12),
-                            ),
-                            OrionTab<String>(
-                              value: 'issues',
-                              label: 'Issues',
-                              semanticLabel: 'Issues, 4 open',
-                              badge: OrionBadge.count(value: 4),
-                            ),
-                            OrionTab<String>(
-                              value: 'billing',
-                              label: 'Billing',
-                              disabled: true,
-                              tooltip: 'Requires admin role',
-                            ),
-                            OrionTab<String>(
-                              value: 'settings',
-                              label: 'Settings',
-                              icon: Icon(Icons.settings_rounded),
-                            ),
-                          ],
-                        ),
-                      ),
+                    OrionShowcaseChoice<OrionTabsVariant>(
+                      label: 'Variant',
+                      selected: _variant,
+                      values: const <OrionTabsVariant>[
+                        OrionTabsVariant.underline,
+                        OrionTabsVariant.pill,
+                      ],
+                      labelOf: (OrionTabsVariant v) => switch (v) {
+                        OrionTabsVariant.underline => 'Underline',
+                        OrionTabsVariant.pill => 'Pill',
+                      },
+                      onChanged: (OrionTabsVariant v) =>
+                          setState(() => _variant = v),
                     ),
-                    const SizedBox(height: OrionSpacing.space12),
-                    Text(
-                      'Selected Tab: $_selectedHeroTab',
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: scheme.primary,
-                      ),
+                    OrionShowcaseChoice<OrionTabsDistribution>(
+                      label: 'Distribution',
+                      selected: _distribution,
+                      values: const <OrionTabsDistribution>[
+                        OrionTabsDistribution.intrinsic,
+                        OrionTabsDistribution.equal,
+                      ],
+                      labelOf: (OrionTabsDistribution d) => switch (d) {
+                        OrionTabsDistribution.intrinsic => 'Intrinsic',
+                        OrionTabsDistribution.equal => 'Equal',
+                      },
+                      onChanged: (OrionTabsDistribution d) =>
+                          setState(() => _distribution = d),
                     ),
-                    const SizedBox(height: OrionSpacing.space16),
-                    OrionShowcaseControls(
+                    OrionShowcaseFlagBar(
                       children: <Widget>[
-                        OrionShowcaseChoice<OrionTabsVariant>(
-                          label: 'Variant',
-                          selected: _variant,
-                          values: const <OrionTabsVariant>[
-                            OrionTabsVariant.underline,
-                            OrionTabsVariant.pill,
-                          ],
-                          labelOf: (OrionTabsVariant v) => switch (v) {
-                            OrionTabsVariant.underline => 'UNDERLINE',
-                            OrionTabsVariant.pill => 'PILL',
-                          },
-                          onChanged: (OrionTabsVariant v) =>
-                              setState(() => _variant = v),
+                        OrionShowcaseToggle(
+                          label: 'Baseline Divider',
+                          value: _showDivider,
+                          onChanged: (bool v) =>
+                              setState(() => _showDivider = v),
                         ),
-                        OrionShowcaseChoice<OrionTabsDistribution>(
-                          label: 'Distribution',
-                          selected: _distribution,
-                          values: const <OrionTabsDistribution>[
-                            OrionTabsDistribution.intrinsic,
-                            OrionTabsDistribution.equal,
-                          ],
-                          labelOf: (OrionTabsDistribution d) => switch (d) {
-                            OrionTabsDistribution.intrinsic => 'INTRINSIC',
-                            OrionTabsDistribution.equal => 'EQUAL',
-                          },
-                          onChanged: (OrionTabsDistribution d) =>
-                              setState(() => _distribution = d),
-                        ),
-                        Wrap(
-                          spacing: OrionSpacing.space24,
-                          runSpacing: OrionSpacing.space12,
-                          children: <Widget>[
-                            OrionShowcaseToggle(
-                              label: 'Baseline Divider',
-                              value: _showDivider,
-                              onChanged: (bool v) =>
-                                  setState(() => _showDivider = v),
-                            ),
-                            OrionShowcaseToggle(
-                              label: 'Edge Fades',
-                              value: _fadeEdges,
-                              onChanged: (bool v) =>
-                                  setState(() => _fadeEdges = v),
-                            ),
-                          ],
+                        OrionShowcaseToggle(
+                          label: 'Edge Fades',
+                          value: _fadeEdges,
+                          onChanged: (bool v) => setState(() => _fadeEdges = v),
                         ),
                       ],
                     ),
@@ -252,8 +174,7 @@ class _OrionTabsShowcaseScreenState extends State<OrionTabsShowcaseScreen> {
                 ),
               ),
             ),
-
-            const SizedBox(height: OrionSpacing.space20),
+            const SizedBox(height: OrionSpacing.space24),
 
             // Scrollable Overflow Strip Specimen
             OrionShowcaseSection(
@@ -262,8 +183,13 @@ class _OrionTabsShowcaseScreenState extends State<OrionTabsShowcaseScreen> {
                   '12 categories with automatic edge-fade masks and smooth auto-centering on selection',
               child: OrionShowcasePanel(
                 key: const ValueKey<String>('showcase-panel-tabs-scrollable'),
-                code: '''
-OrionTabs<String>(
+                centerPreview: false,
+                minStageHeight: 0,
+                stagePadding: const EdgeInsets.symmetric(
+                  horizontal: OrionSpacing.space16,
+                  vertical: OrionSpacing.space20,
+                ),
+                code: '''OrionTabs<String>(
   value: selectedCategory,
   variant: OrionTabsVariant.pill,
   distribution: OrionTabsDistribution.intrinsic,
@@ -271,99 +197,65 @@ OrionTabs<String>(
   onChanged: (val) => setState(() => selectedCategory = val),
   tabs: categories.map((cat) => OrionTab(value: cat, label: cat)).toList(),
 )''',
-                preview: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.symmetric(
-                        vertical: OrionSpacing.space12,
-                      ),
-                      decoration: BoxDecoration(
-                        color: scheme.surfaceContainerLowest,
-                        borderRadius: BorderRadius.circular(
-                          OrionRadii.radius12,
-                        ),
-                        border: Border.all(color: scheme.outlineVariant),
-                      ),
-                      child: OrionTabs<String>(
-                        value: _selectedScrollTab,
-                        variant: OrionTabsVariant.pill,
-                        distribution: OrionTabsDistribution.intrinsic,
-                        fadeEdges: _fadeEdges,
-                        onChanged: (String val) =>
-                            setState(() => _selectedScrollTab = val),
-                        tabs: const <OrionTab<String>>[
-                          OrionTab<String>(value: 'all', label: 'All Projects'),
-                          OrionTab<String>(
-                            value: 'design',
-                            label: 'UI/UX Design',
-                          ),
-                          OrionTab<String>(value: 'eng', label: 'Engineering'),
-                          OrionTab<String>(
-                            value: 'product',
-                            label: 'Product Roadmaps',
-                          ),
-                          OrionTab<String>(
-                            value: 'infra',
-                            label: 'Cloud Infrastructure',
-                          ),
-                          OrionTab<String>(
-                            value: 'security',
-                            label: 'AppSec & Auth',
-                          ),
-                          OrionTab<String>(
-                            value: 'mobile',
-                            label: 'Flutter Mobile Kit',
-                          ),
-                          OrionTab<String>(
-                            value: 'marketing',
-                            label: 'Growth Marketing',
-                          ),
-                          OrionTab<String>(
-                            value: 'finance',
-                            label: 'FinTech Ledger',
-                          ),
-                          OrionTab<String>(
-                            value: 'legal',
-                            label: 'Compliance & GDPR',
-                          ),
-                          OrionTab<String>(
-                            value: 'research',
-                            label: 'AI Models & Labs',
-                          ),
-                          OrionTab<String>(
-                            value: 'analytics',
-                            label: 'User Analytics',
-                          ),
-                        ],
-                      ),
+                preview: OrionTabs<String>(
+                  value: _selectedScrollTab,
+                  variant: OrionTabsVariant.pill,
+                  distribution: OrionTabsDistribution.intrinsic,
+                  fadeEdges: _fadeEdges,
+                  onChanged: (String val) =>
+                      setState(() => _selectedScrollTab = val),
+                  tabs: const <OrionTab<String>>[
+                    OrionTab<String>(value: 'all', label: 'All Projects'),
+                    OrionTab<String>(value: 'design', label: 'UI/UX Design'),
+                    OrionTab<String>(value: 'eng', label: 'Engineering'),
+                    OrionTab<String>(
+                      value: 'product',
+                      label: 'Product Roadmaps',
                     ),
-                    const SizedBox(height: OrionSpacing.space8),
-                    Text(
-                      'Active Category: $_selectedScrollTab',
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: scheme.primary,
-                      ),
+                    OrionTab<String>(
+                      value: 'infra',
+                      label: 'Cloud Infrastructure',
+                    ),
+                    OrionTab<String>(value: 'security', label: 'AppSec & Auth'),
+                    OrionTab<String>(
+                      value: 'mobile',
+                      label: 'Flutter Mobile Kit',
+                    ),
+                    OrionTab<String>(
+                      value: 'marketing',
+                      label: 'Growth Marketing',
+                    ),
+                    OrionTab<String>(value: 'finance', label: 'FinTech Ledger'),
+                    OrionTab<String>(
+                      value: 'legal',
+                      label: 'Compliance & GDPR',
+                    ),
+                    OrionTab<String>(
+                      value: 'research',
+                      label: 'AI Models & Labs',
+                    ),
+                    OrionTab<String>(
+                      value: 'analytics',
+                      label: 'User Analytics',
                     ),
                   ],
                 ),
+                caption: 'Active category: $_selectedScrollTab',
               ),
             ),
+            const SizedBox(height: OrionSpacing.space24),
 
-            const SizedBox(height: OrionSpacing.space20),
-
-            // Synchronized PageView Playground
+            // Synchronized PageView
             OrionShowcaseSection(
-              title: 'Synchronized PageView Playground',
+              title: 'Synchronized PageView',
               subtitle:
                   'Drag or flick the cards below — indicator and ink track your finger in real time',
               child: OrionShowcasePanel(
                 key: const ValueKey<String>('showcase-panel-tabs-pageview'),
-                code: '''
-Column(
+                centerPreview: false,
+                minStageHeight: 0,
+                stagePadding: const EdgeInsets.all(OrionSpacing.space20),
+                code: '''Column(
   children: [
     OrionTabs<int>(
       value: selectedPageIndex,
@@ -378,7 +270,7 @@ Column(
       ],
     ),
     SizedBox(
-      height: 132,
+      height: 144,
       child: PageView(
         controller: pageController,
         children: [...],
@@ -415,7 +307,7 @@ Column(
                     ),
                     const SizedBox(height: OrionSpacing.space12),
                     SizedBox(
-                      height: 128,
+                      height: 144,
                       child: PageView(
                         controller: _pageController,
                         children: <Widget>[
@@ -430,7 +322,7 @@ Column(
                           _buildPageCard(
                             scheme: scheme,
                             icon: Icons.explore_rounded,
-                            accent: scheme.secondary,
+                            accent: scheme.onSurface,
                             title: 'Trending Discoveries',
                             description:
                                 'Explore curated open-source design systems and motion primitives.',
@@ -467,7 +359,7 @@ Column(
       margin: const EdgeInsets.symmetric(horizontal: OrionSpacing.space4),
       padding: const EdgeInsets.all(OrionSpacing.space16),
       decoration: BoxDecoration(
-        color: scheme.surfaceContainerLowest,
+        color: scheme.surfaceContainer,
         borderRadius: BorderRadius.circular(OrionRadii.radius12),
         border: Border.all(color: scheme.outlineVariant),
       ),
@@ -490,6 +382,8 @@ Column(
               children: <Widget>[
                 Text(
                   title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w700,

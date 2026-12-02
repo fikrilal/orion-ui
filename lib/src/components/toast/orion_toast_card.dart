@@ -704,45 +704,53 @@ class _OrionToastCardState extends State<OrionToastCard>
             key: orionToastCardFaceKey,
             decoration: BoxDecoration(
               borderRadius: radius,
-              border: borderWidth > 0
-                  ? Border.all(
-                      color:
-                          style.borderColor ?? theme.colorScheme.outlineVariant,
-                      width: borderWidth,
-                    )
-                  : null,
               boxShadow: style.shadow ?? OrionToastPresets.lightShadow,
             ),
-            child: ClipRRect(
-              borderRadius: radius,
-              child: Stack(
-                children: <Widget>[
-                  Positioned.fill(child: backdrop),
-                  content,
-                  if (_effectiveShowProgressBar && _progressController != null)
-                    Positioned(
-                      left: 0.0,
-                      right: 0.0,
-                      bottom: 0.0,
-                      height: 2.5,
-                      child: AnimatedBuilder(
-                        animation: _progressController!,
-                        builder: (BuildContext context, Widget? child) {
-                          return FractionallySizedBox(
-                            alignment: AlignmentDirectional.centerStart,
-                            widthFactor: _progressController!.value.clamp(
-                              0.0,
-                              1.0,
-                            ),
-                            child: ColoredBox(
-                              key: orionToastProgressBarKey,
-                              color: progressColor.withValues(alpha: 0.75),
-                            ),
-                          );
-                        },
+            child: DecoratedBox(
+              position: DecorationPosition.foreground,
+              decoration: BoxDecoration(
+                borderRadius: radius,
+                border: borderWidth > 0
+                    ? Border.all(
+                        color:
+                            style.borderColor ??
+                            theme.colorScheme.outlineVariant,
+                        width: borderWidth,
+                      )
+                    : null,
+              ),
+              child: ClipRRect(
+                borderRadius: radius,
+                child: Stack(
+                  children: <Widget>[
+                    Positioned.fill(child: backdrop),
+                    content,
+                    if (_effectiveShowProgressBar &&
+                        _progressController != null)
+                      Positioned(
+                        left: 0.0,
+                        right: 0.0,
+                        bottom: 0.0,
+                        height: 2.5,
+                        child: AnimatedBuilder(
+                          animation: _progressController!,
+                          builder: (BuildContext context, Widget? child) {
+                            return FractionallySizedBox(
+                              alignment: AlignmentDirectional.centerStart,
+                              widthFactor: _progressController!.value.clamp(
+                                0.0,
+                                1.0,
+                              ),
+                              child: ColoredBox(
+                                key: orionToastProgressBarKey,
+                                color: progressColor.withValues(alpha: 0.75),
+                              ),
+                            );
+                          },
+                        ),
                       ),
-                    ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),

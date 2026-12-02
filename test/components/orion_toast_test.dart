@@ -1334,6 +1334,34 @@ void main() {
         scoped.clear();
       },
     );
+
+    testWidgets(
+      'paints toast card border as a foreground overlay over the clipped surface',
+      (tester) async {
+        await _pumpToaster(tester);
+        await _show(tester, 'Foreground border', duration: null);
+
+        final DecoratedBox outer = tester.widget<DecoratedBox>(
+          find.byKey(orionToastCardFaceKey),
+        );
+        expect((outer.decoration as BoxDecoration).border, isNull);
+
+        final DecoratedBox borderLayer = tester
+            .widgetList<DecoratedBox>(
+              find.descendant(
+                of: find.byKey(orionToastCardFaceKey),
+                matching: find.byType(DecoratedBox),
+              ),
+            )
+            .firstWhere(
+              (DecoratedBox b) =>
+                  b.position == DecorationPosition.foreground &&
+                  b.decoration is BoxDecoration &&
+                  (b.decoration as BoxDecoration).border != null,
+            );
+        expect(borderLayer.position, DecorationPosition.foreground);
+      },
+    );
   });
 }
 

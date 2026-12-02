@@ -226,6 +226,12 @@ class OrionDialog extends StatelessWidget {
       );
     }
 
+    final Color borderColor =
+        resolvedStyle.borderColor ??
+        (isDark
+            ? scheme.outlineVariant
+            : scheme.onSurface.withValues(alpha: 0.06));
+
     return Semantics(
       scopesRoute: true,
       namesRoute: true,
@@ -236,66 +242,69 @@ class OrionDialog extends StatelessWidget {
         constraints: BoxConstraints(maxWidth: resolvedStyle.maxWidth ?? 340.0),
         decoration: BoxDecoration(
           borderRadius: radius,
-          border: borderWidth <= 0
-              ? null
-              : Border.all(
-                  color: resolvedStyle.borderColor ?? scheme.outlineVariant,
-                  width: borderWidth,
-                ),
           boxShadow: resolvedStyle.shadow ?? OrionThemeData.defaultShadow,
         ),
-        child: ClipRRect(
-          borderRadius: radius,
-          child: Material(
-            type: MaterialType.transparency,
-            child: Stack(
-              children: <Widget>[
-                Positioned.fill(child: surfaceBackdrop),
-                Padding(
-                  padding:
-                      resolvedStyle.padding ??
-                      const EdgeInsets.all(OrionSpacing.space24),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: <Widget>[
-                      if (scrollableItems.isNotEmpty)
-                        Flexible(
-                          child: SingleChildScrollView(
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: scrollableItems,
+        child: DecoratedBox(
+          position: DecorationPosition.foreground,
+          decoration: BoxDecoration(
+            borderRadius: radius,
+            border: borderWidth <= 0
+                ? null
+                : Border.all(color: borderColor, width: borderWidth),
+          ),
+          child: ClipRRect(
+            borderRadius: radius,
+            child: Material(
+              type: MaterialType.transparency,
+              child: Stack(
+                children: <Widget>[
+                  Positioned.fill(child: surfaceBackdrop),
+                  Padding(
+                    padding:
+                        resolvedStyle.padding ??
+                        const EdgeInsets.all(OrionSpacing.space24),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: <Widget>[
+                        if (scrollableItems.isNotEmpty)
+                          Flexible(
+                            child: SingleChildScrollView(
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: scrollableItems,
+                              ),
                             ),
                           ),
-                        ),
-                      if (actions.isNotEmpty)
-                        Padding(
-                          padding: EdgeInsets.only(
-                            top: scrollableItems.isNotEmpty
-                                ? contentSpacing * 1.25
-                                : 0.0,
+                        if (actions.isNotEmpty)
+                          Padding(
+                            padding: EdgeInsets.only(
+                              top: scrollableItems.isNotEmpty
+                                  ? contentSpacing * 1.25
+                                  : 0.0,
+                            ),
+                            child: _buildActionsLayout(
+                              context,
+                              scheme,
+                              resolvedStyle,
+                            ),
                           ),
-                          child: _buildActionsLayout(
-                            context,
-                            scheme,
-                            resolvedStyle,
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-                if (showCloseButton)
-                  PositionedDirectional(
-                    top: 10.0,
-                    end: 10.0,
-                    child: _DialogCloseButton(
-                      onPressed:
-                          onClose ??
-                          () => OrionDialog.dismissOf<Object?>(context),
+                      ],
                     ),
                   ),
-              ],
+                  if (showCloseButton)
+                    PositionedDirectional(
+                      top: 10.0,
+                      end: 10.0,
+                      child: _DialogCloseButton(
+                        onPressed:
+                            onClose ??
+                            () => OrionDialog.dismissOf<Object?>(context),
+                      ),
+                    ),
+                ],
+              ),
             ),
           ),
         ),

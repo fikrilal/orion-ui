@@ -1625,5 +1625,42 @@ void main() {
         );
       },
     );
+
+    testWidgets(
+      'popover panel paints border as foreground overlay above clipped rows',
+      (WidgetTester tester) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: OrionTheme.light(),
+            home: Scaffold(
+              body: Center(
+                child: SizedBox(
+                  width: 300,
+                  child: OrionDropdown<String>(
+                    options: _options,
+                    placeholder: 'Open popover',
+                    presentation: OrionDropdownPresentation.popover,
+                    onChanged: (_) {},
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+
+        await tester.tap(find.text('Open popover'));
+        await tester.pumpAndSettle();
+
+        final Iterable<DecoratedBox> foregroundBorders = tester
+            .widgetList<DecoratedBox>(find.byType(DecoratedBox))
+            .where(
+              (DecoratedBox box) =>
+                  box.position == DecorationPosition.foreground &&
+                  box.decoration is BoxDecoration &&
+                  (box.decoration as BoxDecoration).border != null,
+            );
+        expect(foregroundBorders, isNotEmpty);
+      },
+    );
   });
 }

@@ -562,17 +562,33 @@ void main() {
   });
 
   group('OrionDialogStyle & Themes', () {
-    test('presets reproduce the light scheme default', () {
-      final style = OrionDialogPresets.resolve(scheme: OrionColors.lightScheme);
+    test('presets reproduce the light and dark scheme defaults', () {
+      final lightStyle = OrionDialogPresets.resolve(
+        scheme: OrionColors.lightScheme,
+      );
 
-      expect(style.borderWidth, 1.0);
-      expect(style.maxWidth, 340.0);
-      expect(style.contentSpacing, 16.0);
-      expect(style.actionSpacing, 10.0);
-      expect(style.backgroundColor, OrionColors.lightScheme.surfaceContainer);
-      expect(style.borderColor, OrionColors.lightScheme.outlineVariant);
-      expect(style.springSpec, OrionDialogPresets.defaultOpenSpring);
-      expect(style.dismissSpringSpec, OrionDialogPresets.defaultDismissSpring);
+      expect(lightStyle.borderWidth, 1.0);
+      expect(lightStyle.maxWidth, 340.0);
+      expect(lightStyle.contentSpacing, 16.0);
+      expect(lightStyle.actionSpacing, 10.0);
+      expect(
+        lightStyle.backgroundColor,
+        OrionColors.lightScheme.surfaceContainer,
+      );
+      expect(
+        lightStyle.borderColor,
+        OrionColors.lightScheme.onSurface.withValues(alpha: 0.06),
+      );
+      expect(lightStyle.springSpec, OrionDialogPresets.defaultOpenSpring);
+      expect(
+        lightStyle.dismissSpringSpec,
+        OrionDialogPresets.defaultDismissSpring,
+      );
+
+      final darkStyle = OrionDialogPresets.resolve(
+        scheme: OrionColors.darkScheme,
+      );
+      expect(darkStyle.borderColor, OrionColors.darkScheme.outlineVariant);
     });
 
     test('style merge overrides only named fields', () {
@@ -734,16 +750,59 @@ void main() {
         ),
       );
 
-      final Container container = tester.widget<Container>(
-        find
-            .descendant(
+      final Iterable<DecoratedBox> borderedBoxes = tester
+          .widgetList<DecoratedBox>(
+            find.descendant(
               of: find.byType(OrionDialog),
-              matching: find.byType(Container),
-            )
-            .first,
-      );
-      expect((container.decoration! as BoxDecoration).border, isNull);
+              matching: find.byType(DecoratedBox),
+            ),
+          )
+          .where(
+            (DecoratedBox box) =>
+                box.decoration is BoxDecoration &&
+                (box.decoration as BoxDecoration).border != null,
+          );
+      expect(borderedBoxes, isEmpty);
     });
+
+    testWidgets(
+      'paints border as foreground overlay without outer Container border inset',
+      (WidgetTester tester) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: OrionTheme.light(),
+            home: const Scaffold(
+              body: Center(child: OrionDialog(title: 'Framed')),
+            ),
+          ),
+        );
+
+        final Container outerContainer = tester.widget<Container>(
+          find
+              .descendant(
+                of: find.byType(OrionDialog),
+                matching: find.byType(Container),
+              )
+              .first,
+        );
+        expect((outerContainer.decoration! as BoxDecoration).border, isNull);
+
+        final DecoratedBox foregroundBorder = tester
+            .widgetList<DecoratedBox>(
+              find.descendant(
+                of: find.byType(OrionDialog),
+                matching: find.byType(DecoratedBox),
+              ),
+            )
+            .firstWhere(
+              (DecoratedBox box) =>
+                  box.position == DecorationPosition.foreground &&
+                  box.decoration is BoxDecoration &&
+                  (box.decoration as BoxDecoration).border != null,
+            );
+        expect(foregroundBorder.position, DecorationPosition.foreground);
+      },
+    );
 
     testWidgets('vertical auto-stack places primary/destructive above cancel', (
       tester,

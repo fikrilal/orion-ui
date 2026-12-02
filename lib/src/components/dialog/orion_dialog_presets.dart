@@ -22,9 +22,12 @@ abstract final class OrionDialogPresets {
 
   /// Resolves the default dialog style for the active color scheme.
   static OrionDialogStyle resolve({required ColorScheme scheme}) {
+    final bool isDark = scheme.brightness == Brightness.dark;
     return OrionDialogStyle(
       backgroundColor: scheme.surfaceContainer,
-      borderColor: scheme.outlineVariant,
+      borderColor: isDark
+          ? scheme.outlineVariant
+          : scheme.onSurface.withValues(alpha: 0.06),
       borderWidth: 1.0,
       borderRadius: BorderRadius.circular(OrionRadii.radius24),
       shadow: OrionThemeData.defaultShadow,

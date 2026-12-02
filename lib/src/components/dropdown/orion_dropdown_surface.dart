@@ -414,17 +414,23 @@ extension _OrionDropdownSurfaceBuilder<T> on OrionDropdownState<T> {
         decoration: BoxDecoration(
           color: style.panelColor ?? scheme.surfaceContainer,
           borderRadius: radius,
-          border: panelBorderWidth <= 0
-              ? null
-              : Border.all(
-                  color: style.panelBorderColor ?? scheme.outlineVariant,
-                  width: panelBorderWidth,
-                ),
           boxShadow: style.panelShadow ?? OrionThemeData.defaultShadow,
         ),
-        child: ClipRRect(
-          borderRadius: radius,
-          child: Material(type: MaterialType.transparency, child: content),
+        child: DecoratedBox(
+          position: DecorationPosition.foreground,
+          decoration: BoxDecoration(
+            borderRadius: radius,
+            border: panelBorderWidth <= 0
+                ? null
+                : Border.all(
+                    color: style.panelBorderColor ?? scheme.outlineVariant,
+                    width: panelBorderWidth,
+                  ),
+          ),
+          child: ClipRRect(
+            borderRadius: radius,
+            child: Material(type: MaterialType.transparency, child: content),
+          ),
         ),
       ),
     );

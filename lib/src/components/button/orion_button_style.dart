@@ -165,7 +165,9 @@ class OrionButtonStyle {
       height: other.height ?? height,
       padding: other.padding ?? padding,
       minWidth: other.minWidth ?? minWidth,
-      textStyle: other.textStyle ?? textStyle,
+      textStyle: textStyle == null
+          ? other.textStyle
+          : textStyle!.merge(other.textStyle),
       iconSize: other.iconSize ?? iconSize,
       gap: other.gap ?? gap,
       pressedScale: other.pressedScale ?? pressedScale,

@@ -132,7 +132,9 @@ class OrionChipStyle {
       borderColor: other.borderColor ?? borderColor,
       labelColor: other.labelColor ?? labelColor,
       checkColor: other.checkColor ?? checkColor,
-      textStyle: other.textStyle ?? textStyle,
+      textStyle: textStyle == null
+          ? other.textStyle
+          : textStyle!.merge(other.textStyle),
       height: other.height ?? height,
       padding: other.padding ?? padding,
       radius: other.radius ?? radius,

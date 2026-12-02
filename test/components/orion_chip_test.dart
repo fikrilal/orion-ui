@@ -1109,5 +1109,20 @@ void main() {
         expect(constrainedPill.width, lessThanOrEqualTo(120.0));
       },
     );
+
+    test(
+      'merge preserves preset textStyle fields when overriding partially',
+      () {
+        const OrionChipStyle base = OrionChipStyle(
+          textStyle: TextStyle(fontSize: 13, fontWeight: FontWeight.w500),
+        );
+        final OrionChipStyle merged = base.merge(
+          OrionChipStyle.from(textStyle: const TextStyle(letterSpacing: 0.4)),
+        );
+        expect(merged.textStyle?.fontSize, 13);
+        expect(merged.textStyle?.fontWeight, FontWeight.w500);
+        expect(merged.textStyle?.letterSpacing, 0.4);
+      },
+    );
   });
 }

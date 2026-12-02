@@ -675,5 +675,26 @@ void main() {
         expect(constrainedFace.width, lessThanOrEqualTo(120.0));
       },
     );
+
+    test(
+      'merge preserves preset textStyle fields when overriding partially',
+      () {
+        const OrionButtonStyle base = OrionButtonStyle(
+          textStyle: TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
+        );
+        final OrionButtonStyle merged = base.merge(
+          OrionButtonStyle.from(
+            textStyle: const TextStyle(
+              fontVariations: <FontVariation>[FontVariation.weight(450)],
+            ),
+          ),
+        );
+        expect(merged.textStyle?.fontSize, 14);
+        expect(merged.textStyle?.fontWeight, FontWeight.w500);
+        expect(merged.textStyle?.fontVariations, const <FontVariation>[
+          FontVariation.weight(450),
+        ]);
+      },
+    );
   });
 }

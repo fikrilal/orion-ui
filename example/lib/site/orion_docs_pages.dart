@@ -761,7 +761,10 @@ class _ThemingDocBody extends StatelessWidget {
                                 _hex(color),
                                 style: TextStyle(
                                   fontSize: 10.5,
-                                  fontFamily: 'monospace',
+                                  fontFamily: 'GeistMono',
+                                  fontFamilyFallback: const <String>[
+                                    'monospace',
+                                  ],
                                   color: scheme.onSurfaceVariant,
                                 ),
                               ),
@@ -905,7 +908,8 @@ class _LayerRow extends StatelessWidget {
               step,
               style: TextStyle(
                 fontSize: 11.5,
-                fontFamily: 'monospace',
+                fontFamily: 'GeistMono',
+                fontFamilyFallback: const <String>['monospace'],
                 fontWeight: FontWeight.w700,
                 color: scheme.onSurface,
               ),

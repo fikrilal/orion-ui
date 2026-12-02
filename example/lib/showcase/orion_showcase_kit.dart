@@ -500,8 +500,9 @@ class _OrionShowcaseCodeState extends State<OrionShowcaseCode> {
             child: SelectableText(
               widget.code,
               style: (theme.textTheme.bodySmall ?? const TextStyle()).copyWith(
-                fontFamily: 'monospace',
-                height: 1.5,
+                fontFamily: 'GeistMono',
+                fontFamilyFallback: const <String>['monospace'],
+                height: 1.55,
               ),
             ),
           ),

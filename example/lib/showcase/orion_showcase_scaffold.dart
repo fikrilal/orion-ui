@@ -34,6 +34,60 @@ class OrionAccentPreset {
   ];
 }
 
+/// Font families bundled in the example site matching shadcn/ui v4.
+const String kOrionShowcaseFontSans = 'Geist';
+const String kOrionShowcaseFontMono = 'GeistMono';
+
+/// Applies shadcn/ui v4 Geist typography and Skia/CanvasKit optical weight
+/// compensation for light-on-dark vs. dark-on-light button labels.
+///
+/// On CanvasKit/FreeType, linear-light `SkMaskGamma` boosts anti-aliased edge
+/// coverage for light ink on dark surfaces and compresses it for dark ink on
+/// light surfaces. Using `Geist-Variable.ttf`'s continuous `wght` axis via
+/// Layer-2 [OrionButtonTheme] keeps solid and bordered button labels optically
+/// balanced in both Light and Dark themes (and across all brand accents)
+/// without mutating `TextTheme.bodyMedium` (which would shadow child
+/// `FontWeight` overrides).
+ThemeData applyOrionShowcaseTypography(ThemeData base) {
+  final ColorScheme scheme = base.colorScheme;
+  TextStyle opticalButtonWeight(Color foreground) {
+    final bool lightInk = foreground.computeLuminance() > 0.5;
+    return TextStyle(
+      fontVariations: <FontVariation>[
+        FontVariation.weight(lightInk ? 440.0 : 510.0),
+      ],
+    );
+  }
+
+  final OrionButtonStyle filledStyle = OrionButtonStyle(
+    textStyle: opticalButtonWeight(scheme.onPrimary),
+  );
+  final OrionButtonStyle quietStyle = OrionButtonStyle(
+    textStyle: opticalButtonWeight(scheme.primary),
+  );
+
+  final ThemeData withFonts = base.copyWith(
+    textTheme: base.textTheme.apply(fontFamily: kOrionShowcaseFontSans),
+    primaryTextTheme: base.primaryTextTheme.apply(
+      fontFamily: kOrionShowcaseFontSans,
+    ),
+  );
+
+  return OrionTheme.apply(
+    withFonts,
+    extensions: <ThemeExtension<dynamic>>[
+      OrionButtonTheme(
+        variantStyles: <OrionButtonVariant, OrionButtonStyle>{
+          OrionButtonVariant.solid: filledStyle,
+          OrionButtonVariant.glow: filledStyle,
+          OrionButtonVariant.bordered: quietStyle,
+          OrionButtonVariant.flat: quietStyle,
+        },
+      ),
+    ],
+  );
+}
+
 /// Shared light/dark and brand-accent controller for the Orion playground.
 class OrionShowcaseThemeController extends ChangeNotifier {
   OrionShowcaseThemeController({bool initialDark = false, Color? initialAccent})
@@ -47,8 +101,10 @@ class OrionShowcaseThemeController extends ChangeNotifier {
   Color? get accent => _accent;
   ThemeMode get themeMode => _isDark ? ThemeMode.dark : ThemeMode.light;
 
-  ThemeData get lightTheme => OrionTheme.light(accent: _accent);
-  ThemeData get darkTheme => OrionTheme.dark(accent: _accent);
+  ThemeData get lightTheme =>
+      applyOrionShowcaseTypography(OrionTheme.light(accent: _accent));
+  ThemeData get darkTheme =>
+      applyOrionShowcaseTypography(OrionTheme.dark(accent: _accent));
   ThemeData get activeTheme => _isDark ? darkTheme : lightTheme;
 
   void setDark(bool value) {
@@ -539,7 +595,9 @@ class _OrionThemedScaffoldState extends State<OrionThemedScaffold> {
     }
 
     return Theme(
-      data: _localDark ? OrionTheme.dark() : OrionTheme.light(),
+      data: applyOrionShowcaseTypography(
+        _localDark ? OrionTheme.dark() : OrionTheme.light(),
+      ),
       child: Builder(builder: buildScaffold),
     );
   }

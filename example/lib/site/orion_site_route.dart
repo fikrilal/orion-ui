@@ -3,7 +3,98 @@ import 'package:flutter/material.dart';
 import 'package:orion_ui_example/showcase/orion_showcase_screen.dart';
 
 /// Top-level sections of the Orion UI documentation & showcase site.
-enum OrionSiteSection { home, docs, components }
+enum OrionSiteSection { home, docs, components, examples }
+
+/// Metadata for a full end-to-end real-world example app under `/examples/<slug>`.
+@immutable
+class OrionExampleEntry {
+  const OrionExampleEntry({
+    required this.slug,
+    required this.shortLabel,
+    required this.title,
+    required this.subtitle,
+    required this.icon,
+    required this.components,
+  });
+
+  final String slug;
+  final String shortLabel;
+  final String title;
+  final String subtitle;
+  final IconData icon;
+
+  /// `(displayLabel, componentSlug)` links shown in the desktop header bar.
+  final List<(String, String)> components;
+
+  static const List<OrionExampleEntry> entries = <OrionExampleEntry>[
+    OrionExampleEntry(
+      slug: 'stays',
+      shortLabel: 'Stays',
+      title: 'Stays — Travel Booking',
+      subtitle:
+          'Airbnb-inspired mobile & responsive booking flow combining floating navigation, date range sheets, price range filters, rolling totals, and accordions.',
+      icon: Icons.villa_outlined,
+      components: <(String, String)>[
+        ('Navigation', 'navigation'),
+        ('Calendar', 'calendar'),
+        ('Bottom sheet', 'bottom-sheet'),
+        ('Slider', 'slider'),
+        ('Counter', 'counter'),
+        ('Chip', 'chip'),
+        ('Accordion', 'accordion'),
+        ('Swipe', 'swipe'),
+        ('Toast', 'toast'),
+      ],
+    ),
+    OrionExampleEntry(
+      slug: 'transfers',
+      shortLabel: 'Transfers',
+      title: 'Transfers — Global Money',
+      subtitle:
+          'Wise-inspired multi-currency transfer app with a live FX calculator, dedicated Send flow, 2FA OTP dialogs, transfer timelines, and 3D schedule wheels.',
+      icon: Icons.currency_exchange_rounded,
+      components: <(String, String)>[
+        ('Navigation', 'navigation'),
+        ('Counter', 'counter'),
+        ('OTP field', 'otp-field'),
+        ('Wheel', 'wheel'),
+        ('Swipe', 'swipe'),
+        ('Segments', 'segments'),
+        ('Progress', 'progress'),
+        ('Skeleton', 'skeleton'),
+        ('Toast', 'toast'),
+      ],
+    ),
+  ];
+
+  static OrionExampleEntry? findBySlug(String? slug) {
+    if (slug == null || slug.isEmpty) {
+      return null;
+    }
+    final String normalized = slug.toLowerCase();
+    for (final OrionExampleEntry entry in entries) {
+      if (entry.slug == normalized) {
+        return entry;
+      }
+    }
+    return null;
+  }
+
+  static List<OrionExampleEntry> filter(String query) {
+    final String needle = query.trim().toLowerCase();
+    if (needle.isEmpty) {
+      return entries;
+    }
+    return entries
+        .where(
+          (OrionExampleEntry entry) =>
+              entry.title.toLowerCase().contains(needle) ||
+              entry.subtitle.toLowerCase().contains(needle) ||
+              entry.slug.contains(needle),
+        )
+        .toList(growable: false);
+  }
+}
 
 /// Logical component categories displayed in the sidebar and Components index.
 enum OrionShowcaseCategory {
@@ -100,6 +191,7 @@ class OrionDocEntry {
 /// - `/docs` and `/docs/<slug>` → Docs pages
 /// - `/components` → Components overview grid
 /// - `/components/<slug>` → Component detail playground
+/// - `/examples` and `/examples/<slug>` → Real-world interactive example apps
 /// - `/<component-slug>` → Backwards-compatible alias for `/components/<slug>`
 @immutable
 class OrionSiteRoute {
@@ -117,11 +209,16 @@ class OrionSiteRoute {
     : section = OrionSiteSection.components,
       slug = componentSlug;
 
+  const OrionSiteRoute.examples([String exampleSlug = 'stays'])
+    : section = OrionSiteSection.examples,
+      slug = exampleSlug;
+
   final OrionSiteSection section;
   final String? slug;
 
   bool get isHome => section == OrionSiteSection.home;
   bool get isDocs => section == OrionSiteSection.docs;
+  bool get isExamples => section == OrionSiteSection.examples;
   bool get isComponentsIndex =>
       section == OrionSiteSection.components && slug == null;
   bool get isComponentDetail =>
@@ -129,6 +226,10 @@ class OrionSiteRoute {
 
   OrionDocEntry? get docEntry => isDocs
       ? (OrionDocEntry.findBySlug(slug) ?? OrionDocEntry.entries.first)
+      : null;
+
+  OrionExampleEntry? get exampleEntry => isExamples
+      ? (OrionExampleEntry.findBySlug(slug) ?? OrionExampleEntry.entries.first)
       : null;
 
   OrionShowcaseEntry? get componentEntry =>
@@ -142,6 +243,9 @@ class OrionSiteRoute {
     ),
     OrionSiteSection.components => Uri(
       path: slug == null ? '/components' : '/components/$slug',
+    ),
+    OrionSiteSection.examples => Uri(
+      path: slug == null || slug == 'stays' ? '/examples' : '/examples/$slug',
     ),
   };
 
@@ -178,6 +282,14 @@ class OrionSiteRoute {
         }
       }
       return const OrionSiteRoute.componentsIndex();
+    }
+
+    if (first == 'examples') {
+      final String? candidate = segments.length > 1 ? segments[1] : null;
+      final OrionExampleEntry example =
+          OrionExampleEntry.findBySlug(candidate) ??
+          OrionExampleEntry.entries.first;
+      return OrionSiteRoute.examples(example.slug);
     }
 
     // Legacy `/<slug>` deep links (e.g. `/avatar`, `/buttons`).
@@ -250,6 +362,7 @@ abstract final class OrionSiteNeighbors {
   /// Human-readable title for Prev/Next buttons.
   static String labelFor(OrionSiteRoute route) {
     if (route.isHome) return 'Home';
+    if (route.isExamples) return route.exampleEntry?.shortLabel ?? 'Examples';
     if (route.isComponentsIndex) return 'Components';
     if (route.isDocs) return route.docEntry?.title ?? 'Docs';
     return route.componentEntry?.title ?? 'Components';

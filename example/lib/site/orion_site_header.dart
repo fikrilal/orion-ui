@@ -11,8 +11,8 @@ const double kOrionSiteMaxWidth = 1440.0;
 /// Sticky top header bar height (`h-14`).
 const double kOrionSiteHeaderHeight = 56.0;
 
-/// Sticky shadcn/ui v4-style top site header shared across Home, Docs, and
-/// Components routes.
+/// Sticky shadcn/ui v4-style top site header shared across Home, Docs,
+/// Components, and Examples routes.
 class OrionSiteHeader extends StatelessWidget {
   const OrionSiteHeader({
     super.key,
@@ -35,7 +35,7 @@ class OrionSiteHeader extends StatelessWidget {
     final ColorScheme scheme = theme.colorScheme;
     final bool isDark = theme.brightness == Brightness.dark;
     final double width = MediaQuery.sizeOf(context).width;
-    final bool compact = width < 720.0;
+    final bool compact = width < 860.0;
     final bool desktop = width >= kOrionShowcaseDesktopBreakpoint;
 
     return Material(
@@ -136,6 +136,15 @@ class OrionSiteHeader extends StatelessWidget {
                               const OrionSiteRoute.componentsIndex(),
                             ),
                           ),
+                          // Hidden from site navigation while real-world examples are refined.
+                          // const SizedBox(width: OrionSpacing.space4),
+                          // _NavLink(
+                          //   key: const ValueKey<String>('site-nav-examples'),
+                          //   label: 'Examples',
+                          //   active: route.isExamples,
+                          //   onTap: () =>
+                          //       onNavigate(const OrionSiteRoute.examples()),
+                          // ),
                         ],
                       ],
                     ),
@@ -441,6 +450,8 @@ class _OrionSiteSearchDialogState extends State<_OrionSiteSearchDialog> {
   Widget build(BuildContext context) {
     final ColorScheme scheme = Theme.of(context).colorScheme;
     final List<OrionDocEntry> docs = OrionDocEntry.filter(_query);
+    // Hidden from Quick Search while real-world examples are refined.
+    // final List<OrionExampleEntry> examples = OrionExampleEntry.filter(_query);
     final List<OrionShowcaseEntry> components = OrionShowcaseEntry.filter(
       _query,
     );
@@ -467,6 +478,9 @@ class _OrionSiteSearchDialogState extends State<_OrionSiteSearchDialog> {
               onChanged: (String value) => setState(() => _query = value),
               onCleared: () => setState(() => _query = ''),
               onSubmitted: (_) {
+                // if (examples.isNotEmpty) {
+                //   widget.onSelect(OrionSiteRoute.examples(examples.first.slug));
+                // } else
                 if (docs.isNotEmpty) {
                   widget.onSelect(OrionSiteRoute.docs(docs.first.slug));
                 } else if (components.isNotEmpty) {
@@ -497,8 +511,21 @@ class _OrionSiteSearchDialogState extends State<_OrionSiteSearchDialog> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: <Widget>[
+                          // if (examples.isNotEmpty) ...<Widget>[
+                          //   const _CommandGroupLabel('REAL-WORLD EXAMPLES'),
+                          //   for (final OrionExampleEntry example in examples)
+                          //     _CommandRow(
+                          //       icon: example.icon,
+                          //       title: example.title,
+                          //       trailing: 'Example',
+                          //       onTap: () => widget.onSelect(
+                          //         OrionSiteRoute.examples(example.slug),
+                          //       ),
+                          //     ),
+                          //   const SizedBox(height: OrionSpacing.space8),
+                          // ],
                           if (docs.isNotEmpty) ...<Widget>[
-                            _CommandGroupLabel('DOCS'),
+                            const _CommandGroupLabel('DOCS'),
                             for (final OrionDocEntry doc in docs)
                               _CommandRow(
                                 icon: doc.icon,
@@ -686,6 +713,17 @@ Future<void> showOrionMobileNavSheet(
             selected: currentRoute.isComponentsIndex,
             onTap: () => go(const OrionSiteRoute.componentsIndex()),
           ),
+          // Hidden from mobile navigation while real-world examples are refined.
+          // const SizedBox(height: 16),
+          // const _CommandGroupLabel('EXAMPLES'),
+          // for (final OrionExampleEntry example in OrionExampleEntry.entries)
+          //   navItem(
+          //     label: example.title,
+          //     selected:
+          //         currentRoute.isExamples &&
+          //         currentRoute.exampleEntry?.slug == example.slug,
+          //     onTap: () => go(OrionSiteRoute.examples(example.slug)),
+          //   ),
           const SizedBox(height: 16),
           const _CommandGroupLabel('GETTING STARTED'),
           for (final OrionDocEntry doc in OrionDocEntry.entries)

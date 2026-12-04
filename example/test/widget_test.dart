@@ -238,11 +238,12 @@ void main() {
         findsOneWidget,
       );
 
-      // Quick Search dialog filters and jumps to Theming & Accents doc page.
+      // Quick Search dialog hides WIP Examples and jumps to Theming & Accents doc page.
       await tester.tap(
         find.byKey(const ValueKey<String>('site-search-trigger')),
       );
       await tester.pumpAndSettle();
+      expect(find.text('REAL-WORLD EXAMPLES'), findsNothing);
       await tester.enterText(
         find.byKey(const ValueKey<String>('site-command-search-input')),
         'theming',
@@ -508,31 +509,390 @@ void main() {
     },
   );
 
-  test('OrionSiteRoute parses home, docs, components, and legacy slugs', () {
-    expect(OrionSiteRoute.parse(Uri.parse('/')), const OrionSiteRoute.home());
-    expect(
-      OrionSiteRoute.parse(Uri.parse('/docs')),
-      const OrionSiteRoute.docs('introduction'),
-    );
-    expect(
-      OrionSiteRoute.parse(Uri.parse('/docs/theming')),
-      const OrionSiteRoute.docs('theming'),
-    );
-    expect(
-      OrionSiteRoute.parse(Uri.parse('/components')),
-      const OrionSiteRoute.componentsIndex(),
-    );
-    expect(
-      OrionSiteRoute.parse(Uri.parse('/components/buttons')),
-      const OrionSiteRoute.component('buttons'),
-    );
-    expect(
-      OrionSiteRoute.parse(Uri.parse('/avatar')),
-      const OrionSiteRoute.component('avatar'),
-    );
-    expect(
-      OrionSiteRoute.parse(Uri.parse('/#/docs/installation')),
-      const OrionSiteRoute.docs('installation'),
-    );
-  });
+  testWidgets(
+    'Real-world Examples (Stays & Transfers) switch cleanly, open interactive flows, and stay overflow-free across desktop Mobile/Wide and narrow scaled phones',
+    (WidgetTester tester) async {
+      addTearDown(tester.view.reset);
+
+      final void Function(FlutterErrorDetails)? originalOnError =
+          FlutterError.onError;
+      final List<FlutterErrorDetails> capturedErrors = <FlutterErrorDetails>[];
+      FlutterError.onError = (FlutterErrorDetails details) {
+        capturedErrors.add(details);
+        originalOnError?.call(details);
+      };
+      addTearDown(() => FlutterError.onError = originalOnError);
+
+      void expectNoErrors(String stage) {
+        final Object? err = tester.takeException();
+        if (err != null) {
+          final String detail = capturedErrors.isEmpty
+              ? '$err'
+              : capturedErrors
+                    .map((FlutterErrorDetails d) => d.toString())
+                    .join('\n---\n');
+          fail('$stage threw:\n$detail');
+        }
+        capturedErrors.clear();
+      }
+
+      // 1. Desktop (1280x900): Examples nav link is hidden while WIP, direct route still loads Stays.
+      tester.view.physicalSize = const Size(1280, 900);
+      tester.view.devicePixelRatio = 1.0;
+
+      await tester.pumpWidget(const OrionShowcaseApp());
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const ValueKey<String>('site-nav-examples')),
+        findsNothing,
+      );
+
+      await tester.pumpWidget(
+        const OrionShowcaseApp(
+          key: ValueKey<String>('desktop-examples-stays'),
+          initialRoute: OrionSiteRoute.examples('stays'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const ValueKey<String>('stays-search-bar')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const ValueKey<String>('stays-filter-button')),
+        findsOneWidget,
+      );
+      expect(find.byType(IntrinsicHeight), findsNothing);
+      expectNoErrors('desktop Stays mobile frame');
+
+      // Open Stays Filters multi-detent bottom sheet inside Mobile frame.
+      await tester.tap(
+        find.byKey(const ValueKey<String>('stays-filter-button')),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(OrionRangeSlider), findsOneWidget);
+      expectNoErrors('Stays filters sheet');
+
+      // Dismiss Filters sheet via Show stays CTA.
+      await tester.tap(find.textContaining('Show ').last);
+      await tester.pumpAndSettle();
+
+      // Push full-screen Stay Detail screen and complete a reservation.
+      final Finder villaCard = find.byKey(
+        const ValueKey<String>('stays-card-uluwatu-villa'),
+      );
+      await tester.ensureVisible(villaCard);
+      await tester.pumpAndSettle();
+      await tester.tap(villaCard);
+      await tester.pumpAndSettle();
+      final Finder reserveCta = find.byKey(
+        const ValueKey<String>('stays-reserve-cta'),
+      );
+      expect(reserveCta, findsOneWidget);
+      await tester.tap(reserveCta);
+      await tester.pump(const Duration(milliseconds: 800));
+      await tester.pump(const Duration(milliseconds: 200));
+      // Verify toast renders strictly inside the scoped preview frame (never escapes to root window).
+      final Rect staysFrameRect = tester.getRect(
+        find.byKey(const ValueKey<String>('frame-stays')),
+      );
+      final Rect toastRect = tester.getRect(find.text('Reservation confirmed'));
+      expect(toastRect.left, greaterThanOrEqualTo(staysFrameRect.left));
+      expect(toastRect.right, lessThanOrEqualTo(staysFrameRect.right));
+      expect(toastRect.top, greaterThanOrEqualTo(staysFrameRect.top));
+      expect(toastRect.bottom, lessThanOrEqualTo(staysFrameRect.bottom));
+      await tester.pumpAndSettle();
+      expect(find.text('2 upcoming reservations'), findsOneWidget);
+      expectNoErrors('Stays reserve booking flow');
+
+      // Switch to Wide viewport mode and Dark theme on Stays; state persists!
+      await tester.tap(find.text('Wide'));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('2 upcoming reservations'),
+        findsOneWidget,
+        reason: 'Mobile <-> Wide toggle must preserve active mini-app state',
+      );
+      await tester.tap(find.byKey(const ValueKey<String>('site-theme-toggle')));
+      await tester.pumpAndSettle();
+      expectNoErrors('Stays wide dark');
+
+      // Visit Wishlists & Messages tabs on Stays.
+      await tester.tap(find.text('Wishlists'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Messages'));
+      await tester.pumpAndSettle();
+      expectNoErrors('Stays Wishlists and Messages tabs');
+
+      // Switch to Transfers (Wise) app in Wide Dark mode.
+      await tester.tap(find.text('Transfers (Wise)'));
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const ValueKey<String>('transfers-amount-input')),
+        findsOneWidget,
+      );
+      expect(find.byType(IntrinsicHeight), findsNothing);
+      expectNoErrors('Transfers wide dark');
+
+      // Push Transfer Detail screen (Updates | Details + OrionSegmentedProgress) and pop back.
+      final Finder leadTx = find.byKey(
+        const ValueKey<String>('transfers-tx-tx-1042'),
+      );
+      await tester.ensureVisible(leadTx);
+      await tester.pumpAndSettle();
+      await tester.tap(leadTx);
+      await tester.pumpAndSettle();
+      expect(find.byType(OrionSegmentedProgress), findsOneWidget);
+      await tester.tap(find.text('Details'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byIcon(Icons.close_rounded).first);
+      await tester.pumpAndSettle();
+      expectNoErrors('Transfers detail screen push and pop');
+
+      // Push Currency Picker screen inside the scoped frame and select GBP.
+      final Finder targetCurrencyBtn = find.byKey(
+        const ValueKey<String>('transfers-target-currency'),
+      );
+      await tester.ensureVisible(targetCurrencyBtn);
+      await tester.pumpAndSettle();
+      await tester.tap(targetCurrencyBtn);
+      await tester.pumpAndSettle();
+      expect(find.text('Select their currency'), findsOneWidget);
+      await tester.tap(find.text('GBP').last);
+      await tester.pumpAndSettle();
+      expectNoErrors('Transfers currency picker push and select');
+
+      // Swap currencies and verify Refresh FX shimmer + rate update.
+      final Finder swapBtn = find.byKey(
+        const ValueKey<String>('transfers-swap-currencies'),
+      );
+      await tester.ensureVisible(swapBtn);
+      await tester.pumpAndSettle();
+      await tester.tap(swapBtn);
+      await tester.pumpAndSettle();
+      await tester.tap(swapBtn);
+      await tester.pumpAndSettle();
+
+      // Extreme/malformed calculator inputs show validation without crashing OrionCounter.
+      final Finder amountField = find.byKey(
+        const ValueKey<String>('transfers-amount-input'),
+      );
+      await tester.enterText(amountField, '9999999999999999999999');
+      await tester.pump();
+      expectNoErrors('Transfers huge numeric amount');
+      await tester.enterText(amountField, '12.34.56');
+      await tester.pump();
+      expectNoErrors('Transfers malformed numeric amount');
+      await tester.enterText(amountField, '500');
+      await tester.pump();
+      expectNoErrors('Transfers restored valid amount');
+
+      final Finder refreshFxBtn = find.byKey(
+        const ValueKey<String>('transfers-refresh-fx'),
+      );
+      await tester.ensureVisible(refreshFxBtn);
+      await tester.pumpAndSettle();
+      await tester.tap(refreshFxBtn);
+      await tester.pump(const Duration(milliseconds: 200));
+      await tester.pump(const Duration(milliseconds: 900));
+      await tester.pumpAndSettle();
+      expectNoErrors('Transfers refresh FX shimmer');
+
+      // Visit Cards, Recipients (with RecipientDetail push), and Schedule (3D wheel) tabs.
+      final Finder transfersNav = find.byKey(
+        const ValueKey<String>('transfers-nav-bar'),
+      );
+      await tester.tap(
+        find.descendant(of: transfersNav, matching: find.text('Cards')),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(OrionSlider), findsOneWidget);
+      expectNoErrors('Transfers Cards tab');
+
+      await tester.tap(
+        find.descendant(of: transfersNav, matching: find.text('Recipients')),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.byKey(const ValueKey<String>('transfers-recipient-rec-maya')),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Account details'), findsOneWidget);
+      await tester.tap(find.byIcon(Icons.arrow_back_rounded).first);
+      await tester.pumpAndSettle();
+      expectNoErrors('Transfers Recipients and detail screen');
+
+      await tester.tap(
+        find.descendant(of: transfersNav, matching: find.text('Schedule')),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(OrionWheelPicker<dynamic>), findsNothing);
+      expect(find.byType(OrionWheelPicker<String>), findsWidgets);
+      expectNoErrors('Transfers Schedule tab');
+
+      // Return to Home, push dedicated Send screen, open 2FA OTP dialog, and settle transfer.
+      await tester.tap(
+        find.descendant(of: transfersNav, matching: find.text('Home')),
+      );
+      await tester.pumpAndSettle();
+      final Finder sendCta = find.byKey(
+        const ValueKey<String>('transfers-send-cta'),
+      );
+      await tester.ensureVisible(sendCta);
+      await tester.pumpAndSettle();
+      await tester.tap(sendCta);
+      await tester.pumpAndSettle();
+
+      final Finder confirmSendCta = find.byKey(
+        const ValueKey<String>('transfers-confirm-send'),
+      );
+      expect(confirmSendCta, findsOneWidget);
+      await tester.tap(confirmSendCta);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 450));
+      expect(find.byType(OrionOtpField), findsOneWidget);
+      expectNoErrors('Transfers 2FA OTP dialog');
+
+      await tester.enterText(
+        find.descendant(
+          of: find.byKey(const ValueKey<String>('transfers-otp-field')),
+          matching: find.byType(EditableText),
+        ),
+        '1234',
+      );
+      await tester.pump();
+      await tester.tap(find.text('Confirm transfer'));
+      await tester.pump(const Duration(milliseconds: 200));
+      await tester.pump(const Duration(milliseconds: 700));
+      await tester.pumpAndSettle();
+      expectNoErrors('Transfers 2FA OTP submit and settlement');
+
+      // 2. Tablet breakpoint (720x800, 1.2x text scale) — header stays overflow-free.
+      tester.view.physicalSize = const Size(720, 800);
+      tester.view.devicePixelRatio = 1.0;
+      await tester.pumpWidget(
+        const MediaQuery(
+          key: ValueKey<String>('tablet-header-720'),
+          data: MediaQueryData(
+            size: Size(720, 800),
+            textScaler: TextScaler.linear(1.2),
+          ),
+          child: OrionShowcaseApp(
+            initialRoute: OrionSiteRoute.examples('stays'),
+          ),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 250));
+      expectNoErrors('tablet 720x800 1.2x header and examples');
+
+      // 3. Narrow mobile (360x640, 1.2x text scale) — native full-bleed mode for both apps across all tabs.
+      tester.view.physicalSize = const Size(360, 640);
+      tester.view.devicePixelRatio = 1.0;
+
+      await tester.pumpWidget(
+        const MediaQuery(
+          key: ValueKey<String>('mobile-example-stays'),
+          data: MediaQueryData(
+            size: Size(360, 640),
+            textScaler: TextScaler.linear(1.2),
+          ),
+          child: OrionShowcaseApp(
+            initialRoute: OrionSiteRoute.examples('stays'),
+          ),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 250));
+      expectNoErrors('mobile 360x640 1.2x stays Explore');
+      // Verify mobile navigation drawer also hides WIP Examples.
+      await tester.tap(find.byKey(const ValueKey<String>('site-mobile-menu')));
+      await tester.pumpAndSettle();
+      expect(find.text('EXAMPLES'), findsNothing);
+      expect(find.text('GETTING STARTED'), findsOneWidget);
+      await tester.tap(find.byIcon(Icons.close_rounded).first);
+      await tester.pumpAndSettle();
+      expectNoErrors('mobile nav sheet hides Examples');
+      final Finder staysMobileNav = find.byKey(
+        const ValueKey<String>('stays-nav-bar'),
+      );
+      for (final String tab in const <String>[
+        'Wishlists',
+        'Trips',
+        'Messages',
+      ]) {
+        await tester.tap(
+          find.descendant(of: staysMobileNav, matching: find.text(tab)),
+        );
+        await tester.pumpAndSettle();
+        expectNoErrors('mobile 360x640 1.2x stays $tab');
+      }
+
+      await tester.pumpWidget(
+        const MediaQuery(
+          key: ValueKey<String>('mobile-example-transfers'),
+          data: MediaQueryData(
+            size: Size(360, 640),
+            textScaler: TextScaler.linear(1.2),
+          ),
+          child: OrionShowcaseApp(
+            initialRoute: OrionSiteRoute.examples('transfers'),
+          ),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 250));
+      expectNoErrors('mobile 360x640 1.2x transfers Home');
+      final Finder transfersMobileNav = find.byKey(
+        const ValueKey<String>('transfers-nav-bar'),
+      );
+      for (final String tab in const <String>[
+        'Cards',
+        'Recipients',
+        'Schedule',
+      ]) {
+        await tester.tap(
+          find.descendant(of: transfersMobileNav, matching: find.text(tab)),
+        );
+        await tester.pumpAndSettle();
+        expectNoErrors('mobile 360x640 1.2x transfers $tab');
+      }
+    },
+  );
+
+  test(
+    'OrionSiteRoute parses home, docs, components, examples, and legacy slugs',
+    () {
+      expect(OrionSiteRoute.parse(Uri.parse('/')), const OrionSiteRoute.home());
+      expect(
+        OrionSiteRoute.parse(Uri.parse('/docs')),
+        const OrionSiteRoute.docs('introduction'),
+      );
+      expect(
+        OrionSiteRoute.parse(Uri.parse('/docs/theming')),
+        const OrionSiteRoute.docs('theming'),
+      );
+      expect(
+        OrionSiteRoute.parse(Uri.parse('/components')),
+        const OrionSiteRoute.componentsIndex(),
+      );
+      expect(
+        OrionSiteRoute.parse(Uri.parse('/components/buttons')),
+        const OrionSiteRoute.component('buttons'),
+      );
+      expect(
+        OrionSiteRoute.parse(Uri.parse('/examples')),
+        const OrionSiteRoute.examples('stays'),
+      );
+      expect(
+        OrionSiteRoute.parse(Uri.parse('/examples/transfers')),
+        const OrionSiteRoute.examples('transfers'),
+      );
+      expect(
+        OrionSiteRoute.parse(Uri.parse('/avatar')),
+        const OrionSiteRoute.component('avatar'),
+      );
+      expect(
+        OrionSiteRoute.parse(Uri.parse('/#/docs/installation')),
+        const OrionSiteRoute.docs('installation'),
+      );
+    },
+  );
 }

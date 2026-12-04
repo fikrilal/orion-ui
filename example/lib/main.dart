@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'package:orion_ui_example/examples/orion_examples_page.dart';
 import 'package:orion_ui_example/showcase/orion_showcase_scaffold.dart';
 import 'package:orion_ui_example/site/orion_docs_shell.dart';
 import 'package:orion_ui_example/site/orion_landing_page.dart';
@@ -220,6 +221,13 @@ class _OrionSiteRootShell extends StatelessWidget {
                   child: route.isHome
                       ? OrionLandingPage(
                           themeController: themeController,
+                          onNavigate: onNavigate,
+                        )
+                      : route.isExamples
+                      ? OrionExamplesPage(
+                          entry:
+                              route.exampleEntry ??
+                              OrionExampleEntry.entries.first,
                           onNavigate: onNavigate,
                         )
                       : OrionDocsShell(

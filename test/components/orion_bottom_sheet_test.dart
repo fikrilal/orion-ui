@@ -1210,5 +1210,60 @@ void main() {
       expect(capturedBrightness, Brightness.dark);
       expect(capturedSurface, OrionColors.darkScheme.surface);
     });
+
+    testWidgets(
+      'pushing another route while modal sheet is dismissing removes only the sheet',
+      (WidgetTester tester) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: OrionTheme.light(),
+            home: Scaffold(
+              body: Builder(
+                builder: (BuildContext context) => ElevatedButton(
+                  onPressed: () {
+                    showOrionBottomSheet<void>(
+                      context: context,
+                      fitContent: true,
+                      builder: (BuildContext sheetContext, ScrollController _) {
+                        return SizedBox(
+                          height: 120,
+                          child: Center(
+                            child: ElevatedButton(
+                              onPressed: () {
+                                OrionBottomSheet.dismissOf<void>(sheetContext);
+                                Navigator.of(context).push<void>(
+                                  MaterialPageRoute<void>(
+                                    builder: (BuildContext _) => const Scaffold(
+                                      body: Center(
+                                        child: Text('Next Route Stays Open'),
+                                      ),
+                                    ),
+                                  ),
+                                );
+                              },
+                              child: const Text('Dismiss And Push'),
+                            ),
+                          ),
+                        );
+                      },
+                    );
+                  },
+                  child: const Text('Open Sheet'),
+                ),
+              ),
+            ),
+          ),
+        );
+
+        await tester.tap(find.text('Open Sheet'));
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.text('Dismiss And Push'));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Next Route Stays Open'), findsOneWidget);
+        expect(find.byType(OrionBottomSheet), findsNothing);
+      },
+    );
   });
 }

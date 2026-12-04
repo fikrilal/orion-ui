@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
@@ -1360,6 +1362,53 @@ void main() {
                   (b.decoration as BoxDecoration).border != null,
             );
         expect(borderLayer.position, DecorationPosition.foreground);
+      },
+    );
+
+    testWidgets(
+      'OrionToast.promise does not throw or leak timers if scoped controller disposes mid-flight',
+      (tester) async {
+        final OrionToastController scoped = OrionToastController();
+        final Completer<String> completer = Completer<String>();
+
+        final Future<String> pending = OrionToast.promise<String>(
+          completer.future,
+          loading: 'Authorizing...',
+          success: (String s) => s,
+          error: (Object _) => 'Failed',
+          controller: scoped,
+        );
+
+        expect(scoped.toasts, hasLength(1));
+        scoped.dispose();
+        expect(scoped.isDisposed, isTrue);
+
+        completer.complete('Done');
+        expect(await pending, 'Done');
+        expect(scoped.toasts, isEmpty);
+        expect(tester.takeException(), isNull);
+      },
+    );
+
+    testWidgets(
+      'rapid double-tap on dismissible toast action invokes callback only once',
+      (tester) async {
+        await _pumpToaster(tester);
+        int count = 0;
+        OrionToast.show(
+          'Archived item',
+          duration: null,
+          action: OrionToastAction(label: 'Undo', onPressed: () => count++),
+        );
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 120));
+
+        await tester.tap(find.text('Undo'));
+        await tester.pump(const Duration(milliseconds: 16));
+        await tester.tap(find.text('Undo'), warnIfMissed: false);
+        await tester.pumpAndSettle();
+
+        expect(count, 1);
       },
     );
   });

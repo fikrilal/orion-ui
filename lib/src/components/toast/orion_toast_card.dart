@@ -660,6 +660,7 @@ class _OrionToastCardState extends State<OrionToastCard>
                     borderRadius: BorderRadius.circular(OrionRadii.radius8),
                   ),
               onPressed: () {
+                if (_exiting || widget.departing) return;
                 final OrionToastAction action = widget.data.action!;
                 action.onPressed();
                 if (action.dismissOnPress) {
@@ -762,7 +763,7 @@ class _OrionToastCardState extends State<OrionToastCard>
         widget.onCardTap != null || widget.data.onTap != null;
 
     return IgnorePointer(
-      ignoring: widget.departing,
+      ignoring: widget.departing || _exiting,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         dragStartBehavior: DragStartBehavior.down,

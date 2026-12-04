@@ -20,6 +20,7 @@ class OrionToastController extends ChangeNotifier {
   final Map<String, Duration> _remaining = <String, Duration>{};
   final Map<String, DateTime> _timerStarts = <String, DateTime>{};
   bool _paused = false;
+  bool _disposed = false;
   DateTime? _pausedAt;
   int _idCounter = 0;
 
@@ -28,6 +29,9 @@ class OrionToastController extends ChangeNotifier {
 
   /// Whether auto-dismiss timers are currently paused by hover or hold/expand.
   bool get isPaused => _paused;
+
+  /// Whether this controller has already been disposed.
+  bool get isDisposed => _disposed;
 
   /// Whether a toast with [id] is currently active in the queue.
   bool contains(String id) => _toasts.any((OrionToastData t) => t.id == id);
@@ -49,6 +53,7 @@ class OrionToastController extends ChangeNotifier {
     final String toastId = data.id.isNotEmpty
         ? data.id
         : 'toast-${++_idCounter}';
+    if (_disposed) return toastId;
     final OrionToastData effective = data.copyWith(id: toastId);
 
     final int existingIndex = _toasts.indexWhere(
@@ -74,6 +79,7 @@ class OrionToastController extends ChangeNotifier {
     String? id,
     OrionToastDismissReason reason = OrionToastDismissReason.programmatic,
   ]) {
+    if (_disposed) return;
     if (id == null) {
       if (_toasts.isNotEmpty) {
         _removeToast(_toasts.last.id, reason: reason);
@@ -85,6 +91,7 @@ class OrionToastController extends ChangeNotifier {
 
   /// Dismisses and clears all active toasts immediately.
   void clear() {
+    if (_disposed) return;
     if (_toasts.isEmpty && _timers.isEmpty && !_paused) {
       return;
     }
@@ -107,7 +114,7 @@ class OrionToastController extends ChangeNotifier {
   /// Pauses auto-dismiss timers while an interaction (hover, press, or pinned
   /// expansion) is active.
   void pauseTimers() {
-    if (_paused) return;
+    if (_disposed || _paused) return;
     _paused = true;
     final DateTime now = DateTime.now();
     _pausedAt = now;
@@ -128,7 +135,7 @@ class OrionToastController extends ChangeNotifier {
 
   /// Resumes auto-dismiss timers once all hold/hover/expand interactions end.
   void resumeTimers() {
-    if (!_paused) return;
+    if (_disposed || !_paused) return;
     _paused = false;
     final DateTime now = DateTime.now();
     final DateTime? pausedAt = _pausedAt;
@@ -190,6 +197,7 @@ class OrionToastController extends ChangeNotifier {
   }
 
   void _removeToast(String id, {required OrionToastDismissReason reason}) {
+    if (_disposed) return;
     _cancelTimer(id);
     final int index = _toasts.indexWhere((OrionToastData t) => t.id == id);
     if (index >= 0) {
@@ -201,6 +209,7 @@ class OrionToastController extends ChangeNotifier {
 
   @override
   void dispose() {
+    _disposed = true;
     for (final Timer timer in _timers.values) {
       timer.cancel();
     }

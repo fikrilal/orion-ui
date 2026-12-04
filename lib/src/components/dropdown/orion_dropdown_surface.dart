@@ -243,9 +243,10 @@ extension _OrionDropdownSurfaceBuilder<T> on OrionDropdownState<T> {
       bottomInset,
     );
 
+    final Size viewportSize = _overlayViewportSize(context);
     final double spaceBelow = math.max(
       0.0,
-      mq.size.height - bottomInset - triggerRect.bottom - gap,
+      viewportSize.height - bottomInset - triggerRect.bottom - gap,
     );
     final double spaceAbove = math.max(0.0, triggerRect.top - topInset - gap);
     final double maxAvailable = widget.autoFlip

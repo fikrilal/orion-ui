@@ -113,6 +113,7 @@ class OrionDropdown<T> extends StatefulWidget {
     this.emptyState,
     this.sheetTitle,
     this.presentation = OrionDropdownPresentation.popover,
+    this.useRootNavigator = true,
     this.optionBuilder,
     this.selectedBuilder,
     this.variant = OrionDropdownVariant.outline,
@@ -158,6 +159,7 @@ class OrionDropdown<T> extends StatefulWidget {
     this.emptyState,
     this.sheetTitle,
     this.presentation = OrionDropdownPresentation.popover,
+    this.useRootNavigator = true,
     this.optionBuilder,
     this.selectedBuilder,
     this.variant = OrionDropdownVariant.outline,
@@ -277,6 +279,14 @@ class OrionDropdown<T> extends StatefulWidget {
   /// [OrionBottomSheet], or adapts automatically on compact screens.
   final OrionDropdownPresentation presentation;
 
+  /// Whether the modal bottom sheet (when presented in sheet mode) is pushed
+  /// onto the root [Navigator] instead of the nearest enclosing [Navigator].
+  ///
+  /// Defaults to `true` to match [showOrionBottomSheet]. Pass `false` when the
+  /// dropdown lives inside a nested [Navigator] (such as a split-pane host or
+  /// scoped preview frame) so the sheet stays contained within that navigator.
+  final bool useRootNavigator;
+
   /// Optional custom builder for each option row's body.
   final OrionDropdownOptionBuilder<T>? optionBuilder;
 
@@ -329,7 +339,6 @@ class OrionDropdownState<T> extends State<OrionDropdown<T>>
   final FocusNode _panelFocusNode = FocusNode(debugLabel: 'OrionDropdownPanel');
   final FocusNode _queryFocus = FocusNode(debugLabel: 'OrionDropdownQuery');
   final TextEditingController _queryController = TextEditingController();
-  final ValueNotifier<int> _sheetRevision = ValueNotifier<int>(0);
 
   late final OrionSpringDriver _openDriver;
   late final OrionSpringDriver _faceFocusDriver;
@@ -340,6 +349,8 @@ class OrionDropdownState<T> extends State<OrionDropdown<T>>
       widget.controller ?? (_internalController ??= OrionPopoverController());
 
   OrionSheetController? _activeSheetController;
+  ValueNotifier<int>? _activeSheetRevision;
+  VoidCallback? _dismissPendingSheetOnDispose;
   Set<T> _liveMultiValues = <T>{};
 
   late FocusNode _focusNode;
@@ -478,8 +489,9 @@ class OrionDropdownState<T> extends State<OrionDropdown<T>>
     _syncFaceFocus();
     if (_isSheetOpen) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted && _isSheetOpen) {
-          _sheetRevision.value += 1;
+        final ValueNotifier<int>? revision = _activeSheetRevision;
+        if (mounted && _isSheetOpen && revision != null) {
+          revision.value += 1;
         }
       });
     }
@@ -487,6 +499,13 @@ class OrionDropdownState<T> extends State<OrionDropdown<T>>
 
   @override
   void dispose() {
+    final VoidCallback? dismissPendingSheet = _dismissPendingSheetOnDispose;
+    _dismissPendingSheetOnDispose = null;
+    if (dismissPendingSheet != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        dismissPendingSheet();
+      });
+    }
     _scrollObserver?.removeListener(_handleScrollNotification);
     _openDriver.removeListener(_onOpenTick);
     _openDriver.removeStatusListener(_onOpenStatus);
@@ -504,7 +523,6 @@ class OrionDropdownState<T> extends State<OrionDropdown<T>>
     _queryController.dispose();
     _panelFocusNode.dispose();
     _panelScrollController.dispose();
-    _sheetRevision.dispose();
     _openDriver.dispose();
     _faceFocusDriver.dispose();
     _highlightDriver.dispose();
@@ -751,14 +769,30 @@ class OrionDropdownState<T> extends State<OrionDropdown<T>>
     final RenderBox? box =
         _triggerKey.currentContext?.findRenderObject() as RenderBox?;
     if (box == null || !box.hasSize) return null;
-    final Offset globalOffset = box.localToGlobal(Offset.zero);
-    return globalOffset & box.size;
+    final RenderObject? overlayObj = Overlay.maybeOf(
+      context,
+    )?.context.findRenderObject();
+    final Offset overlayOffset = box.localToGlobal(
+      Offset.zero,
+      ancestor: overlayObj,
+    );
+    return overlayOffset & box.size;
+  }
+
+  Size _overlayViewportSize(BuildContext context) {
+    final RenderObject? overlayObj = Overlay.maybeOf(
+      context,
+    )?.context.findRenderObject();
+    if (overlayObj is RenderBox && overlayObj.hasSize) {
+      return overlayObj.size;
+    }
+    return MediaQuery.sizeOf(context);
   }
 
   double _resolvePanelWidth(BuildContext context, Rect triggerRect) {
     final double viewportMaxWidth = math.max(
       140.0,
-      MediaQuery.sizeOf(context).width - 24.0,
+      _overlayViewportSize(context).width - 24.0,
     );
     final double upper = _resolvedStyle.panelMaxWidth != null
         ? math.min(_resolvedStyle.panelMaxWidth!, viewportMaxWidth)
@@ -829,7 +863,7 @@ class OrionDropdownState<T> extends State<OrionDropdown<T>>
     _resolvedLayout = OrionPopoverGeometry.resolve(
       triggerRect: rect,
       popoverSize: Size(panelWidth, estimatedHeight),
-      viewportSize: mq.size,
+      viewportSize: _overlayViewportSize(context),
       viewportPadding: EdgeInsets.fromLTRB(12.0, topInset, 12.0, bottomInset),
       preferredPlacement: _effectivePlacement(context),
       gap: _resolvedStyle.panelGap ?? 6.0,
@@ -881,7 +915,15 @@ class OrionDropdownState<T> extends State<OrionDropdown<T>>
     setState(() {});
 
     final OrionSheetController sheetController = OrionSheetController();
+    final ValueNotifier<int> sheetRevision = ValueNotifier<int>(0);
+    bool sheetCompleted = false;
     _activeSheetController = sheetController;
+    _activeSheetRevision = sheetRevision;
+    _dismissPendingSheetOnDispose = () {
+      if (!sheetCompleted) {
+        sheetController.dismiss();
+      }
+    };
 
     final bool fitContent = !widget.searchable && widget.options.length <= 7;
     final List<double> detents = widget.searchable
@@ -891,6 +933,7 @@ class OrionDropdownState<T> extends State<OrionDropdown<T>>
     showOrionBottomSheet<void>(
       context: context,
       controller: sheetController,
+      useRootNavigator: widget.useRootNavigator,
       fitContent: fitContent,
       detents: detents,
       maxHeightFraction: 0.88,
@@ -899,7 +942,7 @@ class OrionDropdownState<T> extends State<OrionDropdown<T>>
       showCloseButton: true,
       builder: (BuildContext sheetContext, ScrollController scrollController) {
         return _OrionDropdownSheetBody<T>(
-          revision: _sheetRevision,
+          revision: sheetRevision,
           scrollController: scrollController,
           fitContent: fitContent,
           options: widget.options,
@@ -918,19 +961,39 @@ class OrionDropdownState<T> extends State<OrionDropdown<T>>
           filterOption: _optionMatches,
           selectedCount: () => _liveMultiValues.length,
           onSelectSingle: (int index) {
+            if (!mounted) {
+              OrionBottomSheet.dismissOf<void>(sheetContext);
+              return;
+            }
             _commitSingle(index, closeSheetContext: sheetContext);
           },
           onClearSingle: () {
+            if (!mounted) {
+              OrionBottomSheet.dismissOf<void>(sheetContext);
+              return;
+            }
             _clearSingle(closeSheetContext: sheetContext);
           },
-          onToggleMulti: _toggleMulti,
-          onClearMulti: _clearAll,
+          onToggleMulti: (int index) {
+            if (!mounted) return;
+            _toggleMulti(index);
+          },
+          onClearMulti: () {
+            if (!mounted) return;
+            _clearAll();
+          },
           onDoneMulti: () => OrionBottomSheet.dismissOf<void>(sheetContext),
         );
       },
     ).whenComplete(() {
-      _activeSheetController = null;
+      sheetCompleted = true;
+      if (identical(_activeSheetController, sheetController)) {
+        _activeSheetController = null;
+        _activeSheetRevision = null;
+        _dismissPendingSheetOnDispose = null;
+      }
       sheetController.dispose();
+      sheetRevision.dispose();
       if (!mounted) return;
       _isSheetOpen = false;
       _isOpen = false;
@@ -1048,7 +1111,8 @@ class OrionDropdownState<T> extends State<OrionDropdown<T>>
     _field?.didChange(next);
     widget.onValuesChanged?.call(next);
     if (_isSheetOpen) {
-      _sheetRevision.value += 1;
+      final ValueNotifier<int>? revision = _activeSheetRevision;
+      if (revision != null) revision.value += 1;
     }
     setState(() {});
   }
@@ -1074,7 +1138,8 @@ class OrionDropdownState<T> extends State<OrionDropdown<T>>
       _field?.didChange(empty);
       widget.onValuesChanged?.call(empty);
       if (_isSheetOpen) {
-        _sheetRevision.value += 1;
+        final ValueNotifier<int>? revision = _activeSheetRevision;
+        if (revision != null) revision.value += 1;
       }
       setState(() {});
       return;

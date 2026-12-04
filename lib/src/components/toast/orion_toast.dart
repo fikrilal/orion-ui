@@ -218,38 +218,44 @@ abstract final class OrionToast {
     OrionToastStyle? style,
     OrionToastController? controller,
   }) async {
+    final OrionToastController target =
+        controller ?? OrionToastController.instance;
     final String toastId = OrionToast.loading(
       loading,
       description: loadingDescription,
       style: style,
-      controller: controller,
+      controller: target,
     );
     try {
       final T result = await future;
-      OrionToast.success(
-        success(result),
-        description: successDescription?.call(result),
-        action: successAction ?? action,
-        duration: duration,
-        showCloseButton: showCloseButton,
-        showProgressBar: showProgressBar,
-        style: style,
-        id: toastId,
-        controller: controller,
-      );
+      if (!target.isDisposed) {
+        OrionToast.success(
+          success(result),
+          description: successDescription?.call(result),
+          action: successAction ?? action,
+          duration: duration,
+          showCloseButton: showCloseButton,
+          showProgressBar: showProgressBar,
+          style: style,
+          id: toastId,
+          controller: target,
+        );
+      }
       return result;
     } catch (err) {
-      OrionToast.error(
-        error(err),
-        description: errorDescription?.call(err),
-        action: errorAction,
-        duration: duration,
-        showCloseButton: showCloseButton,
-        showProgressBar: showProgressBar,
-        style: style,
-        id: toastId,
-        controller: controller,
-      );
+      if (!target.isDisposed) {
+        OrionToast.error(
+          error(err),
+          description: errorDescription?.call(err),
+          action: errorAction,
+          duration: duration,
+          showCloseButton: showCloseButton,
+          showProgressBar: showProgressBar,
+          style: style,
+          id: toastId,
+          controller: target,
+        );
+      }
       rethrow;
     }
   }

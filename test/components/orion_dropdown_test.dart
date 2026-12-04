@@ -1662,5 +1662,167 @@ void main() {
         expect(foregroundBorders, isNotEmpty);
       },
     );
+
+    testWidgets(
+      'popover aligns directly below trigger inside an offset nested Navigator',
+      (WidgetTester tester) async {
+        await _setViewport(tester, const Size(1200, 800));
+        final GlobalKey frameKey = GlobalKey();
+        final GlobalKey dropdownKey = GlobalKey();
+
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: OrionTheme.light(),
+            home: Scaffold(
+              body: Padding(
+                padding: const EdgeInsets.only(left: 220, top: 140),
+                child: SizedBox(
+                  key: frameKey,
+                  width: 700,
+                  height: 520,
+                  child: Navigator(
+                    onGenerateRoute: (RouteSettings settings) =>
+                        MaterialPageRoute<void>(
+                          settings: settings,
+                          builder: (BuildContext _) => Scaffold(
+                            body: Padding(
+                              padding: const EdgeInsets.only(left: 48, top: 40),
+                              child: SizedBox(
+                                width: 240,
+                                child: OrionDropdown<String>(
+                                  key: dropdownKey,
+                                  options: _options,
+                                  placeholder: 'Nested popover',
+                                  presentation:
+                                      OrionDropdownPresentation.popover,
+                                  onChanged: (_) {},
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+
+        await tester.tap(find.text('Nested popover'));
+        await tester.pumpAndSettle();
+
+        final Rect triggerRect = tester.getRect(find.byKey(dropdownKey));
+        final Rect frameRect = tester.getRect(find.byKey(frameKey));
+        final Rect panel = _state(tester).panelRect!;
+
+        expect(panel.left, closeTo(triggerRect.left, 1.5));
+        expect(panel.top, greaterThanOrEqualTo(triggerRect.bottom));
+        expect(panel.top - triggerRect.bottom, lessThanOrEqualTo(16.0));
+        expect(panel.right, lessThanOrEqualTo(frameRect.right));
+        expect(panel.bottom, lessThanOrEqualTo(frameRect.bottom));
+      },
+    );
+
+    testWidgets(
+      'useRootNavigator: false keeps sheet modal contained inside nested Navigator',
+      (WidgetTester tester) async {
+        await _setViewport(tester, const Size(1200, 800));
+        final GlobalKey frameKey = GlobalKey();
+        String? picked;
+
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: OrionTheme.light(),
+            home: Scaffold(
+              body: Center(
+                child: SizedBox(
+                  key: frameKey,
+                  width: 380,
+                  height: 560,
+                  child: Navigator(
+                    onGenerateRoute: (RouteSettings settings) =>
+                        MaterialPageRoute<void>(
+                          settings: settings,
+                          builder: (BuildContext _) => Scaffold(
+                            body: Center(
+                              child: SizedBox(
+                                width: 240,
+                                child: OrionDropdown<String>(
+                                  options: _options,
+                                  placeholder: 'Scoped sheet',
+                                  presentation: OrionDropdownPresentation.sheet,
+                                  useRootNavigator: false,
+                                  onChanged: (String v) => picked = v,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+
+        await tester.tap(find.text('Scoped sheet'));
+        await tester.pumpAndSettle();
+
+        final Rect frameRect = tester.getRect(find.byKey(frameKey));
+        final Rect sheetRect = tester.getRect(find.byType(OrionBottomSheet));
+
+        expect(sheetRect.left, greaterThanOrEqualTo(frameRect.left - 0.5));
+        expect(sheetRect.right, lessThanOrEqualTo(frameRect.right + 0.5));
+        expect(sheetRect.bottom, closeTo(frameRect.bottom, 1.0));
+        expect(sheetRect.width, closeTo(frameRect.width, 1.0));
+
+        await tester.tap(find.text('Germany'));
+        await tester.pumpAndSettle();
+        expect(picked, 'de');
+      },
+    );
+
+    testWidgets(
+      'disposing dropdown while root sheet is open cleans up without crashing',
+      (WidgetTester tester) async {
+        await _setViewport(tester, const Size(400, 700));
+        bool mounted = true;
+        late StateSetter rebuild;
+
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: OrionTheme.light(),
+            home: StatefulBuilder(
+              builder: (BuildContext context, StateSetter setState) {
+                rebuild = setState;
+                return Scaffold(
+                  body: mounted
+                      ? Center(
+                          child: SizedBox(
+                            width: 240,
+                            child: OrionDropdown<String>(
+                              options: _options,
+                              placeholder: 'Open root sheet',
+                              presentation: OrionDropdownPresentation.sheet,
+                              onChanged: (_) {},
+                            ),
+                          ),
+                        )
+                      : const SizedBox.shrink(),
+                );
+              },
+            ),
+          ),
+        );
+
+        await tester.tap(find.text('Open root sheet'));
+        await tester.pumpAndSettle();
+        expect(find.byType(OrionBottomSheet), findsOneWidget);
+
+        rebuild(() => mounted = false);
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+      },
+    );
   });
 }

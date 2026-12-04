@@ -1271,8 +1271,13 @@ class _OrionBottomSheetRoute<T> extends PopupRoute<T> {
         child: _ModalSheetHost<T>(
           sheetKey: _sheetKey,
           onCompleteDismiss: (Object? result) {
-            if (navigator?.canPop() ?? false) {
-              navigator?.pop<T>(result as T?);
+            if (!isActive) return;
+            if (isCurrent) {
+              if (navigator?.canPop() ?? false) {
+                navigator?.pop<T>(result as T?);
+              }
+            } else {
+              navigator?.removeRoute(this);
             }
           },
           child: OrionBottomSheet(

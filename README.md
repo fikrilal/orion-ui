@@ -21,7 +21,7 @@ Analytical spring motion · Tactile gestures · Semantic tokens · Composable 3-
 
 ## Preview
 
-![Orion UI Component Gallery — Light and Dark Themes](doc/screenshots/gallery.webp)
+![Orion UI — Light and Dark Themes](doc/screenshots/gallery.webp)
 
 | Navigation & Tabs | Calendar & Date Picker |
 | :---: | :---: |
@@ -52,7 +52,7 @@ Or add it manually to your `pubspec.yaml`:
 
 ```yaml
 dependencies:
-  orion_ui: ^0.2.1
+  orion_ui: ^0.3.0
 ```
 
 ---

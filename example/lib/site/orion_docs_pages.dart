@@ -535,7 +535,7 @@ class _InstallationDocBody extends StatelessWidget {
         const SizedBox(height: OrionSpacing.space12),
         const _DocProse('Or add it directly to your pubspec.yaml:'),
         const SizedBox(height: OrionSpacing.space8),
-        const OrionShowcaseCode(code: 'dependencies:\n  orion_ui: ^0.2.1'),
+        const OrionShowcaseCode(code: 'dependencies:\n  orion_ui: ^0.3.0'),
         const SizedBox(height: OrionSpacing.space24),
         const _DocHeading('2. Wire OrionTheme on MaterialApp'),
         const SizedBox(height: OrionSpacing.space8),

@@ -2,6 +2,30 @@
 
 All notable changes to **Orion UI** are documented in this file.
 
+## 0.3.0
+
+New identity & loading primitives (`OrionAvatar`, `OrionSkeleton`), WCAG AA brand-accent theming, authentic shadcn/ui v4 dark-surface fidelity, foreground overlay border compositing, and a redesigned documentation & component playground site.
+
+### Added
+- **Avatar & Avatar Group (`OrionAvatar`, `OrionAvatarGroup`):** Image, monogram initials, and icon fallbacks, status indicator badges, overlapping group stacks with `+N` overflow counters, and full 3-layer styling (`OrionAvatarStyle`, `OrionAvatarTheme`).
+- **Skeleton & Shimmer Scope (`OrionSkeleton`, `OrionSkeletonScope`):** Surface-token shimmer loading placeholders with synchronized animation phase, shape presets, and reduced-motion static fallback (`OrionSkeletonStyle`, `OrionSkeletonTheme`).
+- **WCAG AA Brand Accent Derivation (`OrionColors.fromAccent`, `OrionTheme.light(accent:)`, `OrionTheme.dark(accent:)`):** One-line brand theming that keeps shadcn neutral surfaces intact while guaranteeing >= 4.5:1 contrast across light and dark modes, plus `OrionColors.contrastRatio`, `OrionColors.destructiveFill`, `OrionColors.onDestructiveFill`, and `OrionColors.darkInputFill`.
+- **Dropdown Navigator Scoping (`OrionDropdown.useRootNavigator`):** Optional `useRootNavigator` control for sheet presentation so dropdown sheets can stay scoped inside nested `Navigator` trees.
+- **Toast Controller Disposal State (`OrionToastController.isDisposed`):** Exposes disposal state so async callers and `OrionToast.promise` exit safely when a scoped toaster unmounts mid-flight.
+- **Deterministic Golden & CI Verification:** Added Linux-pinned Light/Dark golden baselines across controls, inputs, surfaces, navigation, pickers, avatars, skeletons, and accents, plus CI gates for `dart doc --dry-run`, `dart pub publish --dry-run`, and web deployment.
+
+### Changed & Improved
+- **shadcn/ui v4 Dark Token Fidelity (`OrionColors`, `OrionTheme`, presets):** Aligned dark canvas (`#0A0A0A`), card (`#171717`), translucent `outline` / `outlineVariant` hairlines, muted crimson destructive fills (`#A24547`), and dark input fills across `OrionButton`, `OrionBadge`, `OrionCheckbox`, `OrionRadio`, `OrionTextField`, `OrionOtpField`, `OrionDropdown`, `OrionDialog`, and `OrionBottomSheet`.
+- **Internal Architecture:** Decomposed `OrionDropdown`, `OrionNavigationBar`, `OrionCalendar`, and `OrionTooltip` into focused part files without changing public exports.
+- **Documentation & Playground Site (`example/`):** Rebuilt `orion.fikril.dev` with a shadcn-style Landing bento grid, Docs guides, grouped 26-component playground with interactive Preview / Code tabs, Geist typography, Quick Search (`Ctrl+K` / `Cmd+K`), live Light/Dark and brand-accent switchers, and URL deep linking.
+
+### Fixed
+- **Overlay & Modal Border Compositing (`OrionDialog`, `OrionToast`, `OrionDropdown`, `OrionBottomSheet`):** Painted borders as clipped foreground overlays so translucent hairlines and `BackdropFilter` glass surfaces never leave 1px outer seams.
+- **Button & Chip Sizing & Typography (`OrionButton`, `OrionChip`):** Decoupled expanded button visual height from `OrionSizing.minHitTarget`, truncated long labels cleanly without breaking intrinsic sizing, and merged partial `textStyle` overrides in `OrionButtonStyle` and `OrionChipStyle`.
+- **Nested Dropdown Positioning & Sheet Lifecycle (`OrionDropdown`):** Anchored trigger geometry to the active `Overlay` render object so popovers align cleanly inside nested `Navigator`s, scoped sheet selection state per open sheet, and safely dismissed open sheets on unmount.
+- **Toast Async Disposal & Action Safety (`OrionToast`, `OrionToastController`, `OrionToastCard`):** Guarded `OrionToast.promise` and controller mutations after disposal to prevent uncaught exceptions or leaked timers, and blocked duplicate taps on exiting action toasts.
+- **Bottom Sheet Non-Current Route Removal (`OrionBottomSheet`):** Used `removeRoute` when a modal sheet completes dismissal while no longer the top route so newly pushed routes are never accidentally popped.
+
 ## 0.2.1
 
 Visual contrast, modal theme propagation, icon tinting, and navigation badge layout fixes verified across light and dark themes.

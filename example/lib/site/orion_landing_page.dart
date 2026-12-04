@@ -509,7 +509,7 @@ class _OrionLandingPageState extends State<OrionLandingPage> {
               ),
               OrionBadge(
                 variant: OrionBadgeVariant.outline,
-                child: Text('v0.2.1'),
+                child: Text('v0.3.0'),
               ),
             ],
           ),

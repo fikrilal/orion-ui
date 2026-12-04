@@ -1,6 +1,6 @@
 name: orion_ui
 description: A tactile, physics-driven design engineering component kit for Flutter.
-version: 0.2.1
+version: 0.3.0
 repository: https://github.com/fikrilal/orion-ui
 issue_tracker: https://github.com/fikrilal/orion-ui/issues
 topics:
@@ -11,7 +11,7 @@ topics:
   - components
 
 screenshots:
-  - description: 'Component gallery in light and dark neutral themes'
+  - description: 'Orion UI showcase hero, brand accents, and live components in light and dark themes'
     path: doc/screenshots/gallery.webp
   - description: 'OrionCalendar range selection, chips, and switches'
     path: doc/screenshots/calendar.webp
